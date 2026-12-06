@@ -2,7 +2,7 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size } from "../index.js";
 import { treeHostCss, firstSelectedValue, type TreeNode } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { resolveRoving } from "./collection/index.js";
 import { manifest, fragmentSources } from "./fragments/tree/source.generated.js";
 import { resolveVocab, SIZES } from "../vocab.js";
@@ -21,6 +21,7 @@ interface NavRow {
 }
 
 export class XtyleTree extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -230,11 +231,25 @@ export class XtyleTree extends XtyleElement {
 		return { rows };
 	}
 
-	private setExpanded(key: string, expanded: boolean): void {
-		const open = this.ensureExpanded();
-		if (expanded) open.add(key);
-		else open.delete(key);
-		this.dispatchEvent(new CustomEvent("toggle", { bubbles: true, composed: true, detail: { value: key, expanded } }));
+	private pathTo(key: string): string[] {
+		const search = (nodes: TreeNode[], trail: string[]): string[] | null => {
+			for (const node of nodes) {
+				const nodeKey = this.nodeKey(node);
+				const here = [...trail, nodeKey];
+				if (nodeKey === key) return here;
+				const found = this.hasChildren(node) ? search(node.children as TreeNode[], here) : null;
+				if (found) return found;
+			}
+			return null;
+		};
+		return search(this.items, []) ?? [key];
+	}
+
+	private setExpanded(key: string, open: boolean): void {
+		const expanded = this.ensureExpanded();
+		if (open) expanded.add(key);
+		else expanded.delete(key);
+		this.dispatchEvent(new CustomEvent("toggle", { bubbles: true, composed: true, detail: { value: key, open } }));
 	}
 
 	private toggleKey(key: string): void {
@@ -250,7 +265,7 @@ export class XtyleTree extends XtyleElement {
 		}
 		if (intent.select !== undefined) {
 			this.selectedValue = intent.select;
-			this.dispatchEvent(new CustomEvent("select", { bubbles: true, composed: true, detail: { value: intent.select } }));
+			this.dispatchEvent(new CustomEvent("select", { bubbles: true, composed: true, detail: { value: intent.select, path: this.pathTo(intent.select) } }));
 		}
 		if (intent.expand !== undefined && intent.expandKey !== undefined) this.setExpanded(intent.expandKey, intent.expand);
 		else if (intent.expandKey !== undefined) this.toggleKey(intent.expandKey);
@@ -271,6 +286,7 @@ export class XtyleTree extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby") && !hasHostName(this)) {
 			console.warn("xtyle-tree: no accessible name. Provide a `label` or `labelledby` so the tree is announced.");
 		}

@@ -1,5 +1,6 @@
-import { derive, seriesPalette, seriesColorsFor, rampColor, glowFilter, categoricalHeatColors, matrixCeiling, resolveIconMark, composeIcon, composeIconThemed, iconComposition, qrScannability, type IconComposition, type Palette, type QrMode } from "@xtyle/core";
+import { derive, seriesPalette, seriesColorsFor, rampColor, glowFilter, categoricalHeatColors, matrixCeiling, resolveIconMark, composeIconThemed, qrScannability, type Palette, type QrMode } from "@xtyle/core";
 import { resolveAlgorithm } from "@xtyle/core/algorithms";
+import { ratingGlyphs, type RatingGlyphs, type RatingIcons } from "@xtyle/core/markup";
 
 /** Baking colors at build time needs a register; the runtime theme isn't known yet, so SSR uses the
  * default one and the upgraded element re-resolves against the live cascade. Memoized per build.
@@ -27,17 +28,8 @@ export async function bakeIconMark(
 	return composeIconThemed(parsed.composition, { register: await defaultRegister(), scheme, className, part: "icon", label });
 }
 
-/** The two glyphs the rating fill repeats across its row, baked for SSR. Mirrors the element's own
- * `glyphs()`: a colorful mark silhouettes to the neutral track surface for the base row and keeps its
- * palette for the clipped overlay, so a static rating shows the same partial fill the runtime would. */
-export async function bakeRatingGlyphs(icon: string, scheme: Palette | string[]): Promise<{ empty: string; filled: string }> {
-	const register = await defaultRegister();
-	const composition = iconComposition(icon);
-	const silhouette: IconComposition = { ...composition, palette: { "*": "--neutral-bg" } };
-	return {
-		empty: composeIcon(silhouette, { register, scheme }),
-		filled: composeIconThemed(composition, { register, scheme }),
-	};
+export async function bakeRatingGlyphs(icons: RatingIcons, scheme: Palette | string[]): Promise<RatingGlyphs> {
+	return ratingGlyphs(icons, { register: await defaultRegister(), scheme });
 }
 
 export async function resolveSeriesColors(

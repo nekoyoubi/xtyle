@@ -18,7 +18,7 @@ function mount(markup: string): HTMLElement {
 }
 
 const inner = (host: HTMLElement): HTMLButtonElement =>
-	(host.shadowRoot ?? host).querySelector('button[part="button"]') as HTMLButtonElement;
+	(host.shadowRoot ?? host).querySelector('button[part~="button"]') as HTMLButtonElement;
 
 describe("xtyle-button and its form", () => {
 	it("is form-associated, so a shadow-rendered button can reach a form at all", () => {

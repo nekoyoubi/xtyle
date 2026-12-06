@@ -149,6 +149,7 @@ export const themeCardManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
 		"--accent",
 		"--bg-1",
 		"--border-thick",

@@ -9,6 +9,11 @@ import Text from "@xtyle/astro/Text.astro";
 
 <Stack gap={6}>
 	<Card>
+		<Heading slot="header" level={3} size="sm">From data</Heading>
+		<Steps current={1} steps={["Cart", { label: "Shipping", description: "Two to four days" }, "Payment", "Done"]} />
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Checkout</Heading>
 		<Steps current={1}>
 			<ol>

@@ -3,10 +3,10 @@ const FOCUSABLE =
 
 type Visible = Element & { checkVisibility?: () => boolean };
 
-function isFocusable(el: Element): el is HTMLElement {
+function isFocusable(el: Element, sequential = true): el is HTMLElement {
 	if (!el.matches(FOCUSABLE)) return false;
 	if (el.matches(":disabled")) return false;
-	if (el.getAttribute("tabindex") === "-1") return false;
+	if (sequential && el.getAttribute("tabindex") === "-1") return false;
 	if (el instanceof HTMLInputElement && el.type === "hidden") return false;
 	if (el.closest("[inert]")) return false;
 	const visible = el as Visible;
@@ -30,14 +30,26 @@ function renderedChildren(el: Element): Element[] {
  * unrendered elements are left out.
  */
 export function focusableIn(root: Element | ShadowRoot | Document): HTMLElement[] {
+	return collect(root, true);
+}
+
+function collect(root: Element | ShadowRoot | Document, sequential: boolean, first = false): HTMLElement[] {
 	const found: HTMLElement[] = [];
-	const visit = (el: Element): void => {
-		if (isFocusable(el)) found.push(el);
-		for (const child of renderedChildren(el)) visit(child);
+	const visit = (el: Element): boolean => {
+		if (el.hasAttribute("inert")) return false;
+		if (isFocusable(el, sequential)) {
+			found.push(el);
+			if (first) return true;
+		}
+		return renderedChildren(el).some(visit);
 	};
 	const start = root instanceof Element ? renderedChildren(root) : [...root.children];
-	for (const child of start) visit(child);
+	start.some(visit);
 	return found;
+}
+
+export function focusDelegate(host: Element): HTMLElement | null {
+	return collect(host, true, true)[0] ?? collect(host, false, true)[0] ?? null;
 }
 
 /**

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyEffect, applyEffects, armInView, fireEffect } from "../src/fx.js";
+import { applyEffect, applyEffects, armInView, fireEffect, watchEffects } from "../src/fx.js";
 import { registerCondition, registerEffect } from "../src/effects.js";
 
 afterEach(() => {
@@ -177,5 +177,40 @@ describe("the runtime follows the registries rather than the names it shipped wi
 		expect(first?.hasAttribute("data-fx-armed"), "declaring `arms` is what earns the observer").toBe(true);
 		expect(second?.hasAttribute("data-fx-armed")).toBe(false);
 		vi.unstubAllGlobals();
+	});
+});
+
+describe("watching the document", () => {
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	it("delivers the parameters of a spec set by hand, on arrival and on change", async () => {
+		const stop = watchEffects(document);
+		try {
+			const target = el();
+			target.dataset.fx = "saturate@busy?amount:0";
+			await settle();
+			expect(target.style.getPropertyValue("--fx-saturate-amount")).toBe("0%");
+
+			target.dataset.fx = "saturate@busy?amount:40";
+			await settle();
+			expect(target.style.getPropertyValue("--fx-saturate-amount")).toBe("40%");
+
+			const late = document.createElement("section");
+			late.innerHTML = '<span data-fx="glow?spread:12"></span>';
+			document.body.appendChild(late);
+			await settle();
+			expect((late.firstElementChild as HTMLElement).style.getPropertyValue("--fx-glow-spread")).toBe("12px");
+		} finally {
+			stop();
+		}
+	});
+
+	it("stops when told to", async () => {
+		const stop = watchEffects(document);
+		stop();
+		const target = el();
+		target.dataset.fx = "glow?spread:12";
+		await settle();
+		expect(target.style.getPropertyValue("--fx-glow-spread")).toBe("");
 	});
 });

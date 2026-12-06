@@ -21,6 +21,7 @@ export interface MenuOpenAtOptions {
 let menuSeq = 0;
 
 export class XtyleMenu extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}

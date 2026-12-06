@@ -13,24 +13,11 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
-  // packages/xtyle/src/vocab.ts
-  var TONES = ["accent", "neutral", "danger", "success", "warn", "info"];
-  var ACCENT_VARIANTS = ["accent-2", "accent-3", "accent-4"];
-  var HUES = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-    "brown",
-    "pink",
-    "cyan",
-    "gray",
-    "white",
-    "black"
-  ];
-  var FULL_TONES = [...TONES, ...ACCENT_VARIANTS, ...HUES];
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
 
   // packages/xtyle/src/icons.ts
   var stroke = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -120,7 +107,7 @@
   function tabHtml(tab, active) {
     const icon = tab.icon ? `<span class="xtyle-bottom-nav__icon" part="icon" aria-hidden="true">${renderIcon(tab.icon, { body: tab.iconBody })}</span>` : "";
     const badge = tab.badge !== void 0 && tab.badge !== null && tab.badge !== "" ? `<span class="xtyle-bottom-nav__badge" part="badge">${escapeAttr(String(tab.badge))}</span>` : "";
-    return `<button type="button" class="xtyle-bottom-nav__item" part="item" role="tab" data-value="${escapeAttr(tab.value)}" aria-selected="${active ? "true" : "false"}" tabindex="${active ? "0" : "-1"}">` + icon + `<span class="xtyle-bottom-nav__label" part="label">${escapeAttr(tab.label)}</span>` + badge + `</button>`;
+    return `<button type="button" class="xtyle-bottom-nav__item" part="${partList("item", { selected: active })}" role="tab" data-value="${escapeAttr(tab.value)}" aria-selected="${active ? "true" : "false"}" tabindex="${active ? "0" : "-1"}">` + icon + `<span class="xtyle-bottom-nav__label" part="label">${escapeAttr(tab.label)}</span>` + badge + `</button>`;
   }
   function navHtml(b) {
     const active = activeValue(b);

@@ -20,7 +20,8 @@ export const sliderCss = `
 	display: flex;
 	align-items: center;
 	height: var(--thumb);
-	cursor: pointer;
+	min-inline-size: var(--xtyle-slider-min-inline, calc(var(--thumb) * 6));
+	cursor: var(--cursor-action, pointer);
 	touch-action: none;
 }
 .xtyle-slider__groove {
@@ -98,7 +99,7 @@ export const sliderCss = `
 	font-variant-numeric: tabular-nums;
 }
 .xtyle-slider--value-editable .xtyle-slider__value {
-	cursor: text;
+	cursor: var(--cursor-text, text);
 	text-decoration: underline dotted;
 	text-underline-offset: 0.2em;
 	text-decoration-color: var(--line-2);
@@ -122,7 +123,7 @@ export const sliderCss = `
 .xtyle-slider--disabled {
 	color: var(--fg-disabled);
 }
-.xtyle-slider--disabled .xtyle-slider__rail { cursor: not-allowed; }
+.xtyle-slider--disabled .xtyle-slider__rail { cursor: var(--cursor-disabled, not-allowed); }
 .xtyle-slider--disabled .xtyle-slider__fill { background: var(--state-disabled); }
 .xtyle-slider--disabled .xtyle-slider__thumb {
 	background: var(--state-disabled);

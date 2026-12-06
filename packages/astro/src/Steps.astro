@@ -1,10 +1,13 @@
 ---
 import { checkAuthoring } from "./internal/diagnose.js";
 import { renderFragmentLight, listItems, fillRegion } from "@xtyle/core/elements/ssr";
+import { stepsListHtml, type StepEntry } from "@xtyle/core/markup";
 
 interface Props {
 	/** Zero-based index of the current step. */
 	current?: number;
+	/** The steps, to build from data rather than an authored `<ol>`: a label, or `{ label, description? }`. */
+	steps?: StepEntry[];
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
@@ -12,10 +15,12 @@ interface Props {
 	[key: string]: unknown;
 }
 
-const { current = 0, static: isStatic = false, class: extra, ...rest } = Astro.props;
+const { current = 0, steps, static: isStatic = false, class: extra, ...rest } = Astro.props;
 await checkAuthoring("steps", Astro.props);
 
-const authored = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const slotted = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const fromData = slotted.trim() === "" && (steps?.length ?? 0) > 0;
+const authored = fromData ? stepsListHtml(steps ?? []) : slotted;
 const items = listItems(authored);
 const light = await renderFragmentLight("steps", {
 	steps: items.map((item, index) => ({
@@ -27,6 +32,6 @@ const light = await renderFragmentLight("steps", {
 const composed = items.reduce((html, item, index) => fillRegion(html, `step-${index}`, item.html), light);
 ---
 
-<xtyle-steps current={current} class:list={["xtyle-steps", extra]} set:html={composed} {...rest} />
+<xtyle-steps current={current} steps={fromData ? JSON.stringify(steps) : undefined} class:list={["xtyle-steps", extra]} set:html={composed} {...rest} />
 
 {!isStatic && <script>import "@xtyle/core/elements";</script>}

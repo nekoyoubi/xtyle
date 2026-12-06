@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/steps.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/steps/source.generated.js";
+import { settle } from "./settle.js";
 
 type StepsEl = HTMLElement & { current: number };
 
@@ -51,11 +52,6 @@ function stateOf(step: HTMLElement): string {
 
 function labelText(el: StepsEl, index: number): string {
 	return el.querySelector(`[data-slot="step-${index}"]`)?.textContent ?? "";
-}
-
-/** Let the MutationObserver's microtask deliver and the re-render run. */
-function settle(): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 describe("steps: the fill owns the furniture", () => {

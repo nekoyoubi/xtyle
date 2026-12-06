@@ -1,3 +1,6 @@
+import type { ThemeFontFace } from "./theme-fonts.js";
+import type { ThemeFrames } from "./theme-frames.js";
+
 export type TokenName = string;
 
 export type TokenRegister = Record<TokenName, string>;
@@ -323,7 +326,7 @@ export interface Algorithm {
 	deriveTraced?(opts: DeriveOptions): DeriveTrace;
 }
 
-export type EmitFormat = "css" | "json" | "prism" | "monaco" | "terminal";
+export type EmitFormat = "css" | "json" | "prism" | "monaco" | "terminal" | "godot";
 
 export interface EmitOptions {
 	/** The selector the token block is written to. Defaults to `:root`. */
@@ -334,6 +337,12 @@ export interface EmitOptions {
 	 * paths always agree on the theme's footprint.
 	 */
 	scrollbars?: boolean;
+	/** The faces the theme brings, for a format that carries fonts (`godot`). */
+	fonts?: readonly ThemeFontFace[];
+	/** The theme's frames, for a format that draws them (`godot`). */
+	frames?: ThemeFrames;
+	/** Where a relative font or frame source lands in a Godot project. Defaults to `res://`. */
+	resRoot?: string;
 }
 
 export type Emitter = (register: TokenRegister, opts?: EmitOptions) => string;

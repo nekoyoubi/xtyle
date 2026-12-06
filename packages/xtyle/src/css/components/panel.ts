@@ -90,7 +90,7 @@ export const panelCss = `
 	font-weight: var(--weight-semibold);
 	font-size: var(--text-sm);
 	text-align: start;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	list-style: none;
 	position: relative;
 	isolation: isolate;
@@ -134,5 +134,55 @@ xtyle-dock xtyle-panel {
 	--xtyle-panel-border-bottom: var(--border-thin) solid var(--line);
 	--xtyle-panel-radius: 0;
 	--xtyle-panel-header-bg: transparent;
+}
+.xtyle-panel--framed {
+	position: relative;
+	isolation: isolate;
+	background: none;
+	border: none;
+	border-radius: 0;
+	overflow: visible;
+	--_frame-top: 0px;
+	--_frame-right: 0px;
+	--_frame-bottom: 0px;
+	--_frame-left: 0px;
+	padding: var(--xtyle-panel-frame-padding, var(--_frame-top) var(--_frame-right) var(--_frame-bottom) var(--_frame-left));
+}
+.xtyle-panel--framed > .xtyle-panel__frame {
+	z-index: -1;
+}
+.xtyle-panel--framed > .xtyle-panel__header,
+.xtyle-panel--framed > .xtyle-panel__footer {
+	background: none;
+	border: none;
+}
+.xtyle-panel--framed:not(.xtyle-panel--frame-unpadded) > .xtyle-panel__header,
+.xtyle-panel--framed:not(.xtyle-panel--frame-unpadded) > .xtyle-panel__footer,
+.xtyle-panel--framed:not(.xtyle-panel--frame-unpadded) > .xtyle-panel__body {
+	padding: 0;
+}
+.xtyle-panel--framed:not(.xtyle-panel--frame-unpadded) > .xtyle-panel__header {
+	padding-bottom: var(--space-2);
+}
+.xtyle-panel--framed:not(.xtyle-panel--frame-unpadded) > .xtyle-panel__footer {
+	padding-top: var(--space-2);
+}
+.xtyle-panel--frame-titled:not(.xtyle-panel--frame-unpadded) > .xtyle-panel__header {
+	padding-bottom: 0;
+}
+.xtyle-panel--frame-titled .xtyle-panel__title {
+	position: absolute;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	font-size: var(--text-xs);
+	line-height: var(--leading-tight);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.xtyle-panel--frame-titled .xtyle-panel__title-text {
+	display: inline-block;
 }
 `.trim();

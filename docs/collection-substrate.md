@@ -505,6 +505,30 @@ is still a per-component finish (never unified into a helper), combobox/command-
 `scrollActiveIntoView` + option-id plumbing was not hoisted into the core, and
 `paging`/`virtual` on `<xtyle-list>` remain opt-in stubs.
 
+## Grid navigation (`gridNav`)
+
+`<xtyle-keyboard>` needed a true two-axis cursor: rows of keys of different lengths,
+centered under one another, with an action row whose keys are wider than a character key.
+Rather than hand-roll one, the substrate grew `collection/grid-nav.ts`, a second pure
+reducer beside `linearNav`. It takes rows of `GridItem`s (a `NavItem` plus an optional
+`col`, the center of the item's column in any unit) and returns the same `NavIntent`:
+
+- **Left/Right** step within the row through the shared `stepKey`, so skip and wrap behave
+  exactly as they do in every linear skin.
+- **Up/Down** move to the neighboring row and land on the focusable item whose `col` is
+  nearest the current one's, passing over a row with nothing focusable. Ragged rows and
+  wide keys are reached from the key visually above or below them, with no column model.
+- **Home/End** reach the ends of the current row.
+- **`wrap`** comes round the row on Left/Right and the column on Up/Down; off, the cursor
+  stops at the edge.
+
+This does not teach the linear core what a column is (the rule the table seam below keeps):
+`linearNav` is untouched, and `gridNav` composes the same stepping primitives. The keyboard
+fill invokes it inside the sandbox like any other skin, and the element builds its context
+from the rendered keys' `data-row` / `data-col`, so a mod that lays the keys out differently
+still navigates by its own layout. `calendar` keeps its date-math keymap: its grid is a
+calendar, not a set of keyed cells.
+
 ## The table seam
 
 `table` is the exception that proves the core is 1-D-with-a-pluggable-item-resolver,

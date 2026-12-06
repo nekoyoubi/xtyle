@@ -83,7 +83,7 @@ function control(rel: "prev" | "next", target: number, disabled: boolean, link: 
 
 function pageItem(n: number, current: number, link: string | undefined): string {
 	if (n === current) {
-		return `<li class="xtyle-pagination__item" part="item-wrap"><span class="xtyle-pagination__page xtyle-pagination__page--current" part="page" aria-current="page">${n}</span></li>`;
+		return `<li class="xtyle-pagination__item" part="item-wrap"><span class="xtyle-pagination__page xtyle-pagination__page--current" part="page current" aria-current="page">${n}</span></li>`;
 	}
 	const label = `Go to page ${n}`;
 	const cell =

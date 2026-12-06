@@ -7,27 +7,23 @@ let variant: SandboxVariant | undefined;
 let claimed = false;
 
 /**
- * Run the sandbox on a QuickJS build of your choosing, rather than the default
- * `@jitl/quickjs-wasmfile-release-sync`.
+ * Run the sandbox on a QuickJS build of your choosing, rather than the one the xript runtime picks.
  *
  * Components render their chrome through a sandboxed fragment runtime, and algorithms derive in one
- * too. That runtime loads a WebAssembly module which the default build fetches as a separate asset
- * relative to its own JavaScript — a fetch some bundlers break, most visibly Vite's dependency
- * pre-bundling, which rewrites the JavaScript into `node_modules/.vite/deps/` and leaves the wasm
- * behind. `viteExcludes` from `@xtyle/core/vite` is one answer. This is the other: hand xtyle a
- * `singlefile-*` variant, which carries the wasm inline as base64, and there is no asset for any
- * bundler to lose.
+ * too. In a browser the runtime defaults to a `singlefile-*` build that carries its wasm inline, so
+ * no bundler has a separate asset to lose; Node gets the `wasmfile-*` builds. Hand xtyle a different
+ * build when the trade suits you better: a `wasmfile-*` build is smaller and caches on its own, but
+ * its wasm has to survive whatever your bundler does to module locations.
  *
  * ```ts
  * import { setSandboxVariant } from "@xtyle/core";
- * import variant from "@jitl/quickjs-singlefile-browser-release-sync";
+ * import variant from "@jitl/quickjs-wasmfile-release-sync";
  *
  * setSandboxVariant(variant);
  * ```
  *
- * The trade is the usual one and it is yours to make: inline costs every visitor the bytes up front
- * and cannot be cached separately; a separate asset is smaller and cacheable but has to survive
- * whatever your bundler does to module locations.
+ * Install the variant at the version the runtime pins (`QUICKJS_CORE_VERSION` from
+ * `@xriptjs/runtime`); a mismatch throws `QuickJSVariantMismatchError` naming the version to install.
  *
  * Call it before anything renders — a fill loading or an algorithm deriving builds the runtime, and
  * the build is what reads this.

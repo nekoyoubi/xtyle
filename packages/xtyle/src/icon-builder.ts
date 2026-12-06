@@ -353,6 +353,17 @@ export const ICON_PRIMITIVES: Record<string, IconPrimitive> = {
 	"shape-sun": bare(`<circle cx="12" cy="12" r="6.4"/><path d="M10.73 5.73 L12 0.5 L13.27 5.73 Z M15.54 6.67 L20.13 3.87 L17.33 8.46 Z M18.27 10.73 L23.5 12 L18.27 13.27 Z M17.33 15.54 L20.13 20.13 L15.54 17.33 Z M13.27 18.27 L12 23.5 L10.73 18.27 Z M8.46 17.33 L3.87 20.13 L6.67 15.54 Z M5.73 13.27 L0.5 12 L5.73 10.73 Z M6.67 8.46 L3.87 3.87 L8.46 6.67 Z"/>`, ["sun", "sunny", "weather", "day", "light", "bright", "rays"], "0.10.0"),
 	"shape-banner": bare(`<path d="M4 2 H20 V22 L12 17 L4 22 Z"/>`, ["banner", "ribbon", "flag", "bookmark", "pennant"], "0.10.0"),
 	"shape-tag": bare(`<path d="M2 12 L9 4 H22 V20 H9 Z"/>`, ["tag", "label", "ticket", "price", "chip"], "0.10.0"),
+	"shape-slant": bare(`<path d="M9 2 H23 L15 22 H1 Z"/>`, ["slant", "parallelogram", "pip", "rank", "skew", "shape"], "0.14.0"),
+	"shape-tower": bare(
+		`<path fill-rule="evenodd" d="M4 2 H7.5 V5 H10 V2 H14 V5 H16.5 V2 H20 V8 L17.5 10.5 V22 H6.5 V10.5 L4 8 Z M10 22 V17.5 A2 2 0 0 1 14 17.5 V22 Z"/>`,
+		["tower", "castle", "keep", "fort", "rook", "turret"],
+		"0.14.0",
+	),
+	"shape-pillar": bare(
+		`<path d="M1.5 2 H22.5 V5 H1.5 Z M3.5 5.75 H20.5 V7.5 H3.5 Z M5 8.5 H8.25 V18.5 H5 Z M10.375 8.5 H13.625 V18.5 H10.375 Z M15.75 8.5 H19 V18.5 H15.75 Z M3.5 19.5 H20.5 V21 H3.5 Z M1.5 21.75 H22.5 V23 H1.5 Z"/>`,
+		["pillar", "column", "temple", "classical", "greek", "support"],
+		"0.14.0",
+	),
 	"divider-rule": bare(`<rect x="2" y="11" width="20" height="2" rx="1"/>`, ["divider", "line", "separator", "rule"]),
 	"frame-ring": bare(`<circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>`, ["ring", "circle", "frame", "outline", "round"]),
 	"frame-border": bare(`<rect x="2.25" y="2.25" width="19.5" height="19.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>`, ["border", "square", "frame", "outline"]),
@@ -374,6 +385,11 @@ export const ICON_PRIMITIVES: Record<string, IconPrimitive> = {
 	"symbol-heart": bare(`<path d="M12 21 C5.5 16.5 2 12.5 2 8.5 C2 5.4 4.3 3 7.1 3 C9.4 3 11 4.6 12 6.6 C13 4.6 14.6 3 16.9 3 C19.7 3 22 5.4 22 8.5 C22 12.5 18.5 16.5 12 21 Z"/>`, ["heart", "love", "favorite", "symbol"]),
 	"symbol-crescent": bare(`<path d="M12 3 a6 6 0 0 0 9 9 9 9 0 1 1 -9 -9 Z"/>`, ["crescent", "moon", "symbol"]),
 	"symbol-bolt": bare(`<path d="M13 2 L4 14 h6 l-1 8 l9 -13 h-6 Z"/>`, ["bolt", "lightning", "energy", "flash", "symbol"]),
+	"symbol-snowflake": bare(
+		`<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2 V22 M3.34 7 L20.66 17 M3.34 17 L20.66 7 M9 3.5 L12 5.5 L15 3.5 M9 20.5 L12 18.5 L15 20.5 M3.8 10.4 L6.9 8.75 L6.7 5.15 M20.2 13.6 L17.1 15.25 L17.3 18.85 M3.8 13.6 L6.9 15.25 L6.7 18.85 M20.2 10.4 L17.1 8.75 L17.3 5.15"/>`,
+		["snowflake", "snow", "frost", "ice", "cold", "winter", "freeze", "symbol"],
+		"0.14.0",
+	),
 	...Object.fromEntries(Object.entries(ICONS).map(([name, body]) => [`symbol-${name}`, bare(body, GLYPH_TAGS[name] ?? [])])),
 };
 
@@ -427,6 +443,10 @@ export const PRIMITIVE_KEYWORDS: Record<string, string> = {
 	gem: "shape-gem",
 	banner: "shape-banner",
 	tag: "shape-tag",
+	slant: "shape-slant",
+	parallelogram: "shape-slant",
+	tower: "shape-tower",
+	pillar: "shape-pillar",
 	chevron: "shape-chevron",
 	arrow: "shape-arrow",
 	bubble: "shape-bubble",
@@ -459,6 +479,7 @@ export const PRIMITIVE_KEYWORDS: Record<string, string> = {
 	heart: "symbol-heart",
 	crescent: "symbol-crescent",
 	bolt: "symbol-bolt",
+	snowflake: "symbol-snowflake",
 };
 
 /**
@@ -663,6 +684,9 @@ const PRIMITIVE_DESCRIPTIONS: Record<string, string> = {
 	"shape-sun": "a sun with rays",
 	"shape-banner": "a banner / ribbon",
 	"shape-tag": "a price tag / label",
+	"shape-slant": "a parallelogram leaning right, the classic rank pip",
+	"shape-tower": "a castle tower with a doorway",
+	"shape-pillar": "a classical column",
 	"divider-rule": "a horizontal rule; `r90` stands it vertical",
 	"frame-ring": "a thin circular ring (outline only)",
 	"frame-border": "a square frame (outline only)",
@@ -684,6 +708,7 @@ const PRIMITIVE_DESCRIPTIONS: Record<string, string> = {
 	"symbol-heart": "a heart",
 	"symbol-crescent": "a crescent moon",
 	"symbol-bolt": "a lightning bolt",
+	"symbol-snowflake": "a six-armed snowflake",
 };
 
 for (const [name, description] of Object.entries(PRIMITIVE_DESCRIPTIONS)) {
@@ -1235,7 +1260,7 @@ export function iconFontImports(composition: IconComposition): IconFontRequireme
 	});
 }
 
-/** A parsed icon name: its accessible label (humanized) and the composition its spec describes. */
+/** A parsed icon name: the id its head segment gives the mark, and the composition its spec describes. The id names nothing for assistive tech; a mark with no `label` is decorative. */
 export interface ParsedIconName {
 	label: string | null;
 	composition: IconComposition;
@@ -1454,11 +1479,6 @@ function parseFinish(segment: string): Partial<IconComposition> {
 	return out;
 }
 
-/** Turns a label segment into an accessible name: `dice-3` → `dice 3`. */
-function humanize(label: string): string {
-	return label.replace(/-/g, " ").trim();
-}
-
 /**
  * Parses an icon name into a composition. A name is a spec when it contains `--`
  * (a label, then `--`-separated objects, then an optional `---` finish). A bare
@@ -1478,7 +1498,6 @@ export function parseIconName(name: string): ParsedIconName | null {
 		.map(parseObject)
 		.filter((layer): layer is IconLayer => layer != null);
 	const composition: IconComposition = { layers };
-	if (label) composition.label = humanize(label);
 	if (finishRaw) Object.assign(composition, parseFinish(finishRaw));
 	return { label, composition };
 }

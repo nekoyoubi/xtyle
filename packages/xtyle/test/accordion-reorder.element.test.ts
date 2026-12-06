@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/accordion.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/accordion/source.generated.js";
+import { settle } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(manifest, fragmentSources);
@@ -11,8 +12,6 @@ beforeAll(async () => {
 afterEach(() => {
 	document.body.innerHTML = "";
 });
-
-const settle = () => new Promise((r) => setTimeout(r, 0));
 
 function accordion(): HTMLElement {
 	const el = document.createElement("xtyle-accordion");

@@ -16,13 +16,13 @@ export const heatmapCss = `
 	stroke: var(--bg-0);
 	stroke-width: 1;
 	transition: stroke var(--duration-fast) var(--ease-standard);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 .xtyle-heatmap__cell:focus-visible {
 	outline: var(--border-thick) solid var(--ring);
 	outline-offset: 1px;
 }
-.xtyle-heatmap--selectable .xtyle-heatmap__cell { cursor: pointer; }
+.xtyle-heatmap--selectable .xtyle-heatmap__cell { cursor: var(--cursor-action, pointer); }
 .xtyle-heatmap--hovering .xtyle-heatmap__cell.is-active { stroke: var(--fg-0); }
 .xtyle-heatmap__cell--current {
 	stroke: var(--accent);

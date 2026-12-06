@@ -4,6 +4,7 @@ import { FragmentHost } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/card-link/source.generated.js";
 
 export class XtyleCardLink extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "card-link", {
 		applyIntent: () => {},
 	});

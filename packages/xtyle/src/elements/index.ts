@@ -2,6 +2,9 @@ import "./tag-map.generated.js";
 export { XtyleElement, define } from "./base.js";
 export {
 	loadFill,
+	whenDrawn,
+	whenAllDrawn,
+	DRAWN_EVENT,
 	loadedFillNames,
 	type FillManifest,
 	type FillDecl,
@@ -9,6 +12,7 @@ export {
 	type FragmentIntent,
 	type SerializedEvent,
 } from "./fragment-host.js";
+export { loadFrameKinds, unloadFrameKinds, FRAME_KIND_SLOT, type FrameKindFill, type FrameKindManifest } from "./frame-kinds.js";
 export { allowUriSchemes, allowedUriSchemes } from "./uri-schemes.js";
 export { registerBbcodeTags, defineBbcodeVocabulary } from "./bbcode-registry.js";
 export {
@@ -93,6 +97,7 @@ export { XtyleRadio, XtyleRadioGroup } from "./radio.js";
 export { XtyleSelect } from "./select.js";
 export { XtyleTextarea } from "./textarea.js";
 export { XtyleFormGroup } from "./form-group.js";
+export { XtyleFrame } from "./frame.js";
 export { XtyleHeading } from "./heading.js";
 export { XtyleText } from "./text.js";
 export { XtyleSeparator } from "./separator.js";
@@ -145,6 +150,10 @@ export { XtyleCardLink } from "./card-link.js";
 export { XtyleToc } from "./toc.js";
 export type { TocItem } from "./toc.js";
 export { XtyleKbd } from "./kbd.js";
+export { XtyleHintBar } from "./hint-bar.js";
+export type { HintBarHintDetail } from "./hint-bar.js";
+export { XtyleKeyboard } from "./keyboard.js";
+export type { KeyboardValueDetail, KeyboardActionDetail } from "./keyboard.js";
 export { XtyleNumberFormat } from "./number-format.js";
 export { XtyleIcon } from "./icon.js";
 export { XtyleImage } from "./image.js";
@@ -226,6 +235,7 @@ import "./radio.js";
 import "./select.js";
 import "./textarea.js";
 import "./form-group.js";
+import "./frame.js";
 import "./heading.js";
 import "./text.js";
 import "./separator.js";
@@ -265,6 +275,8 @@ import "./eyebrow.js";
 import "./card-link.js";
 import "./toc.js";
 import "./kbd.js";
+import "./hint-bar.js";
+import "./keyboard.js";
 import "./number-format.js";
 import "./icon.js";
 import "./image.js";

@@ -53,11 +53,17 @@ export function fitSideLabels(labels: readonly string[], minPad: number, maxPad:
 	return { pad: Math.max(minPad, Math.min(maxPad, Math.ceil(widest + LABEL_GAP))), labels: clipped };
 }
 
-export function axisLabel(attrs: string, x: number, axisY: number, label: string, angle: number): string {
+export function labelContent(shown: string, full: string = shown): string {
+	const text = escapeAttr(shown);
+	return shown === full ? text : `${text}<title>${escapeAttr(full)}</title>`;
+}
+
+export function axisLabel(attrs: string, x: number, axisY: number, label: string, angle: number, full: string = label): string {
 	const cx = x.toFixed(1);
+	const content = labelContent(label, full);
 	if (angle === 0) {
-		return `<text ${attrs} x="${cx}" y="${(axisY + UPRIGHT_OFFSET).toFixed(1)}" text-anchor="middle">${escapeAttr(label)}</text>`;
+		return `<text ${attrs} x="${cx}" y="${(axisY + UPRIGHT_OFFSET).toFixed(1)}" text-anchor="middle">${content}</text>`;
 	}
 	const y = (axisY + LABEL_GAP).toFixed(1);
-	return `<text ${attrs} x="${cx}" y="${y}" dy="0.32em" text-anchor="end" transform="rotate(${angle} ${cx} ${y})">${escapeAttr(label)}</text>`;
+	return `<text ${attrs} x="${cx}" y="${y}" dy="0.32em" text-anchor="end" transform="rotate(${angle} ${cx} ${y})">${content}</text>`;
 }

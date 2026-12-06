@@ -6,6 +6,7 @@ import { manifest, fragmentSources } from "./fragments/avatar/source.generated.j
 import { resolveTone, resolveOptionalTone, resolveVocab, AVATAR_SIZES, AVATAR_SHAPES, AVATAR_FRAMES } from "../vocab.js";
 
 import type { AvatarSize, AvatarShape, AvatarFrame } from "../markup/avatar.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 export type { AvatarSize, AvatarShape, AvatarFrame };
 
 export class XtyleAvatar extends XtyleElement {
@@ -190,6 +191,7 @@ export class XtyleAvatar extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (this.src !== null && !this.alt) {
 			console.warn("xtyle-avatar: an avatar with `src` has no `alt`. Provide one so the image is announced.");
 		}

@@ -37,7 +37,7 @@ const shadow = `<style>${radioGroupHostCss}${radioCss}</style>${radioGroupMarkup
 	class={extra}
 	{...rest}
 >
-	<template shadowrootmode="open" set:html={shadow}></template>
+	<template shadowrootmode="open" shadowrootdelegatesfocus set:html={shadow}></template>
 	<slot />
 </xtyle-radio-group>
 

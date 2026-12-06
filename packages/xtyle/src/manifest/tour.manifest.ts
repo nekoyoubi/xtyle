@@ -386,6 +386,7 @@ export const tourManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--accent",
 		"--accent-fg",
 		"--border-thin",

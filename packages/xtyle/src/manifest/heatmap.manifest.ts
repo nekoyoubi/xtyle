@@ -435,6 +435,8 @@ export const heatmapManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
 		"--font-sans",
 		"--text-xs",
 		"--text-sm",

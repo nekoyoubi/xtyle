@@ -229,3 +229,17 @@ describe("bbcode: vocabularies", () => {
 		expect(renderBbcode("[choice]go north[/choice]", { vocabulary: "bio-test" })).toBe("[choice]go north[/choice]");
 	});
 });
+
+describe("bbcode: kbd", () => {
+	it("draws a key cap around its escaped body, inline too", () => {
+		expect(renderBbcode("[kbd]Esc[/kbd] to close")).toBe("<xtyle-kbd>Esc</xtyle-kbd> to close");
+		expect(renderBbcode("[kbd]<b>[/kbd]", { inline: true })).toBe("<xtyle-kbd>&lt;b&gt;</xtyle-kbd>");
+		expect(bbcodeVocabulary()).toContain("kbd");
+	});
+
+	it("takes a size and a gamepad glyph, and drops anything outside their vocabularies", () => {
+		expect(renderBbcode("[kbd=sm]E[/kbd]")).toBe('<xtyle-kbd size="sm">E</xtyle-kbd>');
+		expect(renderBbcode('[kbd device="xbox" glyph="face-south"][/kbd]')).toBe('<xtyle-kbd device="xbox" glyph="face-south"></xtyle-kbd>');
+		expect(renderBbcode('[kbd size="huge" device="snes" glyph="x"]A[/kbd]')).toBe("<xtyle-kbd>A</xtyle-kbd>");
+	});
+});

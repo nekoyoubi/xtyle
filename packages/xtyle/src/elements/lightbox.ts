@@ -16,8 +16,8 @@ let dialog: DialogElement | null = null;
 /**
  * The shared lightbox is an `<xtyle-dialog>` restyled by the `.xtyle-lightbox` host class, not a
  * hand-rolled `<dialog>`: it inherits the dialog's overridable chrome, its `::part()` hooks, native
- * focus trap, Escape, scrim, and backdrop-click-to-close, and its body-portal (so a lightbox opened
- * from inside a transformed/frosted panel still centers on the viewport). The image slots into the
+ * focus trap, Escape, scrim, and backdrop-click-to-close, and the top layer that centers it on the
+ * viewport from inside any transformed or frosted panel. The image slots into the
  * body, the caption into the footer; the dialog supplies the close button.
  */
 function buildDialog(): DialogElement {

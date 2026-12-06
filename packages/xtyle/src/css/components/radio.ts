@@ -19,7 +19,7 @@ export const radioCss = `
 	font-size: var(--text-body);
 	line-height: var(--leading-normal);
 	color: var(--fg-0);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 }
@@ -146,7 +146,7 @@ ${checkedRules}
 }
 .xtyle-radio:has(.xtyle-radio__control:disabled),
 .xtyle-radio[aria-disabled="true"] {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-radio__control:disabled:checked ~ .xtyle-radio__indicator {

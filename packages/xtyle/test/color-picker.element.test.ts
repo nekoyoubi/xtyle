@@ -97,7 +97,7 @@ describe("a component.color-picker override", () => {
 	it("survives a color change — the chips are the fill's, and the element only recolors them", async () => {
 		await loadFill(
 			{
-				xript: "0.8",
+				xript: "0.11",
 				name: "test-color-picker-override",
 				version: "0.0.1",
 				capabilities: ["xtyle.component.color-picker"],

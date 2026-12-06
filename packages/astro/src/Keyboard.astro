@@ -1,0 +1,102 @@
+---
+import { checkAuthoring } from "./internal/diagnose.js";
+import { renderFragmentLight } from "@xtyle/core/elements/ssr";
+import { parseKeyboardActions, parseKeyboardRows, resolveKeyboard } from "@xtyle/core/markup";
+import { resolveIntegerIn, resolveVocab, SIZES } from "@xtyle/core";
+import type { KeyboardActionInput, Size } from "@xtyle/core";
+
+interface Props {
+	value?: string;
+	/** The character keys, one string per row. */
+	rows?: string | readonly string[];
+	/** The action row: built-in ids, characters that type themselves, and `{ id, label?, text? }` keys. */
+	actions?: string | readonly KeyboardActionInput[];
+	/** Turns every letter over and relabels the keys. */
+	shift?: boolean;
+	maxLength?: number;
+	minLength?: number;
+	placeholder?: string;
+	/** Stepping past an edge of the grid comes round to the other side. */
+	wrap?: boolean;
+	size?: Size;
+	/** The accessible name of the key grid. */
+	label?: string;
+	disabled?: boolean;
+	/** Set false to keep every key out of sequential focus navigation, for a game driving it through `press()`. */
+	focusable?: boolean;
+	/** Mark this as the one an app-owned keyboard cursor rests on: draws the focus ring on the cursor's key without moving focus. */
+	cursor?: boolean;
+	name?: string;
+	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
+	static?: boolean;
+	class?: string;
+	/** Any other attribute (`id`, `title`, `data-*`, `aria-*`, …) passes through to the element. */
+	[key: string]: unknown;
+}
+
+const {
+	value = "",
+	rows,
+	actions,
+	shift = false,
+	maxLength,
+	minLength,
+	placeholder = "",
+	wrap = false,
+	size: sizeInput,
+	label = "Keyboard",
+	disabled = false,
+	focusable,
+	cursor = false,
+	name,
+	static: isStatic = false,
+	class: extra,
+	...rest
+} = Astro.props;
+await checkAuthoring("keyboard", Astro.props);
+
+const size = resolveVocab(sizeInput, SIZES, "md", "keyboard size");
+const max = maxLength == null ? null : resolveIntegerIn(String(maxLength), 1, 100000, "keyboard max-length", "a whole number of characters");
+const min = minLength == null ? 0 : (resolveIntegerIn(String(minLength), 0, 100000, "keyboard min-length", "a whole number of characters") ?? 0);
+const resolvedRows = parseKeyboardRows(rows);
+const resolvedActions = parseKeyboardActions(actions);
+const resolved = resolveKeyboard({ rows: resolvedRows, actions: resolvedActions, value, shift, maxLength: max, minLength: min });
+const active = resolved.rows.flat()[0]?.key ?? null;
+
+const bindings = {
+	rows: resolved.rows,
+	value,
+	placeholder,
+	size,
+	label,
+	active,
+	focusable: focusable !== false,
+	cursor,
+	disabled,
+};
+const light = await renderFragmentLight("keyboard", bindings);
+const rowsAttr = rows === undefined ? undefined : typeof rows === "string" ? rows : JSON.stringify(rows);
+const actionsAttr = actions === undefined ? undefined : typeof actions === "string" ? actions : JSON.stringify(actions);
+---
+
+<xtyle-keyboard
+	value={value || undefined}
+	rows={rowsAttr}
+	actions={actionsAttr}
+	shift={shift || undefined}
+	max-length={max ?? undefined}
+	min-length={minLength == null ? undefined : min}
+	placeholder={placeholder || undefined}
+	wrap={wrap || undefined}
+	size={sizeInput ? size : undefined}
+	label={label === "Keyboard" ? undefined : label}
+	disabled={disabled || undefined}
+	focusable={focusable === false ? "false" : undefined}
+	cursor={cursor || undefined}
+	name={name}
+	class={extra}
+	set:html={light}
+	{...rest}
+/>
+
+{!isStatic && <script>import "@xtyle/core/elements";</script>}

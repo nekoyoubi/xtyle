@@ -1,7 +1,7 @@
 import { XtyleElement, define, type StyleMode } from "./base.js";
 import { sheetHostCss, type SheetSide, type SheetSize } from "../markup/sheet.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/sheet/source.generated.js";
 import { resolveVocab, SHEET_SIDES, SHEET_SIZES } from "../vocab.js";
 import { startDrag } from "./gesture.js";
@@ -38,6 +38,7 @@ export class XtyleSheet extends XtyleElement {
 	private rootWired = false;
 	private wiredDialog: HTMLDialogElement | null = null;
 	private portalMarker: Comment | null = null;
+	private moving = false;
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "sheet", {
 		nameTarget: '[part="sheet"]',
 		applyIntent: (intent, event) => this.applyIntent(intent, event),
@@ -165,7 +166,7 @@ export class XtyleSheet extends XtyleElement {
 		const dialog = this.dialogEl;
 		if (!dialog) return;
 		if (this.open) {
-			this.portalToBody();
+			if (this.nonModal) this.portalToBody();
 			if (!dialog.open) {
 				if (this.nonModal) dialog.show();
 				else dialog.showModal();
@@ -175,30 +176,37 @@ export class XtyleSheet extends XtyleElement {
 		}
 	}
 
-	/** Relocate the host to `document.body` while open. A `<dialog>` — modal in the top layer, or the
-	 * non-modal one this component fixes to the viewport — anchors to the nearest ancestor that
-	 * establishes a containing block (`transform`, `filter`, `backdrop-filter`, `will-change`,
-	 * `contain`), so a sheet inside a transformed panel mispositions off its edge. Mounting on the body
-	 * escapes any such ancestor; a marker holds its home for restore on close. */
 	private portalToBody(): void {
 		if (this.parentElement === document.body || !this.isConnected) return;
 		if (!this.portalMarker) {
 			this.portalMarker = document.createComment("xtyle-sheet");
 			this.before(this.portalMarker);
 		}
+		this.moving = true;
 		document.body.appendChild(this);
+		this.moving = false;
 	}
 
 	private restoreFromPortal(): void {
 		const marker = this.portalMarker;
 		this.portalMarker = null;
 		if (marker?.parentNode) {
+			this.moving = true;
 			marker.parentNode.insertBefore(this, marker);
+			this.moving = false;
 			marker.remove();
 		}
 	}
 
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		if (this.moving || !this.portalMarker) return;
+		this.portalMarker.remove();
+		this.portalMarker = null;
+	}
+
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("heading") && !this.getAttribute("labelledby") && !this.getAttribute("label") && !hasHostName(this)) {
 			console.warn(
 				"xtyle-sheet: no accessible name. Provide a `heading`, `label`, or `labelledby` so the sheet is announced.",
@@ -267,7 +275,7 @@ export class XtyleSheet extends XtyleElement {
 				const travel = Math.abs(offset);
 				this.clearDrag();
 				const flicked = velocity * closing >= DISMISS_VELOCITY && travel > 0;
-				if (flicked || travel >= extent * DISMISS_FRACTION || travel >= DISMISS_DISTANCE) this.close();
+				if (flicked || travel >= extent * DISMISS_FRACTION || travel >= DISMISS_DISTANCE) this.close("swipe");
 			},
 		});
 	}
@@ -290,7 +298,7 @@ export class XtyleSheet extends XtyleElement {
 		if (!this.rootWired) {
 			this.rootWired = true;
 			this.root.addEventListener("click", (event) => {
-				if (event.target === this.dialogEl) this.close();
+				if (event.target === this.dialogEl) this.close("backdrop");
 			});
 			this.root.addEventListener("pointerdown", (event) => this.onPointerDown(event as PointerEvent));
 		}

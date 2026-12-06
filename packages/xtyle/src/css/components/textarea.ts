@@ -42,7 +42,7 @@ export const textareaCss = `
 	box-shadow: 0 0 0 var(--border-normal) var(--danger-bg);
 }
 .xtyle-textarea__control:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 .xtyle-textarea--invalid .xtyle-textarea__label {
 	color: var(--danger-text);

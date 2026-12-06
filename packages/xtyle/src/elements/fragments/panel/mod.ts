@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { frameArtHtml, frameTitleStyle, wornPaddingStyle, type WornFrameArtBindings } from "../frame-art.js";
 
 import { renderIcon } from "../../../icons";
 
@@ -21,6 +22,8 @@ interface PanelBindings {
 	label?: string | null;
 	markerIcon?: string;
 	markerBody?: string | null;
+	frame?: WornFrameArtBindings | null;
+	framePadding?: string;
 }
 
 interface Intent {
@@ -67,6 +70,9 @@ function panelClass(b: PanelBindings): string {
 		variant !== "default" && `xtyle-panel--${variant}`,
 		b.scrollable && "xtyle-panel--scroll",
 		b.fill && "xtyle-panel--fill",
+		b.frame && !isCollapsible(b) && "xtyle-panel--framed",
+		b.frame?.titled && !isCollapsible(b) && "xtyle-panel--frame-titled",
+		b.frame && !isCollapsible(b) && b.framePadding === "none" && "xtyle-panel--frame-unpadded",
 	]
 		.filter(Boolean)
 		.join(" ");
@@ -77,9 +83,9 @@ function body(b: PanelBindings): string {
 		? ` tabindex="0" role="region" aria-label="${escapeAttr(b.heading || b.label || "Scrollable content")}"`
 		: "";
 	const footer = b.hasFooter
-		? `<div class="xtyle-panel__footer" part="footer"><slot name="footer"></slot></div>`
+		? `<div class="xtyle-panel__footer" part="footer" data-slot="footer"><slot name="footer"></slot></div>`
 		: "";
-	return `<div class="xtyle-panel__body" part="body"${bodyAttrs}><slot></slot></div>` + footer;
+	return `<div class="xtyle-panel__body" part="body"${bodyAttrs} data-slot><slot></slot></div>` + footer;
 }
 
 function inner(b: PanelBindings): string {
@@ -97,14 +103,24 @@ function inner(b: PanelBindings): string {
 		);
 	}
 	const tag = `h${level(b)}`;
+	const headingText = b.frame?.titled ? `<span class="xtyle-panel__title-text" data-panel-title-text>${escapeHtml(b.heading ?? "")}</span>` : escapeHtml(b.heading ?? "");
 	const headingHtml = b.heading
-		? `<${tag} class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}">${escapeHtml(b.heading)}</${tag}>`
+		? `<${tag} class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}"${frameTitle(b) ? ` style="${escapeAttr(frameTitle(b))}"` : ""}>${headingText}</${tag}>`
 		: "";
 	const header = hasHeader(b)
 		? `<header class="xtyle-panel__header" part="header">${headingHtml}` +
 			`<span class="xtyle-panel__spacer" part="spacer"></span>${ACTIONS_SLOT}</header>`
 		: "";
-	return `${header}${body(b)}`;
+	const frame = b.frame ? `<span class="xtyle-panel__frame xtyle-frame__layer" part="frame" aria-hidden="true" data-panel-frame>${frameArtHtml(b.frame)}</span>` : "";
+	return `${frame}${header}${body(b)}`;
+}
+
+function frameTitle(b: PanelBindings): string {
+	return b.frame?.titled && b.frame.measured ? frameTitleStyle(b.frame.drawing?.title) : "";
+}
+
+function frameSurface(b: PanelBindings): string {
+	return isCollapsible(b) ? "" : wornPaddingStyle(b.frame, b.framePadding);
 }
 
 function applyName(bindings: PanelBindings, ops: OpsBuilder): void {
@@ -117,6 +133,7 @@ function applyName(bindings: PanelBindings, ops: OpsBuilder): void {
 
 hooks.fragment.mount("panel", (bindings, ops) => {
 	ops.setAttr(".xtyle-panel", "class", panelClass(bindings));
+	ops.setAttr(".xtyle-panel", "style", frameSurface(bindings));
 	applyName(bindings, ops);
 	ops.replaceChildren("[data-panel]", inner(bindings));
 });
@@ -124,6 +141,11 @@ hooks.fragment.mount("panel", (bindings, ops) => {
 hooks.fragment.update("panel", (bindings, ops) => {
 	ops.setAttr(".xtyle-panel", "class", panelClass(bindings));
 	applyName(bindings, ops);
+	if (bindings.frame && !isCollapsible(bindings)) {
+		ops.setAttr(".xtyle-panel", "style", frameSurface(bindings));
+		ops.replaceChildren(".xtyle-panel__frame", frameArtHtml(bindings.frame));
+		ops.setAttr(".xtyle-panel__title", "style", frameTitle(bindings));
+	}
 	if (isCollapsible(bindings)) {
 		const open = bindings.open === true;
 		ops.setAttr(".xtyle-panel__toggle", "aria-expanded", String(open));

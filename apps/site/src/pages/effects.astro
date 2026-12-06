@@ -74,11 +74,14 @@ await fireEffect(toast, "pop@fired");
 // arm every \`reveal\` under a root, disarming each as it scrolls in
 const stop = armInView(document.body);`;
 
-const paramTrapSnippet = `// the effect fires, and its parameters are silently dropped
+const paramTrapSnippet = `// on its own, the effect fires and its parameters are dropped
 el.dataset.fx = "throb?rate:1.4s";
 
 // both halves, together
-applyEffect(el, "throb?rate:1.4s");`;
+applyEffect(el, "throb?rate:1.4s");
+
+// or keep the whole document paired; install() starts this for you
+const stop = watchEffects(document);`;
 
 const addonSnippet = `import { registerEffect, registerCondition } from "@xtyle/core";
 
@@ -91,6 +94,18 @@ registerCondition({ name: "dragging", selector: "[data-dragging]" });
 
 // \`sparkle@dragging\` now works — and so does \`glow@dragging\`, because the
 // cross product is regenerated, not hand-listed.`;
+
+const ownerSnippet = `import { registerEffect, unregisterEffects, unregisterEffect } from "@xtyle/core";
+
+// an owner's registration sits on top of what it replaced
+registerEffect({ name: "glow", active: "outline:1px solid var(--fx-color)" }, { owner: "pixel-theme" });
+registerEffect({ name: "sparkle", active: "outline:1px dashed var(--fx-color)" }, { owner: "pixel-theme" });
+
+// swapping themes: the shipped glow comes back, sparkle goes
+unregisterEffects("pixel-theme");
+
+// or drop one name outright, whoever registered it
+unregisterEffect("sparkle");`;
 ---
 
 <Base title="Effects" description="A named visual behavior applied to any element under a condition.">
@@ -267,7 +282,9 @@ registerCondition({ name: "dragging", selector: "[data-dragging]" });
 					selector, so writing the attribute by hand gets you the effect and the defaults; the
 					<code>?…</code> tail is understood and then dropped. <code>applyEffect</code> is the pairing done
 					correctly, and it clears only the properties it wrote, so swapping specs can't leave a stale
-					parameter retuning the next one.
+					parameter retuning the next one. <code>watchEffects</code> does that pairing for every
+					<code>data-fx</code> as it appears or changes, and <code>install()</code> runs it on the
+					document unless you pass <code>effectParams: false</code>.
 				</Text>
 				<Code lang="ts" code={paramTrapSnippet} />
 				<Text tone="muted">
@@ -319,6 +336,12 @@ registerCondition({ name: "dragging", selector: "[data-dragging]" });
 					fills use.
 				</Text>
 				<Code lang="ts" code={addonSnippet} />
+				<Text tone="muted">
+					A theme that swaps at runtime registers under an <strong>owner</strong>. Taking the owner back
+					hands back whatever its effects displaced, and the installed effect sheet rewrites itself
+					whenever the library changes.
+				</Text>
+				<Code lang="ts" code={ownerSnippet} />
 			</Stack>
 		</section>
 
@@ -406,6 +429,13 @@ registerCondition({ name: "dragging", selector: "[data-dragging]" });
 		height: 2.75rem;
 		background: var(--fg-0);
 		color: var(--bg-0);
+	}
+	.x-fx-target--card {
+		width: 74%;
+		height: 58%;
+		background: var(--fg-0);
+		color: var(--bg-0);
+		border-radius: var(--radius-md);
 	}
 	.x-fx-target--panel {
 		width: 74%;

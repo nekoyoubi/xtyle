@@ -16,6 +16,10 @@
 		header?: Snippet;
 		footer?: Snippet;
 		children?: Snippet;
+		/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
+		frame?: string;
+		/** `none` draws a procedural frame and keeps the dialog's own padding; `auto` (the default) pads clear of it. */
+		framePadding?: "auto" | "none";
 		/** Any other attribute (`title`, `id`, `data-*`, `aria-*`, …) passes through to the element. */
 		[key: string]: unknown;
 	}
@@ -33,6 +37,7 @@
 		header,
 		footer,
 		children,
+		framePadding,
 		...rest
 	}: Props = $props();
 
@@ -57,6 +62,7 @@
 <xtyle-dialog
 	bind:this={el}
 	{...rest}
+	frame-padding={framePadding}
 	open={open || undefined}
 	{size}
 	{heading}

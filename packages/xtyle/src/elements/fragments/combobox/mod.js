@@ -13,6 +13,12 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
+
   // packages/xtyle/src/elements/collection/roving.ts
   function focusableAt(items, index) {
     const item = items[index];
@@ -114,8 +120,8 @@
       const value = option.value ?? "";
       const label = option.label ?? value;
       const selected = option.selected === true;
-      const check = `<span class="xtyle-combobox__check" part="check"${selected ? "" : " hidden"} aria-hidden="true">${CHECK_GLYPH}</span>`;
-      out += `<li class="xtyle-combobox__option" part="option" role="option" id="${escapeAttr(option.id ?? "")}" data-option data-value="${escapeAttr(value)}" data-label="${escapeAttr(label)}" aria-selected="${selected}" data-active="${option.active === true}"><span class="xtyle-combobox__option-label">${escapeHtml(label)}</span>${check}</li>`;
+      const check = `<span class="xtyle-combobox__check" part="${partList("check", { selected })}"${selected ? "" : " hidden"} aria-hidden="true">${CHECK_GLYPH}</span>`;
+      out += `<li class="xtyle-combobox__option" part="${partList("option", { selected })}" role="option" id="${escapeAttr(option.id ?? "")}" data-option data-value="${escapeAttr(value)}" data-label="${escapeAttr(label)}" aria-selected="${selected}" data-active="${option.active === true}"><span class="xtyle-combobox__option-label">${escapeHtml(label)}</span>${check}</li>`;
     }
     return out;
   }

@@ -4,7 +4,7 @@ import "../src/elements/index.js";
 import { listComponents } from "../src/manifest/registry.js";
 import type { ComponentManifest } from "../src/manifest/types.js";
 
-const PLATFORM_ATTRIBUTES = new Set(["aria-label", "aria-labelledby", "title", "lang", "dir"]);
+const PLATFORM_ATTRIBUTES = new Set(["aria-label", "aria-labelledby", "aria-description", "aria-describedby", "aria-disabled", "aria-valuetext", "title", "lang", "dir"]);
 
 const kebab = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 

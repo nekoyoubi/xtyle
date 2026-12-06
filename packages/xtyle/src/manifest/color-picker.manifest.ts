@@ -318,6 +318,8 @@ export const colorPickerManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-grab",
 		"--font-sans",
 		"--font-mono",
 		"--text-sm",

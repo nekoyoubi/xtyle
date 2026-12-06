@@ -3,16 +3,68 @@ import type { ButtonVariant, ButtonAlign, Size, FullTone } from "../index.js";
 import { buttonHostCss } from "../markup/index.js";
 import type { ButtonSize } from "../markup/button.js";
 import { FragmentHost } from "./fragment-host.js";
+import { forwardAccessibleDescription, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/button/source.generated.js";
 import { resolveTone, resolveVocab, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_ALIGNS } from "../vocab.js";
+import { FrameWear, readFramePadding, type FramePadding, type WornFrameBindings } from "./frame-wear.js";
 
 
 export class XtyleButton extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	static formAssociated = true;
 
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "button", {
 		applyIntent: () => {},
+		afterApply: () => {
+			forwardAccessibleDescription(this, this.root.querySelector(".xtyle-button"));
+			this.wear.watch({ surface: this.frameSurface() });
+		},
 	});
+	private wear = new FrameWear(this, {
+		target: "button",
+		states: true,
+		defaults: { padding: 0 },
+		onChange: () => {
+			if (this.isConnected && this.root.firstChild) this.render();
+		},
+	});
+	private wornFrame: WornFrameBindings | null = null;
+
+	override connectedCallback(): void {
+		this.wear.connect();
+		super.connectedCallback();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this.wear.disconnect();
+	}
+
+	/** A theme frame to wear, by name, on any variant. A `slice` frame is drawn as `border-image` by the theme's
+	 * skin, its `states` drawing hover, press, focus and disabled; a procedural kind is drawn for the button's box,
+	 * a state the frame names drawing over it in that state. Left out, a solid button wears whatever frame the theme
+	 * targets at `button` (and `button:hover`, …). */
+	get frame(): string {
+		return this.getAttribute("frame") ?? "";
+	}
+	set frame(value: string | null | undefined) {
+		this.reflectString("frame", value);
+	}
+
+	/** Whether a procedural frame pads the button to clear it. `auto` (the default) grows each side's padding to
+	 * the frame's clearance where that is more than the size's own; `none` draws the frame and adds nothing. Either
+	 * way `--xtyle-button-frame-padding` replaces the result. */
+	get framePadding(): FramePadding {
+		return readFramePadding(this, "button");
+	}
+	set framePadding(value: FramePadding) {
+		this.setAttribute("frame-padding", value);
+	}
+
+	private frameSurface(): HTMLElement | null {
+		return this.root.querySelector<HTMLElement>(".xtyle-button");
+	}
+
 	private ariaLabelValue: string | null = null;
 	private ariaLabelledbyValue: string | null = null;
 	private internals: ElementInternals | null = null;
@@ -26,7 +78,94 @@ export class XtyleButton extends XtyleElement {
 				this.internals = null;
 			}
 		}
+		this.addEventListener("click", (event) => this.gateHoldClick(event), { capture: true });
 		this.addEventListener("click", (event) => this.submitAcrossShadow(event));
+		this.addEventListener("pointerdown", (event) => {
+			if (this.hold > 0 && event.button === 0) this.push();
+		});
+		for (const type of ["pointerup", "pointerleave", "pointercancel"]) this.addEventListener(type, () => this.release());
+		this.addEventListener("keydown", (event) => {
+			if (this.hold <= 0 || (event.key !== "Enter" && event.key !== " ")) return;
+			event.preventDefault();
+			if (!event.repeat) this.push();
+		});
+		this.addEventListener("keyup", (event) => {
+			if (this.hold > 0 && (event.key === "Enter" || event.key === " ")) this.release();
+		});
+		this.addEventListener("blur", () => this.release());
+	}
+
+	/** How long, in milliseconds, the button has to be held before it fires. `0` (the default) fires on a press. */
+	get hold(): number {
+		const parsed = Number.parseFloat(this.getAttribute("hold") ?? "0");
+		return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+	}
+	set hold(value: number) {
+		if (value > 0) this.setAttribute("hold", String(value));
+		else this.removeAttribute("hold");
+	}
+
+	private holdStarted: number | null = null;
+	private holdFrame = 0;
+	private holdPassing = false;
+
+	/**
+	 * Starts a hold, the way a pointer or Enter/Space does, for a game driving the button from its own
+	 * confirm key. Pair with {@link release}. Does nothing on a button without `hold`, or a blocked one.
+	 */
+	push(): void {
+		if (this.hold <= 0 || this.holdStarted !== null || this.disabled || this.loading || this.unavailable) return;
+		this.holdStarted = performance.now();
+		this.emitOwn("holdstart", null, { hold: this.hold });
+		this.holdFrame = requestAnimationFrame(this.holdTick);
+	}
+
+	/** Lets go of a hold. Before the time is up it cancels with a `holdcancel` event; after, the press already fired. */
+	release(): void {
+		if (this.holdStarted === null) return;
+		const progress = Math.min(1, (performance.now() - this.holdStarted) / this.hold);
+		this.stopHold();
+		if (progress < 1) this.emitOwn("holdcancel", null, { progress });
+	}
+
+	private holdTick = (now: number): void => {
+		if (this.holdStarted === null) return;
+		const elapsed = now - this.holdStarted;
+		const progress = Math.min(1, elapsed / this.hold);
+		const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+		this.style.setProperty("--xtyle-button-hold-progress", still ? "0" : String(progress));
+		const count = this.root.querySelector<HTMLElement>('[part~="hold-count"]');
+		if (count) count.textContent = still ? `${Math.max(0, (this.hold - elapsed) / 1000).toFixed(1)}s` : "";
+		if (progress >= 1) {
+			this.stopHold();
+			this.fireHeld();
+			return;
+		}
+		this.holdFrame = requestAnimationFrame(this.holdTick);
+	};
+
+	private stopHold(): void {
+		cancelAnimationFrame(this.holdFrame);
+		this.holdStarted = null;
+		this.style.removeProperty("--xtyle-button-hold-progress");
+		const count = this.root.querySelector<HTMLElement>('[part~="hold-count"]');
+		if (count) count.textContent = "";
+	}
+
+	private fireHeld(): void {
+		const control = this.root.querySelector<HTMLElement>('[part~="button"]');
+		this.holdPassing = true;
+		try {
+			(control ?? this).click();
+		} finally {
+			this.holdPassing = false;
+		}
+	}
+
+	private gateHoldClick(event: Event): void {
+		if (this.hold <= 0 || this.holdPassing) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
 	}
 
 	protected override formInternals(): ElementInternals | null {
@@ -38,7 +177,7 @@ export class XtyleButton extends XtyleElement {
 	}
 
 	static get observedAttributes(): string[] {
-		return ["variant", "tone", "size", "align", "type", "form", "href", "disabled", "loading", "block", "icon-only", "pressed", "selected", "focusable", "cursor", "aria-label", "aria-labelledby"];
+		return ["variant", "tone", "size", "align", "type", "form", "href", "disabled", "loading", "block", "wrap", "hold", "icon-only", "pressed", "selected", "focusable", "cursor", "unavailable", "frame", "frame-padding", "aria-label", "aria-labelledby", "aria-description", "aria-describedby", "aria-disabled"];
 	}
 
 	private get submitsThroughHost(): boolean {
@@ -48,6 +187,10 @@ export class XtyleButton extends XtyleElement {
 	private submitAcrossShadow(event: Event): void {
 		const type = this.getAttribute("type");
 		if (type !== "submit" && type !== "reset") return;
+		if (this.unavailable) {
+			if (!this.submitsThroughHost) event.preventDefault();
+			return;
+		}
 		if (!this.submitsThroughHost || this.href != null || this.disabled || this.loading) return;
 		const form = this.internals?.form;
 		if (!form) return;
@@ -107,6 +250,13 @@ export class XtyleButton extends XtyleElement {
 		this.reflectBoolean("block", value);
 	}
 
+	get wrap(): boolean {
+		return this.hasAttribute("wrap");
+	}
+	set wrap(value: boolean) {
+		this.reflectBoolean("wrap", value);
+	}
+
 	get iconOnly(): boolean {
 		return this.hasAttribute("icon-only");
 	}
@@ -132,6 +282,19 @@ export class XtyleButton extends XtyleElement {
 	set selected(value: boolean | null) {
 		if (value === null) this.removeAttribute("selected");
 		else this.setAttribute("selected", String(value));
+	}
+
+	/**
+	 * Whether the button can't be used right now but should stay reachable: it reads and looks disabled
+	 * (`aria-disabled` on the inner control) while staying in the tab order, so a keyboard or
+	 * screen-reader user can land on it and hear why. Clicks still fire for the app to explain itself;
+	 * it never submits or resets a form. `aria-disabled="true"` on the host means the same.
+	 */
+	get unavailable(): boolean {
+		return this.hasAttribute("unavailable") || this.getAttribute("aria-disabled") === "true";
+	}
+	set unavailable(value: boolean) {
+		this.reflectBoolean("unavailable", value);
 	}
 
 	/** Whether the app's own keyboard cursor rests on this button: draws the focus ring without moving focus. */
@@ -172,13 +335,18 @@ export class XtyleButton extends XtyleElement {
 			disabled: this.disabled,
 			loading: this.loading,
 			block: this.block,
+			wrap: this.wrap,
+			hold: this.hold,
 			iconOnly: this.iconOnly,
 			pressed: this.pressed,
 			selected: this.selected,
 			focusable: this.focusable,
 			cursor: this.cursor,
+			unavailable: this.unavailable,
 			ariaLabel: this.ariaLabelValue ?? (this.ariaLabelledbyValue ? null : this.slottedName()),
 			ariaLabelledby: this.ariaLabelledbyValue,
+			frame: this.wornFrame,
+			framePadding: this.framePadding,
 		};
 	}
 
@@ -186,10 +354,12 @@ export class XtyleButton extends XtyleElement {
 	 * blocked state (`disabled` / `loading`, which add a boolean attr a `setAttr` can't remove).
 	 * When it changes, the structure is rebuilt rather than patched. */
 	private shapeSignature(): string {
-		return `${this.href != null}|${this.disabled || this.loading}`;
+		const frame = this.wornFrame ? `framed:${Object.keys(this.wornFrame.states).join(",")}` : "";
+		return `${this.href != null}|${this.disabled || this.loading}|${this.hold > 0}|${frame}`;
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		// INFO: on upgrade, attributes fire in DOM order, so this can run before `aria-label` is
 		// captured onto `ariaLabelValue`; honor the live attribute too or it warns spuriously mid-upgrade
 		const named =
@@ -211,6 +381,7 @@ export class XtyleButton extends XtyleElement {
 	protected override render(): void {
 		this.adoptComponentSheet();
 		this.fragment.ensureScaffold(buttonHostCss);
+		this.wornFrame = this.hasAttribute("frame") || this.variant === "solid" ? this.wear.bindings({ surface: this.frameSurface() }, false) : null;
 		this.fragment.reshapeIfChanged(this.shapeSignature());
 		this.fragment.update(this.bindings);
 		this.wireLabelSlot();

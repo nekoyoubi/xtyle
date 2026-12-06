@@ -64,7 +64,7 @@ export const numberInputManifest: ComponentManifest = {
 		"Number Input edits a single number. A `role=\"spinbutton\"` text field sits between decrease and increase buttons; the buttons, the up/down arrow keys, and direct typing all change the value, which snaps to `step` and clamps to `[min, max]` on commit. It is form-associated; give it a `name` and its value submits with the form. It accepts decimals (e.g. a `0.01` step for currency). Set `step=\"any\"` for a free-form field: typed values commit verbatim with no grid snap and no precision cap (a graph literal, a coordinate, a scientific value), while the steppers fall back to a whole-number nudge; with no `min`/`max` the value is unbounded, exactly the native `<input type=\"number\" step=\"any\">` contract. A second granularity rides alongside `step`: holding the `modifier` (Shift by default) on a click or arrow applies `altStep`, ten times `step` out of the box, while `PageUp`/`PageDown` always jump by it, and `altDefault` flips which one is primary. Out-of-range typing reverts on commit, and the stepper buttons disable at the bounds. Three sizes: `sm`, the default `md`, and `lg`.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["control", "input", "label", "number", "step-down", "step-up"],
+	exposedParts: ["control", "input", "label", "number", "step-down", "step-up", "suffix"],
 	anatomy: [
 		{
 			name: "number",
@@ -83,6 +83,12 @@ export const numberInputManifest: ComponentManifest = {
 			description: "The `role=\"spinbutton\"` text field, centered, accepting typed numbers.",
 			selector: ".xtyle-number__input",
 			tokens: ["--fg-0", "--text-body", "--space-1", "--space-2"],
+		},
+		{
+			name: "suffix",
+			description: "With `suffix`, the text after the number (`of 12`). The input reads it as part of its value text.",
+			selector: ".xtyle-number__suffix",
+			tokens: ["--fg-2", "--text-sm", "--space-2"],
 		},
 		{
 			name: "step",
@@ -111,6 +117,8 @@ export const numberInputManifest: ComponentManifest = {
 		{ name: "labelledby", type: "string", description: "ID of an external element that names the field. Takes precedence over `label`.", bindings: ["html", "svelte", "astro"] },
 		{ name: "name", type: "string", description: "Form field name; the value submits with the form.", bindings: ["html", "svelte", "astro"] },
 		{ name: "placeholder", type: "string", description: "Placeholder shown when the field is empty.", bindings: ["html", "svelte", "astro"] },
+		{ name: "wrap", type: "boolean", default: "false", description: "Stepping past `max` comes round to `min`, and past `min` to `max`, for an amount picker a pad cycles through. Needs both bounds; typing a value still clamps.", bindings: ["html", "svelte", "astro"] },
+		{ name: "suffix", type: "string", description: "Text drawn after the number and read with it as the value text (`of 12`, `kg`).", bindings: ["html", "svelte", "astro"] },
 	],
 	events: [
 		{ name: "input", detail: "{ value }", description: "The value changed as it was typed or stepped.", bindings: ["html", "svelte", "astro"] },
@@ -150,9 +158,12 @@ export const numberInputManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-body",
 		"--text-sm",
+		"--fg-2",
 		"--fg-0",
 		"--fg-1",
 		"--fg-disabled",

@@ -52,7 +52,7 @@ export const accordionCss = `
 	background: transparent;
 	border: none;
 	padding: var(--space-3) var(--space-4);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition: color var(--duration-fast) var(--ease-standard);
@@ -75,7 +75,7 @@ export const accordionCss = `
 }
 .xtyle-accordion__trigger:disabled,
 .xtyle-accordion__trigger[aria-disabled="true"] {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-accordion__trigger:disabled::after,

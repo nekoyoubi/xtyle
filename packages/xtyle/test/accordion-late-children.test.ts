@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/accordion.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/accordion/source.generated.js";
+import { settle } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(manifest, fragmentSources);
@@ -21,7 +22,7 @@ function section(marker: "header" | "panel", text: string): HTMLElement {
 
 function headers(host: HTMLElement): number {
 	const root = host.querySelector("[data-items]") ?? host.shadowRoot?.querySelector("[data-items]");
-	return root ? root.querySelectorAll("[part='item']").length : -1;
+	return root ? root.querySelectorAll("[part~='item']").length : -1;
 }
 
 /**
@@ -43,7 +44,7 @@ describe("an accordion sees the sections it is given, whenever they arrive", () 
 		expect(headers(host)).toBe(0);
 
 		host.append(section("header", "One"), section("panel", "First"));
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await settle();
 
 		expect(headers(host), "a section that arrived after upgrade never rendered").toBe(1);
 	});
@@ -52,10 +53,10 @@ describe("an accordion sees the sections it is given, whenever they arrive", () 
 		const host = document.createElement("xtyle-accordion");
 		document.body.append(host);
 		host.append(section("header", "One"), section("panel", "First"));
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await settle();
 
 		host.append(section("header", "Two"), section("panel", "Second"));
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await settle();
 
 		expect(headers(host), "the accordion stopped watching after the first batch").toBe(2);
 	});
@@ -77,7 +78,7 @@ describe("an accordion sees the sections it is given, whenever they arrive", () 
 			document.body.append(host);
 
 			panel.textContent = "First, edited";
-			await new Promise((resolve) => setTimeout(resolve, 0));
+			await settle();
 
 			expect(warnings.filter((line) => line.includes("none are marked"))).toEqual([]);
 		} finally {

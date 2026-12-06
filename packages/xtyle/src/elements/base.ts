@@ -1,6 +1,8 @@
 import { componentStyleSheet } from "../css/index.js";
+import { skinStyleSheet } from "../css/skin.js";
 import { THEME_APPLY_EVENT } from "../dom.js";
-import { hostData, markFormNameUnbound, markFormNameDoubled } from "./fragment-host.js";
+import { focusDelegate } from "../focus.js";
+import { hostData, markFormNameUnbound, markFormNameDoubled, whenDrawn } from "./fragment-host.js";
 import { withHostHidden } from "./host-hidden.js";
 import { isXtyleProbe } from "../resolve-color.js";
 
@@ -56,6 +58,15 @@ export abstract class XtyleElement extends HTMLElement {
 	 * data, so they never reach a fill's `bindings.hostData` and writing them never re-renders. */
 	static readonly ownedData: readonly string[] = [];
 
+	/**
+	 * Whether the host stands in for the focusable control it renders. When `true`, the shadow root is
+	 * attached with `delegatesFocus`, so `focus()` on the host, or a click on the host's own padding,
+	 * lands on that control, and the host matches `:focus` while the control holds focus. A light-DOM
+	 * render has no shadow root to delegate through, so `focus()` forwards there by hand. Either way the
+	 * target is the control's tab stop: the current item of a roving group, not merely its first.
+	 */
+	static readonly delegatesFocus: boolean = false;
+
 	private hydrated = false;
 	private themeListener?: () => void;
 
@@ -74,7 +85,17 @@ export abstract class XtyleElement extends HTMLElement {
 		const light = mode === "auto" ? hasComposedScaffold(this) : mode !== "isolated";
 		this.root = light
 			? (this as unknown as ShadowRoot)
-			: (this.shadowRoot ?? this.attachShadow({ mode: "open" }));
+			: (this.shadowRoot ?? this.attachShadow({ mode: "open", delegatesFocus: this.delegating() }));
+	}
+
+	private delegating(): boolean {
+		return (this.constructor as typeof XtyleElement).delegatesFocus;
+	}
+
+	override focus(options?: FocusOptions): void {
+		const target = this.delegating() ? focusDelegate(this) : null;
+		if (target) target.focus(options);
+		else super.focus(options);
 	}
 
 	/** Whether this instance rendered behind a real shadow root rather than into light DOM. */
@@ -91,6 +112,16 @@ export abstract class XtyleElement extends HTMLElement {
 
 	protected isShadow(): boolean {
 		return (this.root as unknown as Node) !== (this as unknown as Node);
+	}
+
+	/**
+	 * Resolves once the element has drawn its first frame: its fill has loaded and its first ops have
+	 * landed, so its names, roles, and generated markup are in place. Resolves at once when it already
+	 * has, or when the element draws without a fill; rejects when the fill fails to load. The host
+	 * carries `data-xtyle-drawn` from that moment, for a stylesheet or a test that would rather look.
+	 */
+	whenDrawn(): Promise<void> {
+		return whenDrawn(this);
 	}
 
 	/** A form-associated subclass returns its `ElementInternals` here to publish the standard
@@ -280,7 +311,10 @@ export abstract class XtyleElement extends HTMLElement {
 			document.addEventListener(THEME_APPLY_EVENT, this.themeListener);
 		}
 		this.observeHostData();
-		if (this.hydrated) return;
+		if (this.hydrated) {
+			if (this.root.firstChild) this.render();
+			return;
+		}
 		this.hydrated = true;
 		for (const name of FORM_STATE_ATTRIBUTES) this.authoredState.set(name, this.getAttribute(name));
 		this.render();
@@ -349,6 +383,11 @@ export abstract class XtyleElement extends HTMLElement {
 	 * re-render. None of these are attributes an element writes back to a light child, so watching them
 	 * cannot feed itself.
 	 */
+	/** The attributes on a light child whose change re-renders the element once {@link observeChildren} is watching. A subclass that reads its own config children widens this. */
+	protected get childAttributes(): readonly string[] {
+		return CHILD_IDENTITY_ATTRS;
+	}
+
 	protected observeChildren(): void {
 		if (typeof MutationObserver === "undefined" || this.childObserver) return;
 		this.childObserver = new MutationObserver((records) => {
@@ -361,11 +400,12 @@ export abstract class XtyleElement extends HTMLElement {
 			subtree: true,
 			characterData: true,
 			attributes: true,
-			attributeFilter: CHILD_IDENTITY_ATTRS,
+			attributeFilter: [...this.childAttributes],
 		});
 	}
 
 	private isOwnMutation(record: MutationRecord): boolean {
+		if (record.type === "attributes" && record.target === this) return true;
 		if (this.isOwnPaint(record.target)) return true;
 		if (record.type !== "childList") return false;
 		const touched = [...record.addedNodes, ...record.removedNodes];
@@ -400,12 +440,13 @@ export abstract class XtyleElement extends HTMLElement {
 		this.root.innerHTML = this.template();
 	}
 
-	/** Adopt the shared component sheet onto the render root when it's a real shadow root;
-	 * a light-DOM root leans on the already-global sheet, so the `in` guard skips it. */
+	/** Adopt the shared component sheet, then the shared skin sheet, onto the render root when it's a
+	 * real shadow root; a light-DOM root leans on the already-global sheets, so the `in` guard skips it. */
 	protected adoptComponentSheet(): void {
 		const sheet = componentStyleSheet();
 		if (sheet && "adoptedStyleSheets" in this.root) {
-			(this.root as ShadowRoot).adoptedStyleSheets = [sheet];
+			const skin = skinStyleSheet();
+			(this.root as ShadowRoot).adoptedStyleSheets = skin ? [sheet, skin] : [sheet];
 		}
 	}
 

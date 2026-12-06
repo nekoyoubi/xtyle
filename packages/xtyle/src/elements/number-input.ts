@@ -2,11 +2,12 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size } from "../index.js";
 import { numberInputHostCss, clampNumber } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/number-input/source.generated.js";
 import { resolveVocab, SIZES, STEP_MODIFIERS } from "../vocab.js";
 
 export class XtyleNumberInput extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -29,7 +30,7 @@ export class XtyleNumberInput extends XtyleElement {
 	});
 
 	static get observedAttributes(): string[] {
-		return ["value", "min", "max", "step", "alt-step", "alt-default", "modifier", "disabled", "size", "label", "labelledby", "name", "placeholder", ...NAME_ATTRIBUTES];
+		return ["value", "min", "max", "step", "alt-step", "alt-default", "modifier", "disabled", "size", "label", "labelledby", "name", "placeholder", "wrap", "suffix", ...NAME_ATTRIBUTES];
 	}
 
 	constructor() {
@@ -89,6 +90,26 @@ export class XtyleNumberInput extends XtyleElement {
 		else this.setAttribute("value", String(this.clamp(Number(next))));
 	}
 
+	/** Whether stepping past `max` comes round to `min`, and past `min` to `max`. Needs both bounds. */
+	get wrap(): boolean {
+		return this.hasAttribute("wrap");
+	}
+	set wrap(value: boolean) {
+		this.reflectBoolean("wrap", value);
+	}
+
+	/** Text drawn after the number, and read with it (`of 12`, `kg`). */
+	get suffix(): string | null {
+		return this.getAttribute("suffix");
+	}
+	set suffix(value: string | null | undefined) {
+		this.reflectString("suffix", value);
+	}
+
+	private get wraps(): boolean {
+		return this.wrap && this.min !== undefined && this.max !== undefined;
+	}
+
 	private clamp(value: number): number {
 		return clampNumber(value, { min: this.min, max: this.max, grid: this.snapGrid, unstepped: this.unstepped });
 	}
@@ -118,12 +139,12 @@ export class XtyleNumberInput extends XtyleElement {
 
 	private get canDec(): boolean {
 		const n = this.numeric;
-		return !(this.disabled || (this.min !== undefined && n <= this.min));
+		return !(this.disabled || (!this.wraps && this.min !== undefined && n <= this.min));
 	}
 
 	private get canInc(): boolean {
 		const n = this.numeric;
-		return !(this.disabled || (this.max !== undefined && n >= this.max));
+		return !(this.disabled || (!this.wraps && this.max !== undefined && n >= this.max));
 	}
 
 	attributeChangedCallback(name: string): void {
@@ -188,10 +209,20 @@ export class XtyleNumberInput extends XtyleElement {
 
 	private nudge(direction: 1 | -1, step: number): void {
 		if (this.disabled) return;
-		this.commit(String(this.clamp(this.numeric + direction * step)), "change");
+		const next = this.numeric + direction * step;
+		const wrapped =
+			this.wraps && this.min !== undefined && this.max !== undefined
+				? next > this.max && this.numeric >= this.max
+					? this.min
+					: next < this.min && this.numeric <= this.min
+						? this.max
+						: next
+				: next;
+		this.commit(String(this.clamp(wrapped)), "change");
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby") && !hasHostName(this)) {
 			console.warn(
 				"xtyle-number-input: no accessible name. Provide a `label` or `labelledby` so the field is announced.",
@@ -226,13 +257,14 @@ export class XtyleNumberInput extends XtyleElement {
 			elementId: this.elementId,
 			canDec: this.canDec,
 			canInc: this.canInc,
+			suffix: this.getAttribute("suffix"),
 		};
 	}
 
 	/** Structural state ops can't patch incrementally: the `disabled` boolean attr and whether
 	 * the label span exists. A change here rebuilds; a value or step-availability flip is a cheap patch. */
 	private shapeSignature(): string {
-		return `${this.disabled}|${this.getAttribute("label") != null}|${this.getAttribute("labelledby") != null}|${this.getAttribute("placeholder") != null}`;
+		return `${this.disabled}|${this.getAttribute("label") != null}|${this.getAttribute("labelledby") != null}|${this.getAttribute("placeholder") != null}|${this.getAttribute("suffix") != null}`;
 	}
 
 	protected template(): string {

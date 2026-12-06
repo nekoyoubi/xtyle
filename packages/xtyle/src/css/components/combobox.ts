@@ -32,7 +32,7 @@ export const comboboxCss = `
 	background: var(--field-bg);
 	border: var(--border-thin) solid var(--line-strong);
 	border-radius: var(--radius-md);
-	cursor: text;
+	cursor: var(--cursor-text, text);
 	transition:
 		border-color var(--duration-fast) var(--ease-standard),
 		box-shadow var(--duration-fast) var(--ease-standard);
@@ -73,7 +73,7 @@ export const comboboxCss = `
 	background: transparent;
 	border: none;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	opacity: 0.7;
 	transition: opacity var(--duration-fast) var(--ease-standard);
 }
@@ -121,7 +121,7 @@ export const comboboxCss = `
 	background: transparent;
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		color var(--duration-fast) var(--ease-standard),
 		background-color var(--duration-fast) var(--ease-standard);
@@ -161,7 +161,7 @@ export const comboboxCss = `
 	box-shadow: 0 0 0 var(--border-normal) var(--danger-bg);
 }
 .xtyle-combobox--disabled .xtyle-combobox__control {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
 }
@@ -194,7 +194,7 @@ export const comboboxCss = `
 	line-height: var(--leading-normal);
 	color: var(--fg-1);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-combobox__option[aria-selected="true"] {
 	color: var(--fg-0);

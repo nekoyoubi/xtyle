@@ -16,6 +16,16 @@ interface Props {
 	leading?: TextLeading;
 	tone?: TextTone;
 	mono?: boolean;
+	/** `shrink` fits the text to its box: smaller size, then `fitFallbacks`, then a smaller box. Takes effect once the runtime loads. */
+	fit?: "none" | "shrink";
+	fitMin?: number;
+	fitStep?: number;
+	/** A selector for the box to fit inside, matched from the parent outward. */
+	fitWithin?: string;
+	/** The smallest scale the box itself shrinks to; `1` leaves it alone. */
+	fitWithinMin?: number;
+	/** Shorter strings tried in order once the text is at `fitMin` and still overflows. */
+	fitFallbacks?: string[];
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
@@ -30,6 +40,12 @@ const {
 	leading: leadingInput,
 	tone: toneInput,
 	mono = false,
+	fit,
+	fitMin,
+	fitStep,
+	fitWithin,
+	fitWithinMin,
+	fitFallbacks,
 	static: isStatic = false,
 	class: extra,
 	...rest
@@ -54,6 +70,12 @@ const composed = chrome.replace("<slot></slot>", () => slotHtml);
 	leading={leading}
 	tone={tone}
 	mono={mono || undefined}
+	fit={fit}
+	fit-min={fitMin}
+	fit-step={fitStep}
+	fit-within={fitWithin}
+	fit-within-min={fitWithinMin}
+	fit-fallbacks={fitFallbacks?.length ? JSON.stringify(fitFallbacks) : undefined}
 	class={extra}
 	set:html={composed}
 	{...rest}

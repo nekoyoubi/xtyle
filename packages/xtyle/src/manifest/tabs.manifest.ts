@@ -152,6 +152,7 @@ export const tabsManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["panel", "panels", "tab", "tablist", "tabs"],
+	partStates: { tab: ["selected", "disabled"], panel: ["selected"] },
 	anatomy: [
 		{
 			name: "tabs",
@@ -290,7 +291,7 @@ export const tabsManifest: ComponentManifest = {
 			name: "items",
 			type: "TabItem[]",
 			description:
-				"The tabs as data instead of authored `[slot=\"tab\"]` / `[slot=\"panel\"]` pairs: an array of `{ value, label, disabled? }`, serialized to JSON on the attribute. The Svelte binding spells the same list `tabs`.",
+				"The tabs as data instead of authored `[slot=\"tab\"]` / `[slot=\"panel\"]` pairs: an array of `{ value, label, disabled? }`, serialized to JSON on the attribute or assigned to the `items` property, which writes the attribute. Changing a label repaints that tab. The Svelte binding spells the same list `tabs`.",
 			bindings: ["html", "astro"],
 		},
 		{
@@ -377,6 +378,8 @@ export const tabsManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--accent",
 		"--accent-fg",
 		"--accent-text",

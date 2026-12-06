@@ -1,0 +1,44 @@
+{
+	"$schema": "https://xript.dev/schema/mod-manifest/v0.11.json",
+	"xript": "0.11",
+	"name": "xtyle-hint-bar-default",
+	"version": "0.0.1",
+	"title": "Xtyle HintBar (default)",
+	"description": "The built-in fill for the xtyle HintBar component: the mod-zero markup every app inherits and may override.",
+	"capabilities": ["xtyle.component.hint-bar"],
+	"entry": { "script": "mod.js", "format": "script" },
+	"fills": {
+		"component.hint-bar": [
+			{
+				"id": "hint-bar",
+				"format": "application/x-xtyle+html",
+				"source": "hint-bar.html",
+				"meta": {
+					"tokens": [
+						"--font-sans",
+						"--text-xs",
+						"--text-sm",
+						"--text-body",
+						"--leading-tight",
+						"--weight-medium",
+						"--fg-1",
+						"--fg-disabled",
+						"--state-hover",
+						"--state-disabled",
+						"--ring",
+						"--radius-sm",
+						"--border-normal",
+						"--border-thick",
+						"--space-1",
+						"--space-2",
+						"--space-3",
+						"--space-4",
+						"--space-5",
+						"--duration-fast",
+						"--ease-standard"
+					]
+				}
+			}
+		]
+	}
+}

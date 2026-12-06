@@ -2,11 +2,12 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size, FullTone } from "../index.js";
 import { switchHostCss } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/switch/source.generated.js";
 import { ORIENTATIONS, resolveTone, resolveVocab, SWITCH_LABEL_SIDES, SWITCH_SHAPES, SWITCH_SIZES } from "../vocab.js";
 
 export class XtyleSwitch extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	static formAssociated = true;
 
 	protected override get styleMode(): StyleMode {
@@ -158,6 +159,7 @@ export class XtyleSwitch extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		const hasName =
 			this.getAttribute("labelledby") ||
 			this.getAttribute("label") ||

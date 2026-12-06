@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 // INFO: side-effect import defines <xtyle-table> (and the <xtyle-icon> its sort caret renders as)
 import "../src/elements/table.js";
 import { tableParts } from "../src/markup/table.js";
+import { settle } from "./settle.js";
 
 afterEach(() => {
 	document.body.innerHTML = "";
@@ -100,7 +101,7 @@ describe("<xtyle-table> sort state and a11y survive the caret swap", () => {
 		added.setAttribute("data-sortable", "");
 		added.textContent = "Total";
 		head.appendChild(added);
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await settle();
 		expect(added.querySelector(`.${tableParts.sort}`)?.getAttribute("name")).toBe("chevron-down");
 		expect(el.querySelectorAll(`.${tableParts.sort}`)).toHaveLength(2);
 	});

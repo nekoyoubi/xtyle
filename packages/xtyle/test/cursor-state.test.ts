@@ -34,7 +34,7 @@ const segments = [
 const subjects: Subject[] = [
 	{
 		tag: "xtyle-button",
-		control: '[part="button"]',
+		control: '[part~="button"]',
 		attrs: {},
 		ssr: {},
 		rings: [{ css: buttonCss, focus: ".xtyle-button:focus-visible" }],

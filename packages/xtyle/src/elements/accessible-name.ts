@@ -1,5 +1,5 @@
-/** The host attributes that name a component. Spread into a component's `observedAttributes`. */
-export const NAME_ATTRIBUTES = ["aria-label", "aria-labelledby"] as const;
+/** The host attributes that name or describe a component. Spread into a component's `observedAttributes`. */
+export const NAME_ATTRIBUTES = ["aria-label", "aria-labelledby", "aria-description", "aria-describedby"] as const;
 
 /** Whether an attribute is one of {@link NAME_ATTRIBUTES}. */
 export function isNameAttribute(name: string | null | undefined): boolean {
@@ -7,6 +7,11 @@ export function isNameAttribute(name: string | null | undefined): boolean {
 }
 
 /** Whether the host carries a non-empty `aria-label` or `aria-labelledby`. */
+/** Whether the host sits under `aria-hidden="true"`, so assistive tech skips it and it needs no name. */
+export function hiddenFromAssistiveTech(host: Element): boolean {
+	return host.closest('[aria-hidden="true"]') !== null;
+}
+
 export function hasHostName(host: Element): boolean {
 	return nonEmpty(host.getAttribute("aria-label")) !== null || nonEmpty(host.getAttribute("aria-labelledby")) !== null;
 }
@@ -118,6 +123,11 @@ export function forwardAccessibleName(
 	options: ForwardNameOptions = {},
 ): void {
 	if (!target) return;
+	forwardName(host, target, options);
+	forwardAccessibleDescription(host, target);
+}
+
+function forwardName(host: Element, target: Element, options: ForwardNameOptions): void {
 	const prior = forwarded.get(target);
 	if (prior) {
 		const label = target.getAttribute("aria-label");
@@ -127,7 +137,7 @@ export function forwardAccessibleName(
 	}
 	const ownLabelledby = prior ? prior.ownLabelledby : target.getAttribute("aria-labelledby");
 	const hostRefs = options.hostName === false ? null : host.getAttribute("aria-labelledby");
-	if (awaitsParse(host, target, [hostRefs, ownLabelledby])) retryAfterParse(host, target, options);
+	if (awaitsParse(host, target, [hostRefs, ownLabelledby, host.getAttribute("aria-describedby")])) retryAfterParse(host, target, options);
 	const name =
 		(options.hostName === false ? null : requestedName(host, target)) ?? repairedName(host, target, ownLabelledby);
 	if (!name) {
@@ -148,4 +158,60 @@ export function forwardAccessibleName(
 	forwarded.set(target, state);
 	write(target, "aria-label", name.label);
 	write(target, "aria-labelledby", name.labelledby);
+}
+
+interface ForwardedDescription {
+	describedby: string | null;
+	description: string | null;
+	ownDescribedby: string | null;
+	ownDescription: string | null;
+}
+
+const described = new WeakMap<Element, ForwardedDescription>();
+
+function requestedDescription(host: Element, target: Element): Pick<ForwardedDescription, "describedby" | "description"> | null {
+	const refs = nonEmpty(host.getAttribute("aria-describedby"));
+	const text = nonEmpty(host.getAttribute("aria-description"));
+	if (refs && host.getRootNode() === target.getRootNode()) return { describedby: refs, description: text };
+	const resolved = refs ? referencedText(refs, (id) => byId(host.getRootNode(), id)) : null;
+	const description = [resolved, text].filter(Boolean).join(" ") || null;
+	return description ? { describedby: null, description } : null;
+}
+
+/**
+ * Carry the host's `aria-describedby` / `aria-description` onto the inner element that holds the role,
+ * as {@link forwardAccessibleName} does for the name. A `describedby` in the target's own tree is added
+ * to whatever the target already points at, so a field's own hint stays in its description; one the
+ * target can't reach across a shadow boundary is read as text into `aria-description`. Called by
+ * `forwardAccessibleName`, so every component that forwards a name forwards a description too.
+ */
+export function forwardAccessibleDescription(host: Element, target: Element | null | undefined): void {
+	if (!target) return;
+	const prior = described.get(target);
+	if (prior) {
+		const describedby = target.getAttribute("aria-describedby");
+		const description = target.getAttribute("aria-description");
+		if (describedby !== prior.describedby) prior.ownDescribedby = describedby;
+		if (description !== prior.description) prior.ownDescription = description;
+	}
+	const wanted = requestedDescription(host, target);
+	if (!wanted) {
+		if (!prior) return;
+		described.delete(target);
+		write(target, "aria-describedby", prior.ownDescribedby);
+		write(target, "aria-description", prior.ownDescription);
+		return;
+	}
+	const state = prior ?? {
+		describedby: null,
+		description: null,
+		ownDescribedby: target.getAttribute("aria-describedby"),
+		ownDescription: target.getAttribute("aria-description"),
+	};
+	const refs = [...ids(state.ownDescribedby ?? ""), ...ids(wanted.describedby ?? "")];
+	state.describedby = refs.length ? [...new Set(refs)].join(" ") : null;
+	state.description = wanted.description ?? state.ownDescription;
+	described.set(target, state);
+	write(target, "aria-describedby", state.describedby);
+	write(target, "aria-description", state.description);
 }

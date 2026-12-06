@@ -1,5 +1,139 @@
 # Changelog
 
+## v0.14.0
+
+Three new components and a lot of game-facing reach. `HintBar`, `Keyboard`, and `Frame` cover a game screen's input prompts, gamepad text entry, and sci-fi panel chrome, and `Button`, `Rating`, `List`, `Progress`, `Kbd`, `Segmented`, and `NumberInput` picked up the states a game menu asks for. Themes can now bring their own fonts, skin CSS, effects, and frames. A new `godot` emitter carries a derived theme into Godot 4. And a bundle that only needs derivation, icons, or QR can now take just that through lean entry points.
+
+### Breaking
+
+- **`@xtyle/core/vite` is gone.** Browsers now load the inlined QuickJS build, so `viteExcludes` and `xtyleViteConfig()` have nothing left to configure; drop the import and the `optimizeDeps.exclude` it fed
+  - `setSandboxVariant` still picks the separate-wasm build when you'd rather serve the binary
+- **`xtyle-table`'s `change` detail names its selection `values`,** not `selected`, matching `List` and `Combobox`
+- **Modal dialogs, sheets, and the command palette stay where you put them.** They no longer move to `document.body` while open, so scoped styles and tokens reach them; the top layer already puts them above the page
+- **`@xriptjs/runtime` and `@xriptjs/sanitize` are on 0.11,** and every shipped manifest declares xript v0.11
+
+### New components
+
+- **`HintBar` is the strip of input prompts along the bottom of a game screen.** It takes `hints` as `{ label, keys?, glyph?, device?, available?, id? }` and draws every cap through `<xtyle-kbd>`: a pad `device` draws the hint's `glyph`, and `keyboard` draws one cap per key
+  - an `available: false` entry stays in place, dimmed and announced as unavailable, so nothing reflows as a selection moves
+  - a legend (`role="list"`) by default; with `interactive` each entry is a button raising `hint` with `{ id, index, label }`
+  - `justify`, `size`, and `tone`, plus `bar`, `hint`, `keys`, `label`, and `state` parts
+- **`Keyboard` lets a pad, remote, or kiosk player enter text.** A grid of keys walked on one roving tab stop, an action row (Shift, Space, Back, Clear, Done, and keys of your own), and a readout
+  - `rows` takes one string per row, so a game lays out its own alphabet or a locale's; Shift turns letters over and relabels the keys
+  - raises `input` and `done` with `{ value }`, `cancel` when Back runs on empty text, and `action` for a key you add; Done waits for `min-length`, and typing stops at `max-length`
+  - a physical keyboard types straight in, with Backspace and Escape as the back action
+  - `press(key)` drives it from a game's input layer with no DOM key events, and `cursor` draws the key under an app-owned cursor without moving focus
+  - form-associated, posting its value under `name`
+- **`Frame` draws sci-fi panel chrome around its content,** from a frame kind: `plate` (cut corners), `titled` (a heading in a tab nested in a notch, with a footer for actions), `brackets` (corner arms only), or `slice` (nine-patch art)
+  - every parameter a kind declares is an attribute (`tab-height`, `glow-size`), and it redraws as its box, heading, or actions resize
+  - holds the kind's shape in plain CSS before it's measured, on a server render, and with no script
+
+### Frames
+
+- **Frame kinds are a registry.** `registerFrameKind` adds one, last-wins on the name; each declares typed parameters (`number`, `integer`, `color`, `enum`, `boolean`, `text`) with defaults and ranges, read from camelCase, kebab-case, or snake_case keys
+  - a color parameter takes a token (`line-strong`) or any CSS color, so a drawn frame follows the theme
+  - the drawing primitives the built-ins are made of (`chamferOutline`, `glowLayers`, `bracketArms`, and the rest) and `frameSvg` ship from `@xtyle/core/frames`, so a new kind composes them rather than starting over
+  - a mod adds kinds through the `xtyle.frame-kinds` slot, its drawing running in the sandbox
+- **A theme names its frames, and `Panel`, `Card`, `Dialog`, and `Button` wear them.** Theme `frames` are keyed by name, each a kind and its parameters, with `targets` saying which components wear it by default and `states` for hover, pressed, and the rest; a component takes one by name through `frame`
+  - a `titled` frame sets a panel's or dialog's heading in its tab
+  - the format reads a theme pack's `frames.json` as-is, CSS-style strings (`"8 20"`, `"stretch repeat"`) included
+  - a framed component pads its content clear of the frame's line and glow; `frame-padding="none"` and the `--xtyle-*-frame-padding` properties take that back
+- **`docs/frames.md` covers the model,** the built-in kinds' parameters, and how to add one
+
+### Godot
+
+- **`xtyle derive --format godot` writes a Godot 4 `Theme`.** Godot's own Controls are skinned the way the matching xtyle components read the same tokens, and every token rides along as typed metadata
+  - `ButtonOutline`, `ButtonGhost`, `ButtonSubtle`, and `ButtonLink` variations mirror the button variants, and `HeaderLarge` / `HeaderMedium` / `HeaderSmall` label variations read `--fg-heading`
+  - checkbox, radio, and slider icons are rasterized from the tokens, so they read on a light scheme as well as a dark one
+  - a selected tab is underlined in the accent rather than boxed
+- **Fonts and frames come along.** A theme's font faces become `FontVariation`s over their `FontFile`s, with the system stack as fallback, and its `slice` frames become `StyleBoxTexture`s on the Godot items their `skins` name
+  - art is inlined, or referenced under `--res-root` as `res://` resources
+  - a procedural frame can't be a style box, so its kind and resolved parameters land in the theme's `xtyle_frames` metadata, colors as `#hex`, for a game-side drawer to read
+- **`xtyle derive --theme` takes a theme file path** as well as an installed theme's name; `docs/godot.md` covers the whole contract
+
+### Game controls
+
+- **`Button` takes `hold` (milliseconds) for hold-to-confirm.** The press fires only after the button is held that long, by pointer, Enter/Space, or `push()` / `release()` from a game's own key; a fill sweeps across while it's held, and under reduced motion a countdown replaces the sweep
+  - raises `holdstart` and `holdcancel`
+- **`Rating` draws one node per unit with its own state,** `filled`, `partial`, `empty`, `open`, `locked`, `gain`, or `loss`, for rank pips and upgrade tiers
+  - `open`, `locked`, and `pending` set them, each with its own icon; `tones` gives per-unit tiers; `layout` lays the units in a `row`, `wrap`, or `ring`; `gap` can go negative to overlap
+  - the hover preview shows what a press would gain or lose
+- **`List` rows take `indent`, `unavailable`, a `rating`, and a palette `lead`.** `indent` insets a row under the one before it for an upgrade tree, and an `unavailable` row dims and announces itself but stays in the cursor's path
+  - a row's `lead` can be `{ name, colors }`, so a colorful mark keeps its palette
+- **`Progress` takes a `secondary` amount.** Above `value` it draws a pending gain extending past the fill; below it, the fill pulls back and the part that would be lost is hatched; `secondary-tone` sets its color
+- **`Kbd` draws gamepad buttons.** `device` (`xbox`, `playstation`, `generic`, `keyboard`) and `glyph`, a control named by position (`face-south`, `bumper-left`, `dpad-up`, `stick-left-up`), so `face-south` reads A on one pad and Cross on another
+- **`Segmented` has a `cycle` variant:** only the chosen option shows, between prev and next steps that wrap, with a dot per option in its own `tone`
+- **`NumberInput` takes `wrap` and `suffix`,** so stepping past `max` wraps around to `min`, and `of 12` reads as part of the value
+- **BBCode has `[kbd]`,** with an optional size and gamepad `device` and `glyph`
+- **`Table`, `Steps`, and `Timeline` build from data.** `columns` / `rows`, `steps`, and `events` produce the markup you'd otherwise author, on the client and in the Astro binding alike
+  - a sortable `Table` header raises `sort` on a click or Enter, with the column and the direction asked for
+- **`slant`, `tower`, `pillar`, and `snowflake` join the icon primitives**
+
+### Themes
+
+- **A theme can bring its own fonts, skin, and effects.** `registerFonts` takes faces with their metrics, `registerSkin` adopts theme CSS into every shadow root as well as the document, and `applyTheme` / `removeTheme` load fonts before the tokens land and take everything back on removal
+  - the theme file and its schema carry `fonts`, `skin`, `effects`, and `frames`
+- **Effects register under an owner,** so `unregisterEffects(owner)` restores whatever a theme displaced, and `unregisterEffect` drops one by name
+- **`--fg-heading` colors headings** without repainting body text; it defaults to `--fg-0` in every algorithm
+- **Cursors are tokens.** Every component reads `--cursor-*` rather than a literal, so a theme's custom cursor holds over every control
+- **Part state rides the part list** (`::part(tab selected)`) across 18 components, documented per component as `partStates`
+- **`install` takes `knobs`,** and keeps its effect sheet current as the library changes
+
+### Effects
+
+- **`glimmer` scatters points of light that twinkle across the box,** with `size`, `rate`, `color`, `amount`, and `seed`, and stacks with `holo`
+- **`fade` fades an element in and out** on its condition, at full strength regardless of the theme's effect intensity
+- **`holo` takes `colors`,** cycling the foil through a palette of its own
+- **`watchEffects` delivers `?parameters` to a hand-written `data-fx` spec,** and `install()` runs it
+
+### Text
+
+- **`fitText` shrinks text to fit a fixed box,** and `Text` does it with `fit="shrink"`; it never goes below `min`, and it measures again when the box or text resizes, after fonts load, and when a theme lands
+  - when the floor isn't enough, `fallbacks` swap in shorter text (the full text stays as `title`) or make room around it, then the `within` box itself shrinks down to `withinMin`
+  - `onCrowded` (the `crowded` event on `Text`) reports a fit that still overflows, and `refit()` covers changes the observers can't see
+  - `Text` scales through `--xtyle-fit`, so the theme's type scale still sets the starting size
+
+### Packaging
+
+- **`@xtyle/core/derive` is the engine without the rest:** `derive`, the baked algorithms, `getAlgorithm`, `cssToHex`, `schemeOf`, and `migratedTarget`, with no manifests, sandbox, host loader, or DOM behind it
+  - it bundles for a neutral platform with nothing stubbed, and importing one baked algorithm leaves the other four behind
+- **`@xtyle/core/icons` and `@xtyle/core/qr` carry the icon builder and the QR encoder on their own,** also neutral
+- **`sideEffects` is declared,** listing only the modules that register on import, so a bundler drops the rest of the package
+- **The xript runtime loads with a dynamic `import()`,** in its own chunk, fetched the first time something renders a fill or derives in the sandbox
+
+### Accessibility and focus
+
+- **Focus delegates into shadow controls.** `host.focus()` and a click on a host's padding land on the inner control across 26 components, and a roving group focuses its current item rather than its first
+- **`Button` takes `unavailable`:** focusable and announced, but pressing it does nothing
+- **A host's `aria-describedby` and `aria-description` reach the control,** wherever a name already did
+- **A meter speaks its `reading`** (or the host's `aria-valuetext`) instead of a bare number
+- **A two-sided `Reveal` opens its start side on Enter,** and a second press commits it, so the keyboard never fires one of two actions unseen
+- **A toast takes its severity's role on its first frame,** before its fill loads
+- **An element under `aria-hidden="true"` no longer warns that it has no name,** and an unlabeled generated mark is decorative, like an unlabeled glyph
+
+### Fixes
+
+- **`cssToHex` returns what you gave it.** Pure sRGB blue no longer comes back `#0031e5`, and every `#rrggbbaa` and short-hex alpha round-trips exactly
+- **A field's `value` is written into the live input,** so focus and the caret survive a programmatic write
+- **`progress` re-bands when a `<threshold>` is added, edited, or removed,** with no `value` change, and a ramp stop that resolves to a `color-mix()` keeps its color
+- **A tab whose label alone changed repaints,** and `xtyle-tabs` takes `items` as a property
+- **A moved element comes back whole.** A statusbar collapses again after a reparent, and the other observers that tore down on disconnect re-arm
+- **A `removable` badge raises `remove`**
+- **Event details match their manifests:** list `select` carries `index` and `change` carries `values`, tree `select` carries `path` and `toggle` carries `open`, and toast `dismiss` carries a `reason`
+- **A sheet reports a scrim press as `backdrop` and a swipe as `swipe`,** not `api`
+- **`Button` takes `wrap` for long labels,** and a slider keeps a minimum rail width in a row (`--xtyle-slider-min-inline`)
+- **A list mixing toggle rows with plain rows lines its labels up,** and each trailing field can carry its own tone
+- **A shortened chart or bar axis label keeps its full text** as an SVG `<title>`
+- **A popover returns focus to its trigger in WebKit** when Escape lands before the open settles
+- **`focusableIn` skips everything under an `inert` element,** including inside a shadow root
+
+| package | tests |
+|---|---|
+| `@xtyle/core` | 4854 |
+| `@xtyle/site` | 107 |
+| `@xtyle/svelte` | 30 |
+| visual regression | 1752 |
+
 ## v0.13.0
 
 One new component and a lot of new reach on the ones already here. Every solid fill now clears 3:1 against every surface it sits on, and the edges of form controls get a token that clears it too. Around that: a one-call browser bootstrap, a way to hand a token's color to SVG and canvas, forms that submit and reset the way native controls do, and a record of which version every export arrived in.
@@ -9,7 +143,7 @@ One new component and a lot of new reach on the ones already here. Every solid f
 - **Solid fills clear 3:1 on every surface.** `--accent`, `--neutral`, and the four statuses are walked until they clear WCAG 1.4.11's 3:1 against `--bg-0`, `--bg-1`, and `--bg-2`, in both schemes, on every blessed algorithm
   - where no candidate can clear 3:1 and still carry its ink (a mid-luminance page), a fill falls back to the old 1.5 separation against `--bg-0` rather than collapsing to a pole
   - the statuses take the 3:1 tier together or not at all, so they never trade distinguishability from each other for edge contrast
-  - an accent an algorithm supplies as its own default is floored like any other synthesized fill; an `--accent` you pin is still honoured exactly
+  - an accent an algorithm supplies as its own default is floored like any other synthesized fill; an `--accent` you pin is still honored exactly
 - **`--line-strong` draws the edges a control needs you to see.** `--field-border` held 1.5:1, so no form control in the four soft algorithms met 1.4.11; the new token clears 3:1 against `--field-bg` and every surface
   - the shared `.xtyle-control` border, `field`, `combobox`, the `checkbox` and `radio` boxes, the `switch` track, the `slider` rail, and the `avatar` fallback disc draw with it
   - `--field-border`, `--line`, and `--line-2` stay soft for dividers, and a disabled control keeps the soft edge, which 1.4.11 exempts
@@ -77,7 +211,7 @@ One new component and a lot of new reach on the ones already here. Every solid f
 - **The tooltip arrow no longer scrolls its box,** and a search `Field` with a clear button no longer shows the browser's own clear button beside it
 - **Code highlights when `prismjs` isn't pre-bundled.** A bundler serving it un-optimized handed back an empty namespace, so code rendered plain with no warning; the highlighter is read from the global as well, and a grammar that fails to load says so once in the console
 - **The published CLI derives without a checkout.** `xtyle derive` and the rest looked for algorithms in the repo's own `algorithms/` folder; they now reach the blessed set bundled in the package
-- **`carousel` stopped advertising `::part()` names** it could never honour, since it renders light DOM
+- **`carousel` stopped advertising `::part()` names** it could never honor, since it renders light DOM
 
 | package | tests |
 |---|---|
@@ -633,7 +767,7 @@ v0.7.0 made the accent family a knob and retired an algorithm into it. That knob
 
 - **`Hero split` never worked through the Svelte binding, and four more like it.** The bindings passed `""` for a boolean attribute, but Svelte sets *properties* on custom elements, and the element's setter read `""` as falsy and removed the attribute, so `<Hero split>` silently rendered a one-column hero. The same bug quietly disabled `Icon spin`, `Carousel autoplay`, `Carousel loop`, and `Image lightbox`. The Astro and HTML paths were unaffected (attributes are real strings there), which is why every demo looked right
 - **Three separate status dots collapsed onto one.** `Badge` and `Avatar` each hand-rolled their own circle, and `Avatar`'s pulse animation reached into `xtyle-badge-pulse`, so avatar CSS depended on badge CSS to animate a dot neither of them got from `Dot`. Both wear the shared `.xtyle-dot` primitive now and only retint it; the duplicate size ramps, the duplicate pulse rules, and the badge keyframes are gone
-- **`Dot` sits on the line, and starts bigger than a pinhead.** It inherited the surrounding `line-height`, so a single stray whitespace text node raised a text strut that inflated the host to a full line: a 12px dot living in a 24px box, parked off-centre inside it. The host collapses to exactly the dot now, and the size ramp steps 8 / 12 / 16 instead of opening on a 4px speck. The residual offset against adjacent text is 0.48px, which is the font's own descender asymmetry and nothing else
+- **`Dot` sits on the line, and starts bigger than a pinhead.** It inherited the surrounding `line-height`, so a single stray whitespace text node raised a text strut that inflated the host to a full line: a 12px dot living in a 24px box, parked off-center inside it. The host collapses to exactly the dot now, and the size ramp steps 8 / 12 / 16 instead of opening on a 4px speck. The residual offset against adjacent text is 0.48px, which is the font's own descender asymmetry and nothing else
 - **`AppShell` no longer overflows behind the status bar.** The shell body's grid row was content-sized, so any rail or main column taller than the viewport-bounded shell (the nav rail on a short window, a long reference page) blew the row out and pushed every column down past the status bar: the main scroll region ran under the bar, its scrollbar cut straight through it, and the last stretch of content (and the rail's own tail) was unreachable. The body row is clamped to its own height now and each column scrolls its own overflow, so main and the rails stay inside the shell and scroll to their true bottoms
 - **A `Carousel` no longer paints as a pile before its runtime owns it.** Until the element upgraded, a carousel was just its slides sitting in the page with no track to hold them, so they stacked full-width and then snapped into shape once the script caught up. The un-enhanced host lays out as the same scroll-snap row the built track uses, so the first paint is already a carousel and the no-JS render is a usable swipeable strip rather than a stack
 - **`<xtyle-image>` sizes itself in a flex column.** The light-DOM host carried no `display: block` (only its shadow `:host` did), so an image in a centered flex column collapsed to zero width; it matches `carousel` / `hero` / `parallax` now

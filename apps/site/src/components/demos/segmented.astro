@@ -26,6 +26,40 @@ const TONE_GROUPS = [
 	</section>
 
 	<section class="demo__group">
+		<Heading level={2} size="sm" tone="muted">A long set, cycled</Heading>
+		<Text size="sm" tone="muted">
+			<code>variant="cycle"</code> shows only the chosen option between two steps, with a dot per option in its own tone. Give it a
+			<code>device</code> and the steps draw that pad's buttons.
+		</Text>
+		<Cluster gap={6} align="center">
+			<Segmented
+				label="Material"
+				variant="cycle"
+				value="copper"
+				options={[
+					{ value: "iron", label: "Iron", tone: "gray" },
+					{ value: "copper", label: "Copper", tone: "orange" },
+					{ value: "bronze", label: "Bronze", tone: "brown" },
+					{ value: "silver", label: "Silver", tone: "white" },
+					{ value: "gold", label: "Gold", tone: "yellow" },
+					{ value: "jade", label: "Jade", tone: "green" },
+					{ value: "ruby", label: "Ruby", tone: "red" },
+					{ value: "sapphire", label: "Sapphire", tone: "blue" },
+				]}
+			/>
+			<Segmented
+				label="Difficulty"
+				variant="cycle"
+				device="xbox"
+				prevGlyph="bumper-left"
+				nextGlyph="bumper-right"
+				options="Story,Normal,Hard,Nightmare"
+				value="Normal"
+			/>
+		</Cluster>
+	</section>
+
+	<section class="demo__group">
 		<Heading level={2} size="sm" tone="muted">Sizes &amp; states</Heading>
 		<Stack gap={4} align="start">
 			<Segmented size="sm" label="Small" options="One,Two,Three" value="Two" />

@@ -3,13 +3,16 @@ import type { Size, FullTone } from "../index.js";
 import { segmentedHostCss, normalizeSegments, selectedValue, type Segment, type SegmentInput } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/segmented/source.generated.js";
-import { resolveTone, resolveVocab, SIZES } from "../vocab.js";
+import { resolveTone, resolveVocab, SEGMENTED_VARIANTS, SIZES } from "../vocab.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 
 interface NavContext {
 	enabledKeys: string[];
+	selected: string;
 }
 
 export class XtyleSegmented extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -23,14 +26,14 @@ export class XtyleSegmented extends XtyleElement {
 	}
 	private elementId = `xtyle-segmented-${Math.random().toString(36).slice(2, 8)}`;
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "segmented", {
-		nameTarget: '[part="segmented"]',
+		nameTarget: '[role="radiogroup"]',
 		hostName: false,
-		context: (handler) => (handler === "navKeydown" ? this.navContext() : undefined),
+		context: (handler) => (handler === "navKeydown" || handler === "stepOption" ? this.navContext() : undefined),
 		applyIntent: (intent, event) => this.applyIntent(intent, event),
 	});
 
 	static get observedAttributes(): string[] {
-		return ["value", "options", "disabled", "size", "tone", "label", "labelledby", "aria-label", "name", "focusable", "cursor"];
+		return ["value", "options", "disabled", "size", "tone", "label", "labelledby", "aria-label", "name", "focusable", "cursor", "variant", "device", "prev-glyph", "next-glyph"];
 	}
 
 	constructor() {
@@ -140,6 +143,14 @@ export class XtyleSegmented extends XtyleElement {
 		this.reflectBoolean("cursor", value);
 	}
 
+	/** `row` (default) shows every option; `cycle` shows the chosen one between prev/next steps, with a dot per option. */
+	get variant(): (typeof SEGMENTED_VARIANTS)[number] {
+		return resolveVocab(this.getAttribute("variant"), SEGMENTED_VARIANTS, "row", "segmented variant");
+	}
+	set variant(value: (typeof SEGMENTED_VARIANTS)[number]) {
+		this.setAttribute("variant", value);
+	}
+
 	get size(): Size {
 		return resolveVocab(this.getAttribute("size"), SIZES, "md", "segmented size");
 	}
@@ -171,6 +182,10 @@ export class XtyleSegmented extends XtyleElement {
 			labelledby: this.getAttribute("labelledby"),
 			ariaLabel: this.getAttribute("aria-label"),
 			elementId: this.elementId,
+			variant: this.variant,
+			device: this.getAttribute("device"),
+			prevGlyph: this.getAttribute("prev-glyph"),
+			nextGlyph: this.getAttribute("next-glyph"),
 		};
 	}
 
@@ -180,7 +195,7 @@ export class XtyleSegmented extends XtyleElement {
 	private shapeSignature(): string {
 		const segs = JSON.stringify(this.segments);
 		const naming = `${this.getAttribute("label")}|${this.getAttribute("labelledby")}|${this.getAttribute("aria-label")}`;
-		return `${this.disabled}|${naming}|${segs}`;
+		return `${this.disabled}|${naming}|${segs}|${this.variant}|${this.getAttribute("device")}|${this.getAttribute("prev-glyph")}|${this.getAttribute("next-glyph")}`;
 	}
 
 	private syncForm(): void {
@@ -189,7 +204,7 @@ export class XtyleSegmented extends XtyleElement {
 
 	private navContext(): NavContext {
 		const enabledKeys = this.disabled ? [] : this.segments.filter((s) => !s.disabled).map((s) => s.value);
-		return { enabledKeys };
+		return { enabledKeys, selected: this.value };
 	}
 
 	private applyIntent(intent: FragmentIntent, event: Event): void {
@@ -208,6 +223,7 @@ export class XtyleSegmented extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby") && !this.getAttribute("aria-label")) {
 			console.warn(
 				"xtyle-segmented: no accessible name. Provide a `label`, `labelledby`, or `aria-label` so the group is announced.",

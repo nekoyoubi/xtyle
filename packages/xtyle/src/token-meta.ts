@@ -76,6 +76,7 @@ const RULES: MetaRule[] = [
 	{ test: /^--terminal-bright-([a-z]+)$/, describe: (n) => `The bright ANSI ${n.replace("--terminal-bright-", "")} — a terminal's bold / high-intensity variant.`, tags: ["terminal", "ansi", "console", "shell", "xterm", "bright", "bold"] },
 	{ test: /^--terminal-([a-z]+)$/, describe: (n) => `The ANSI ${n.replace("--terminal-", "")} — a terminal's standard 16-color slot.`, tags: ["terminal", "ansi", "console", "shell", "xterm", "color"] },
 
+	{ test: /^--cursor-/, describe: (n) => { const role = n.replace("--cursor-", ""); return { action: "The pointer over anything clickable.", disabled: "The pointer over a control that can't be used.", text: "The pointer over editable text.", grab: "The pointer over something that can be dragged.", grabbing: "The pointer while something is being dragged.", default: "The pointer over a surface that sets one but does nothing on click." }[role] ?? `The ${role} pointer.`; }, tags: ["cursor", "pointer", "mouse", "interaction"] },
 	{ test: /^--font-/, describe: (n) => `The ${n.replace("--font-", "")} font stack.`, tags: ["type", "font", "typography", "family"] },
 	{ test: /^--text-/, describe: (n) => `The ${n.replace("--text-", "")} font size on the type scale.`, tags: ["type", "text", "size", "scale", "typography"] },
 	{ test: /^--leading-/, describe: (n) => `${n.replace("--leading-", "")} line height.`, tags: ["type", "leading", "line-height", "typography"] },

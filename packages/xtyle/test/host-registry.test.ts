@@ -43,7 +43,7 @@ function writeMod(root: string, dir: string, name: string | undefined, { script 
 	mkdirSync(join(path, "src"), { recursive: true });
 	writeFileSync(
 		join(path, "mod-manifest.json"),
-		JSON.stringify({ xript: "0.8", ...(name ? { name } : {}), entry: { script: "src/mod.js", format: "script" } }),
+		JSON.stringify({ xript: "0.11", ...(name ? { name } : {}), entry: { script: "src/mod.js", format: "script" } }),
 	);
 	if (script) writeFileSync(join(path, "src", "mod.js"), "");
 }

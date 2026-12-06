@@ -15,20 +15,15 @@ import Grid from "@xtyle/astro/Grid.astro";
 import Table from "@xtyle/astro/Table.astro";
 import Eyebrow from "@xtyle/astro/Eyebrow.astro";
 import Code from "@xtyle/astro/Code.astro";
+import Switch from "@xtyle/astro/Switch.astro";
+import Markdown from "@xtyle/astro/Markdown.astro";
 import { getStats } from "../data/stats";
 
 const { tokens } = await getStats();
 
-const viteSnippet = `// vite.config.ts
-import { viteExcludes } from "@xtyle/core/vite";
-
-export default defineConfig({
-	optimizeDeps: { exclude: [...viteExcludes] },
-});`;
-
-const variantSnippet = `// main.ts — no bundler config at all
+const variantSnippet = `// main.ts
 import { setSandboxVariant } from "@xtyle/core";
-import variant from "@jitl/quickjs-singlefile-browser-release-sync";
+import variant from "@jitl/quickjs-wasmfile-release-sync";
 import "@xtyle/core/elements";
 
 setSandboxVariant(variant);`;
@@ -38,6 +33,7 @@ const sections = [
 	{ id: "derive", label: "Derive a theme" },
 	{ id: "use", label: "Use the theme" },
 	{ id: "components", label: "Components" },
+	{ id: "skin", label: "Theme the insides" },
 	{ id: "bundlers", label: "Bundlers" },
 	{ id: "algorithm", label: "Write an algorithm" },
 	{ id: "bench", label: "See it run" },
@@ -78,6 +74,12 @@ const json = emit(register, "json");  // a flat token map`;
 
 const cliSnippet = `npx xtyle derive --bg "#0b0d12" --accent "#6ea8fe" --format css > theme.css`;
 
+const leanDeriveSnippet = `import { derive, getAlgorithm } from "@xtyle/core/derive";
+
+const register = derive(getAlgorithm("xtyle-default"), {
+  constraints: { "--accent": "#6ea8fe" },
+});`;
+
 const applySnippet = `import { apply } from "@xtyle/core/dom";
 
 apply(register);                          // write onto :root
@@ -90,6 +92,48 @@ import { install } from "@xtyle/core/install";
 install({ constraints: { "--accent": "#6ea8fe" } }); // derive, apply, and land the component + effect sheets`;
 
 const svelteSnippet = `import { Button, Card } from "@xtyle/svelte";`;
+
+const drawnSnippet = `import { whenAllDrawn } from "@xtyle/core/elements";
+
+await button.whenDrawn();   // one element: its fill has loaded and its names and roles are in
+await whenAllDrawn();       // every xtyle element on the page, shadow roots included`;
+
+const skinSnippet = `import { registerSkin, unregisterSkin } from "@xtyle/core/dom";
+
+registerSkin(\`
+  .xtyle-markdown__body strong { font-weight: inherit; color: var(--accent-text); }
+  .xtyle-markdown__body h2 { border: 0; text-transform: uppercase; }
+\`, { owner: "pixel-theme" });
+
+unregisterSkin("pixel-theme");`;
+
+const applyThemeSnippet = `import { applyTheme, removeTheme } from "@xtyle/core/dom";
+
+await applyTheme(
+  {
+    tokens: register,
+    fonts: [{ family: "Pixel", src: "fonts/pixel.woff2", sizeAdjust: "200%", lineGapOverride: "0%" }],
+    skin: pixelSkinCss,
+    effects: [{ name: "glow", active: "outline: 1px solid var(--fx-color)" }],
+    frames: {
+      button: { src: "frames/bevel.svg", slice: 8, tint: "accent", targets: ["button"], skins: ["Button/normal"] },
+      button_hover: { src: "frames/bevel.svg", slice: 8, tint: "accent-hover", targets: ["button:hover"], skins: ["Button/hover"] },
+      hud: { kind: "titled", chamfer: 10, glowSize: 5, tabStyle: "striped", targets: ["panel", "dialog"] },
+    },
+  },
+  { base: themeUrl },  // relative font and frame URLs resolve against the theme
+);
+
+removeTheme();  // tokens, faces, skin, effects, and frames all go, and what they replaced comes back`;
+
+const cursorSnippet = `:root {
+  --cursor-action: url(hand.png) 6 2, pointer;
+  --cursor-disabled: url(no.png) 8 8, not-allowed;
+}`;
+
+const partStateSnippet = `xtyle-tabs::part(tab selected) { background: url(tab-on.png); }
+xtyle-list::part(check checked) { background: url(box-on.png); }
+xtyle-button::part(button pressed) { translate: 0 1px; }`;
 
 const resolveSnippet = `import { formatColor } from "@xtyle/core";
 import { resolveColor } from "@xtyle/core/dom";
@@ -158,7 +202,9 @@ defineXtyleAlgorithm({
 						<code>@xtyle/core</code>'s main entry has no <code>node:*</code> or DOM
 						dependencies, so it runs in the browser, in Node, and inside xript's
 						sandbox. The DOM-bound pieces sit behind their own entries
-						(<code>@xtyle/core/dom</code>, <code>@xtyle/core/elements</code>).
+						(<code>@xtyle/core/dom</code>, <code>@xtyle/core/elements</code>). The package
+						declares its <code>sideEffects</code>, so a bundler drops whatever you don't
+						use. Element modules register themselves, so an element you import always stays.
 					</Alert>
 				</Stack>
 			</Panel>
@@ -180,6 +226,18 @@ defineXtyleAlgorithm({
 							Or derive from the command line without writing any code:
 						</Text>
 						<Code lang="bash" code={cliSnippet} />
+					</Stack>
+
+					<Stack gap={4}>
+						<Text tone="muted">
+							To embed derivation somewhere small, like a game engine's script runtime or a
+							server-side theme check, import <code>@xtyle/core/derive</code>. It carries
+							<code>derive</code>, <code>deriveTraced</code>, <code>invertedOptions</code>, and
+							the built-in algorithms through <code>getAlgorithm</code> and
+							<code>bakedAlgorithms</code>, with no component manifests, sandbox, or DOM behind
+							it, so it bundles for any platform with nothing to stub.
+						</Text>
+						<Code lang="typescript" code={leanDeriveSnippet} />
 					</Stack>
 
 					<Stack gap={4}>
@@ -305,47 +363,100 @@ defineXtyleAlgorithm({
 						control that actually holds focus. <code>Dialog</code>, <code>Sheet</code>, and a modal
 						<code>Popover</code> already trap focus; these are for chrome of your own.
 					</Text>
+					<Text tone="muted">
+						Moving focus in needs neither. A component whose host stands in for a control, such as
+						<code>Field</code>, <code>Select</code>, <code>Button</code>, or <code>Tabs</code>,
+						hands focus to it: <code>field.focus()</code> puts the caret in the input, a click on
+						the host's padding lands on the control, and a roving group takes focus on its current
+						item. While the control holds focus the host matches <code>:focus</code> and
+						<code>:focus-within</code>, never <code>:focus-visible</code>, so the ring stays on the
+						control.
+					</Text>
 					<Code lang="typescript" code={focusSnippet} />
+					<Heading level={3} size="lg">Waiting for a component to draw</Heading>
+					<Text tone="muted">
+						An element paints its frame at once and its fill a moment later, once the sandbox
+						has loaded it; names, roles, and generated markup arrive with the fill. A test that
+						reads them first finds them missing. <code>whenDrawn()</code> resolves once one
+						element has drawn, <code>whenAllDrawn()</code> once every element under a root has,
+						and the host carries <code>data-xtyle-drawn</code> from that moment.
+					</Text>
+					<Code lang="typescript" code={drawnSnippet} />
+				</Stack>
+			</Panel>
+
+			<Panel heading="Theme the insides" id="skin" class="docs-anchor">
+				<Stack gap={4}>
+					<Text tone="muted">
+						Tokens reach every component, but some looks are not a value: bold drawn as a
+						color in documents, headings in a display face with no rule under them. Page CSS
+						can't reach inside a shadow root, so <code>registerSkin</code> adds CSS that every
+						xtyle element adopts after its own sheet, and that light-DOM renders read from the
+						document. A skin applies to every instance; one meant for a single subtree keys
+						off a custom property the subtree sets.
+					</Text>
+					<Code lang="typescript" code={skinSnippet} />
+					<div class="skin-demo" data-skin-demo>
+						<Switch label="Draw bold in the accent color" data-skin-toggle />
+						<Markdown source="A **lead** in bold, and **another**, drawn by the skin when it's on." />
+					</div>
+					<Heading level={3} size="lg">A whole theme at once</Heading>
+					<Text tone="muted">
+						<code>applyTheme</code> takes everything a theme brings: its tokens, the faces those
+						tokens name (with the metrics a pixel face needs, set on the face rather than on
+						every size token), its skin, its effects, and its frames. It loads the faces first,
+						so nothing draws in a fallback face, and a second theme under the same owner
+						replaces the first whole. Frames are keyed by name, each a kind and its parameters:
+						nine-patch art (<code>slice</code>), or a shape drawn for its box (<code>titled</code>,
+						<code>plate</code>, <code>brackets</code>, or a kind of your own). A frame dresses the
+						components its <code>targets</code> name (<code>button:hover</code>, <code>panel</code>),
+						and a <code>Button</code>, <code>Panel</code>, <code>Card</code>, <code>Dialog</code>, or
+						<code>Frame</code> wears one by name. An <code>xtyle-theme</code> file carries the same
+						<code>fonts</code>, <code>skin</code>, <code>effects</code>, and <code>frames</code>
+						fields, and <code>xtyle derive --theme</code> carries its fonts and frames into a
+						Godot theme too.
+					</Text>
+					<Code lang="typescript" code={applyThemeSnippet} />
+					<Heading level={3} size="lg">Cursors</Heading>
+					<Text tone="muted">
+						Every control reads its pointer from a token: <code>--cursor-action</code> over
+						anything clickable, <code>--cursor-disabled</code>, <code>--cursor-text</code>,
+						<code>--cursor-grab</code>, <code>--cursor-grabbing</code>, and
+						<code>--cursor-default</code>. Each defaults to the platform's own cursor, so a theme
+						with cursor art sets it once and every control picks it up.
+					</Text>
+					<Code lang="css" code={cursorSnippet} />
+					<Heading level={3} size="lg">Parts that say their state</Heading>
+					<Text tone="muted">
+						<code>::part()</code> takes no attribute selector after it, so the chosen tab can't
+						be told apart with <code>[aria-selected]</code>. A stateful part adds its state to its
+						part list instead, from one vocabulary (<code>checked</code>, <code>selected</code>,
+						<code>current</code>, <code>done</code>, <code>expanded</code>, <code>pressed</code>,
+						<code>disabled</code>, <code>indeterminate</code>), and each component's reference
+						page lists which of its parts publish which.
+					</Text>
+					<Code lang="css" code={partStateSnippet} />
 				</Stack>
 			</Panel>
 
 			<Panel heading="Bundlers" id="bundlers" class="docs-anchor">
 				<Stack gap={4}>
 					<Text tone="muted">
-						Components render their chrome through a sandboxed fragment runtime, and that runtime
-						loads a WebAssembly module of its own. Vite's dependency pre-bundling rewrites the
-						runtime's JavaScript into <code>node_modules/.vite/deps/</code> without carrying the
-						wasm along, so the fetch 404s and every element mounts as an empty box. Tokens still
-						apply, which makes it read as a styling problem rather than a loading one.
-					</Text>
-					<Alert severity="warn" variant="soft">
-						It happens in <strong>dev only</strong> — <code>vite build</code> and
-						<code>vite preview</code> render correctly. That is the awkward part: the failure
-						appears exactly where you author and disappears in the artifact you would check it
-						against.
-					</Alert>
-					<Code lang="typescript" code={viteSnippet} />
-					<Text tone="muted">
-						Excluding <code>@xtyle/core</code> alone is not enough: the runtime is reached
-						transitively and stays pre-bundled, so the whole chain has to be named. That is xtyle's
-						dependency graph, not yours, which is why the list ships from
-						<code>@xtyle/core/vite</code> and moves when the graph does. Other bundlers that rewrite
-						module locations can need the same treatment; the symptom is always an element that
-						registers, paints nothing, and reports a wasm module whose first bytes are HTML.
+						No bundler needs configuring. Components render their chrome through a sandboxed
+						fragment runtime, and in a browser that runtime loads a QuickJS build with its
+						WebAssembly inlined, so a dev server's dependency pre-bundling has no separate asset to
+						lose. Node loads the smaller build that keeps its wasm in its own file.
 					</Text>
 					<Text tone="muted">
-						The other route needs no bundler config at all, and it covers every bundler rather
-						than one: hand xtyle a QuickJS build that carries the wasm inline, and there is no
-						separate asset left to lose.
+						The inlined build costs every visitor its bytes up front and can't be cached on its own.
+						If you'd rather ship the separate wasm and your bundler keeps it next to its loader,
+						hand xtyle that build before anything renders.
 					</Text>
 					<Code lang="typescript" code={variantSnippet} />
 					<Text tone="muted">
-						Install the variant at the version <code>quickjs-emscripten-core</code> resolves to.
-						A mismatched one loads and then answers every sandbox call with
-						<code>QuickJSContext had no callback with id 0</code>, which reads as an element that
-						renders nothing. The trade is the ordinary one and it is yours: inline costs every
-						visitor the bytes up front and cannot be cached on its own, while a separate asset is
-						smaller but has to survive what your bundler does to module locations.
+						Install the variant at the version the runtime pins, exported as
+						<code>QUICKJS_CORE_VERSION</code> from <code>@xriptjs/runtime</code>. A mismatched one
+						throws <code>QuickJSVariantMismatchError</code> naming the version to install.
 					</Text>
 				</Stack>
 			</Panel>
@@ -408,6 +519,11 @@ defineXtyleAlgorithm({
 		align-items: center;
 		gap: var(--space-3);
 	}
+	.skin-demo {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
 	.resolve-demo svg {
 		flex: none;
 		border-radius: var(--radius-sm);
@@ -417,7 +533,7 @@ defineXtyleAlgorithm({
 
 <script>
 	import { formatColor } from "@xtyle/core";
-	import { THEME_APPLY_EVENT, resolveColor } from "@xtyle/core/dom";
+	import { THEME_APPLY_EVENT, resolveColor, registerSkin, unregisterSkin } from "@xtyle/core/dom";
 
 	const EXPRESSION = "color-mix(in oklab, var(--yellow), white 20%)";
 
@@ -433,4 +549,12 @@ defineXtyleAlgorithm({
 
 	paintResolveDemo();
 	document.addEventListener(THEME_APPLY_EVENT, paintResolveDemo);
+
+	const SKIN = ".xtyle-markdown__body strong { font-weight: inherit; color: var(--accent-text); }";
+
+	document.querySelector("[data-skin-toggle]")?.addEventListener("change", (event) => {
+		const on = (event.currentTarget as HTMLElement & { checked: boolean }).checked;
+		if (on) registerSkin(SKIN, { owner: "start-demo" });
+		else unregisterSkin("start-demo");
+	});
 </script>

@@ -44,7 +44,7 @@ button.xtyle-breadcrumb__link {
 	border: 0;
 	margin: 0;
 	font: inherit;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 ${toneRules}
 .xtyle-breadcrumb__link:hover {

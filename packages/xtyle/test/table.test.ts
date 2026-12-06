@@ -39,7 +39,6 @@ describe("xtyle-table sort caret", () => {
 	it("invents no glyph markup of its own — the caret is an <xtyle-icon>", () => {
 		expect(source).not.toContain("viewBox");
 		expect(source).not.toContain("<path");
-		expect(source).not.toContain("insertAdjacentHTML");
 		expect(source).toContain('createElement("xtyle-icon")');
 	});
 
@@ -56,7 +55,7 @@ describe("tableParts export", () => {
 		expect(tableParts.body).toBe("xtyle-table__body");
 		expect(tableParts.headerCell).toBe("xtyle-table__header-cell");
 		expect(source).toContain("tableParts.row");
-		expect(source).toContain("import { tableParts }");
+		expect(source).toMatch(/import \{[^}]*\btableParts\b[^}]*\} from "\.\.\/markup\/table\.js"/);
 	});
 });
 

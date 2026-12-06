@@ -1,5 +1,5 @@
 import { XtyleDecoratorElement, define } from "./base.js";
-import { tableParts } from "../markup/table.js";
+import { tableFromData, tableParts, type TableColumn, type TableRow } from "../markup/table.js";
 import { SelectionModel, resolveRoving, linearNav, type SelectionMode } from "./collection/index.js";
 import "./icon.js";
 import { TABLE_VARIANTS, TABLE_SIZES, resolveVocab, SELECTION_MODES } from "../vocab.js";
@@ -9,9 +9,19 @@ type TableSize = (typeof TABLE_SIZES)[number];
 
 const SORT_ICON = "chevron-down";
 
+function parseJsonArray<T>(raw: string | null): T[] {
+	if (!raw) return [];
+	try {
+		const parsed: unknown = JSON.parse(raw);
+		return Array.isArray(parsed) ? (parsed as T[]) : [];
+	} catch {
+		return [];
+	}
+}
+
 export class XtyleTable extends XtyleDecoratorElement {
 	static get observedAttributes(): string[] {
-		return ["variant", "size", "hover", "sticky", "max-height", "selection", "aria-label"];
+		return ["variant", "size", "hover", "sticky", "max-height", "selection", "aria-label", "columns", "rows", "caption"];
 	}
 
 	/** Row selection — the table's consumption of the shared collection core (host-side, no fragment).
@@ -151,6 +161,7 @@ export class XtyleTable extends XtyleDecoratorElement {
 		else this.style.removeProperty("--xtyle-table-max-height");
 		this.updateScrollAffordance();
 
+		this.buildFromData();
 		const tableClass = this.computedTableClass;
 		const mode = this.selection;
 		const table = this.querySelector("table");
@@ -259,7 +270,7 @@ export class XtyleTable extends XtyleDecoratorElement {
 			new CustomEvent("change", {
 				bubbles: true,
 				composed: true,
-				detail: { value: key, selected: this.selectionModel.selectedKeys() },
+				detail: { value: key, values: this.selectionModel.selectedKeys(), index: order.indexOf(key) },
 			}),
 		);
 	}
@@ -273,6 +284,10 @@ export class XtyleTable extends XtyleDecoratorElement {
 		this.selectionWired = true;
 		this.addEventListener("click", (event) => this.onRowClick(event));
 		this.addEventListener("keydown", (event) => this.onRowKeydown(event));
+		this.addEventListener("click", (event) => this.onHeaderActivate(event));
+		this.addEventListener("keydown", (event) => {
+			if (event.key === "Enter" || event.key === " ") this.onHeaderActivate(event);
+		});
 	}
 
 	private onRowClick(event: MouseEvent): void {
@@ -323,6 +338,65 @@ export class XtyleTable extends XtyleDecoratorElement {
 			this.focusRow(move.focus);
 		}
 	}
+
+	private onHeaderActivate(event: Event): void {
+		const header = (event.target as HTMLElement).closest<HTMLElement>(`th.${tableParts.sortableHeaderCell}`);
+		if (!header || !this.contains(header)) return;
+		if (event.type === "keydown") event.preventDefault();
+		const column = Array.from(header.parentElement?.children ?? []).indexOf(header);
+		const key = header.dataset.key;
+		const ascending = header.getAttribute("aria-sort") !== "ascending";
+		this.dispatchEvent(
+			new CustomEvent("sort", {
+				bubbles: true,
+				composed: true,
+				detail: key === undefined ? { column, ascending } : { column, key, ascending },
+			}),
+		);
+	}
+
+	/** The columns, when the table is built from data rather than authored `<table>` children: a label, or
+	 * `{ label, key?, sortable?, align?, sort? }`. Authored children win when both are present. */
+	get columns(): TableColumn[] {
+		return this.columnsProp ?? parseJsonArray<TableColumn>(this.getAttribute("columns"));
+	}
+	set columns(value: TableColumn[] | null | undefined) {
+		this.columnsProp = value ?? null;
+		if (this.isConnected) this.decorate();
+	}
+
+	/** The rows, when built from data: an array of cells, `{ cells, tone?, value? }`, or an object keyed by
+	 * each column's `key`. */
+	get rows(): TableRow[] {
+		return this.rowsProp ?? parseJsonArray<TableRow>(this.getAttribute("rows"));
+	}
+	set rows(value: TableRow[] | null | undefined) {
+		this.rowsProp = value ?? null;
+		if (this.isConnected) this.decorate();
+	}
+
+	private columnsProp: TableColumn[] | null = null;
+	private rowsProp: TableRow[] | null = null;
+
+	private buildFromData(): void {
+		const authored = Array.from(this.children).some((child) => child.tagName === "TABLE" && !child.hasAttribute("data-generated"));
+		if (authored) return;
+		const columns = this.columns;
+		const rows = this.rows;
+		const existing = Array.from(this.children).find((child) => child.tagName === "TABLE" && child.hasAttribute("data-generated"));
+		if (!columns.length && !rows.length) {
+			existing?.remove();
+			return;
+		}
+		const caption = this.getAttribute("caption");
+		const source = JSON.stringify([columns, rows, caption]);
+		if (existing && source === this.generatedSource) return;
+		this.generatedSource = source;
+		existing?.remove();
+		this.insertAdjacentHTML("afterbegin", tableFromData(columns, rows, caption));
+	}
+
+	private generatedSource = "";
 
 	private decorateHeader(header: Element): void {
 		const sortable = header.hasAttribute("data-sortable") || header.hasAttribute("aria-sort");

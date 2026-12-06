@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/select.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import * as selectFill from "../src/elements/fragments/select/source.generated.js";
+import { settle as flush } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(selectFill.manifest, selectFill.fragmentSources);
@@ -13,7 +14,6 @@ afterEach(() => {
 });
 
 const projected = (el: Element): number => (el.shadowRoot ?? el).querySelectorAll("option").length;
-const flush = () => new Promise((r) => setTimeout(r, 0));
 const option = (value: string): HTMLOptionElement => {
 	const node = document.createElement("option");
 	node.value = value;

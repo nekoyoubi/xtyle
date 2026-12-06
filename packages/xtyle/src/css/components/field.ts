@@ -76,7 +76,7 @@ export const fieldCss = `
 	background: transparent;
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition: color var(--duration-fast) var(--ease-standard);
@@ -115,7 +115,7 @@ export const fieldCss = `
 	box-shadow: 0 0 0 var(--border-normal) var(--danger-bg);
 }
 .xtyle-field--disabled .xtyle-field__control {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
 }

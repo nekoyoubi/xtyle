@@ -182,6 +182,7 @@ export const splitterManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-default",
 		"--space-2",
 		"--space-3",
 		"--space-5",

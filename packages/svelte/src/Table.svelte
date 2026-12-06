@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { TableColumn, TableRow } from "@xtyle/core/markup";
 	import "@xtyle/core/elements/table.js";
 	import type { Snippet } from "svelte";
 	import { TABLE_VARIANTS, TABLE_SIZES } from "@xtyle/core";
@@ -19,6 +20,14 @@
 		children?: Snippet;
 		/** Fires when the selection, sort, or column state changes. */
 		onchange?: (event: Event) => void;
+		/** Fires when a sortable header is pressed. `event.detail` carries `{ column, key?, ascending }`; sorting the rows is yours. */
+		onsort?: (event: CustomEvent<{ column: number; key?: string; ascending: boolean }>) => void;
+		/** The columns, to build the table from data: a label, or `{ label, key?, sortable?, align?, sort? }`. */
+		columns?: TableColumn[];
+		/** The rows, when built from data: cells, `{ cells, tone?, value? }`, or an object keyed by column `key`. */
+		rows?: TableRow[];
+		/** A caption for a table built from data. */
+		caption?: string;
 		/** Any other attribute (`title`, `id`, `data-*`, `aria-*`, …) passes through to the element. */
 		[key: string]: unknown;
 	}
@@ -32,6 +41,10 @@
 		selection = "none",
 		ariaLabel,
 		onchange,
+		onsort,
+		columns,
+		rows,
+		caption,
 		children,
 		...rest
 	}: Props = $props();
@@ -40,6 +53,10 @@
 <xtyle-table
 	{...rest}
 	{onchange}
+	{onsort}
+	{columns}
+	{rows}
+	{caption}
 	{variant}
 	{size}
 	hover={hover || undefined}

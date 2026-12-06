@@ -13,25 +13,6 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
-  // packages/xtyle/src/vocab.ts
-  var TONES = ["accent", "neutral", "danger", "success", "warn", "info"];
-  var ACCENT_VARIANTS = ["accent-2", "accent-3", "accent-4"];
-  var HUES = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-    "brown",
-    "pink",
-    "cyan",
-    "gray",
-    "white",
-    "black"
-  ];
-  var FULL_TONES = [...TONES, ...ACCENT_VARIANTS, ...HUES];
-
   // packages/xtyle/src/icons.ts
   var stroke = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   var dot = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="1.8" fill="currentColor"/>`;
@@ -196,6 +177,11 @@
     ArrowDown: "top",
     ArrowUp: "bottom"
   };
+  var openingSide = (live) => {
+    if (live.indexOf("start") !== -1) return "start";
+    if (live.indexOf("top") !== -1) return "top";
+    return live[0];
+  };
   xript.exports.register("keydown", (...args) => {
     const payload = args[0] ?? {};
     const context = args[1] ?? {};
@@ -204,7 +190,8 @@
     if (payload.key === "Enter" || payload.key === " " || payload.key === "Spacebar") {
       const target = context.open ?? (live.length === 1 ? live[0] : void 0);
       if (target) return { commit: target, preventDefault: true };
-      return {};
+      const opening = openingSide(live);
+      return opening ? { reveal: opening, preventDefault: true } : {};
     }
     const wanted = payload.key ? ARROW_DIRECTION[payload.key] : void 0;
     if (wanted && live.indexOf(wanted) !== -1) return { reveal: wanted, preventDefault: true };

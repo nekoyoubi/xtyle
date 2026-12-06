@@ -1,5 +1,7 @@
 ---
 import Slider from "@xtyle/astro/Slider.astro";
+import Cluster from "@xtyle/astro/Cluster.astro";
+import Switch from "@xtyle/astro/Switch.astro";
 import Stack from "@xtyle/astro/Stack.astro";
 import Grid from "@xtyle/astro/Grid.astro";
 import Heading from "@xtyle/astro/Heading.astro";
@@ -21,6 +23,14 @@ const TONE_GROUPS = [
 			<Slider label="Brightness" min={0} max={100} step={5} value={40} />
 			<Slider label="Locked" value={50} disabled />
 		</Stack>
+	</section>
+
+	<section class="demo__group">
+		<Heading level={2} size="sm" tone="muted">In a row</Heading>
+		<Cluster gap={3} align="end">
+			<Slider label="Octaves" min={1} max={6} value={4} />
+			<Switch label="Ridged" />
+		</Cluster>
 	</section>
 
 	<section class="demo__group">

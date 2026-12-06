@@ -1,4 +1,4 @@
-import { axisLabel, fitSideLabels, layoutAxisLabels, type LabelAngle } from "../axis-labels.js";
+import { axisLabel, fitSideLabels, labelContent, layoutAxisLabels, type LabelAngle } from "../axis-labels.js";
 import { escapeAttr, escapeHtml } from "../escape.js";
 
 interface OpsBuilder {
@@ -160,7 +160,7 @@ function verticalPlot(b: BarBindings, series: { name: string; values: number[] }
 	for (let ci = 0; ci < n; ci++) {
 		const bandX = plotX0 + ci * bandW;
 		const centerX = bandX + bandW / 2;
-		xLabels.push(axisLabel(`class="xtyle-bar__xtick"`, centerX, plotY1, xLabelLayout.labels[ci] ?? "", xLabelLayout.angle));
+		xLabels.push(axisLabel(`class="xtyle-bar__xtick"`, centerX, plotY1, xLabelLayout.labels[ci] ?? "", xLabelLayout.angle, categories[ci] ?? ""));
 		if (stacked) {
 			const barW = bandW * 0.6;
 			const x = bandX + (bandW - barW) / 2;
@@ -235,7 +235,7 @@ function horizontalPlot(b: BarBindings, series: { name: string; values: number[]
 		const bandY = plotY0 + ci * bandH;
 		const centerY = bandY + bandH / 2;
 		catLabels.push(
-			`<text class="xtyle-bar__ytick" x="${(plotX0 - 8).toFixed(1)}" y="${centerY.toFixed(1)}" dy="0.32em" text-anchor="end">${escapeAttr(sideLabels.labels[ci] ?? "")}</text>`,
+			`<text class="xtyle-bar__ytick" x="${(plotX0 - 8).toFixed(1)}" y="${centerY.toFixed(1)}" dy="0.32em" text-anchor="end">${labelContent(sideLabels.labels[ci] ?? "", categories[ci] ?? "")}</text>`,
 		);
 		if (stacked) {
 			const barH = bandH * 0.6;

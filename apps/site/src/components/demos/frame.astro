@@ -1,0 +1,161 @@
+---
+import Frame from "@xtyle/astro/Frame.astro";
+import Card from "@xtyle/astro/Card.astro";
+import Stack from "@xtyle/astro/Stack.astro";
+import Grid from "@xtyle/astro/Grid.astro";
+import Heading from "@xtyle/astro/Heading.astro";
+import Text from "@xtyle/astro/Text.astro";
+import Button from "@xtyle/astro/Button.astro";
+import Progress from "@xtyle/astro/Progress.astro";
+import Panel from "@xtyle/astro/Panel.astro";
+import Dialog from "@xtyle/astro/Dialog.astro";
+import Cluster from "@xtyle/astro/Cluster.astro";
+import { CUT_PANEL } from "../../data/frame-art.ts";
+---
+
+<Stack gap={6}>
+	<Card>
+		<Heading slot="header" level={3} size="sm">A titled frame with actions</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				The heading sits in a tab nested in a notch of the frame, and the notch follows the heading's width. The actions sit in
+				the footer beside the tab. Every color is a token, so the frame follows the theme.
+			</Text>
+			<Frame kind="titled" heading="Crafting" params={{ glowSize: 5, tabStyle: "striped" }} style="min-height: 12rem;">
+				<Stack gap={2}>
+					<Text size="sm">Hearty stew</Text>
+					<Text size="sm" tone="subtle">Two roots, one cut of meat, and water from the well.</Text>
+					<Progress value={66} label="Ingredients gathered" size="sm" />
+				</Stack>
+				<Button slot="actions" size="sm">Make</Button>
+				<Button slot="actions" size="sm" variant="ghost">Back</Button>
+			</Frame>
+			<Frame kind="titled" heading="A much longer title" params={{ tab: "accent-2", tabText: "accent-2-fg", line: "accent-2", glowSize: 3 }}>
+				<Text size="sm" tone="subtle">A longer heading widens the tab and moves the step; nothing else changes.</Text>
+			</Frame>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">The built-in kinds</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				<code>plate</code> is the titled frame's line, glow, fill and scanlines with no tab, cutting whichever corners you
+				name. <code>brackets</code> draws an L at each corner and nothing between. <code>slice</code> draws nine-patch art.
+			</Text>
+			<Grid minColWidth="14rem" gap={4}>
+				<Frame kind="plate" heading="Plate">
+					<Text size="sm" tone="subtle">All four corners cut.</Text>
+				</Frame>
+				<Frame kind="plate" heading="Diagonal" params={{ corners: "tr bl", chamfer: 16, glowSize: 4, line: "accent" }}>
+					<Text size="sm" tone="subtle">Two corners cut, with a glow.</Text>
+				</Frame>
+				<Frame kind="brackets" params={{ length: 18, glowSize: 3 }}>
+					<Text size="sm">Target acquired</Text>
+					<Text size="sm" tone="subtle">Corner brackets, no fill.</Text>
+				</Frame>
+				<Frame kind="slice" params={{ src: CUT_PANEL, slice: "16", fill: true, tint: "accent", inset: "18" }}>
+					<Text size="sm" tone="subtle">Sliced art, tinted to the accent.</Text>
+				</Frame>
+			</Grid>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Theme frames, worn by name</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				A theme's <code>frames</code> are keyed by name. A <code>Panel</code>, <code>Card</code>, <code>Dialog</code>, or
+				<code>Button</code> wears one with <code>frame="name"</code>, or wherever the frame's <code>targets</code> say. A
+				procedural kind is drawn for the component's own box, a titled one setting its heading in the tab; sliced art is
+				drawn by the theme's skin. Hover the buttons: each frame names how it draws in that state.
+			</Text>
+			<Grid minColWidth="16rem" gap={4}>
+				<Panel frame="demo-hud" heading="Inventory">
+					<Text size="sm">Rope, lantern, two days of bread.</Text>
+					<Button slot="actions" size="sm" variant="ghost">Sort</Button>
+				</Panel>
+				<Card frame="demo-plate">
+					<Text size="sm">A card in a plate cut at two corners.</Text>
+				</Card>
+			</Grid>
+			<Cluster gap={3}>
+				<Button frame="demo-key" variant="ghost">Procedural key</Button>
+				<Button frame="demo-slice" variant="ghost">Sliced art</Button>
+				<Button id="frame-demo-open" frame="demo-key" variant="ghost">Open a framed dialog</Button>
+			</Cluster>
+			<Dialog id="frame-demo-dialog" frame="demo-hud" heading="Settings">
+				<Text size="sm">The dialog wears the same titled frame as the panel.</Text>
+				<Button slot="footer" size="sm" id="frame-demo-close">Done</Button>
+			</Dialog>
+			<Frame name="demo-brackets" heading="Worn by a Frame">
+				<Text size="sm" tone="subtle">A <code>Frame</code> takes a theme frame by <code>name</code> too.</Text>
+			</Frame>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">A kind registered at runtime</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				<code>registerFrameKind</code> adds a kind from the same primitives the built-ins are made of. This ticket stub was
+				registered by the page a moment ago; every frame can name it now.
+			</Text>
+			<Grid minColWidth="14rem" gap={4}>
+				<Frame kind="ticket" id="frame-ticket-demo">
+					<Text size="sm">Admit one</Text>
+					<Text size="sm" tone="subtle">Row F, seat 12</Text>
+				</Frame>
+				<Frame kind="ticket" params={{ line: "accent-2", notch: 6 }}>
+					<Text size="sm">Admit two</Text>
+					<Text size="sm" tone="subtle">Balcony</Text>
+				</Frame>
+			</Grid>
+		</Stack>
+	</Card>
+</Stack>
+
+<script>
+	import { registerFrameKind, chamferOutline, framedShape, lineLayer, polylinePath, type FrameParams } from "@xtyle/core/frames";
+	import { installDemoFrames } from "../../data/demo-frames.ts";
+
+	installDemoFrames();
+	const framedDialog = document.getElementById("frame-demo-dialog") as (HTMLElement & { open: boolean }) | null;
+	document.getElementById("frame-demo-open")?.addEventListener("click", () => {
+		if (framedDialog) framedDialog.open = true;
+	});
+	document.getElementById("frame-demo-close")?.addEventListener("click", () => {
+		if (framedDialog) framedDialog.open = false;
+	});
+
+	const number = (params: FrameParams, name: string): number => Number(params[name]);
+	const paint = (params: FrameParams, name: string): string => String(params[name]);
+
+	registerFrameKind({
+		name: "ticket",
+		description: "A ticket stub: two corners notched and a torn line across the end.",
+		params: [
+			{ name: "line", type: "color", default: "accent" },
+			{ name: "fill", type: "color", default: "bg-1" },
+			{ name: "notch", type: "number", default: 12, min: 0 },
+		],
+		draw(box, params) {
+			const outline = chamferOutline(box.width, box.height, number(params, "notch"), ["tl", "bl"]);
+			const tear = box.width - 48;
+			const stub = lineLayer(polylinePath([[tear, 8], [tear, box.height - 8]]), paint(params, "line"), 1, 0.6);
+			const shape = framedShape(outline, {
+				line: paint(params, "line"),
+				lineWidth: 2,
+				fill: paint(params, "fill"),
+				fillAlpha: 1,
+				scanlines: 0,
+				shade: paint(params, "line"),
+				shadeAlpha: 0,
+				inset: 0,
+				glowSize: 0,
+				glowStrength: 0,
+			});
+			return { layers: [...shape, { ...stub, cap: "round" }], padding: [12, 60, 12, 16], bleed: 2 };
+		},
+	});
+</script>

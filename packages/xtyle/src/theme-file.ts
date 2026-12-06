@@ -1,4 +1,7 @@
 import type { TokenRegister } from "./types.js";
+import type { EffectDefinition } from "./effects.js";
+import type { ThemeFontFace } from "./theme-fonts.js";
+import type { ThemeFrames } from "./theme-frames.js";
 
 export const THEME_FILE_FORMAT = "xtyle-theme" as const;
 export const THEME_FILE_VERSION = 1 as const;
@@ -39,6 +42,14 @@ export interface XtyleThemeFile {
 	meta: ThemeFileMeta;
 	recipe: ThemeRecipe;
 	tokens: TokenRegister;
+	/** The faces the theme's `--font-*` tokens name, loaded when the theme is applied. Relative `src` URLs resolve against the file's own URL. */
+	fonts?: ThemeFontFace[];
+	/** CSS that reaches inside every component, for what no token says. See `registerSkin`. */
+	skin?: string;
+	/** Effects the theme adds or replaces, registered under the theme and taken back when another replaces it. */
+	effects?: EffectDefinition[];
+	/** Frames by name, each a kind and its parameters with the xtyle components it dresses (`targets`) and the Godot theme items it skins (`skins`), a superset of a theme pack's `frames.json`. Relative `src` paths resolve against the file's own URL. */
+	frames?: ThemeFrames;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -57,6 +68,10 @@ export function buildThemeFile(input: {
 	meta: ThemeFileMeta;
 	recipe: ThemeRecipe;
 	register: TokenRegister;
+	fonts?: ThemeFontFace[];
+	skin?: string;
+	effects?: EffectDefinition[];
+	frames?: ThemeFrames;
 }): XtyleThemeFile {
 	return {
 		$schema: THEME_FILE_SCHEMA_URL,
@@ -65,6 +80,10 @@ export function buildThemeFile(input: {
 		meta: input.meta,
 		recipe: input.recipe,
 		tokens: sortTokens(input.register),
+		...(input.fonts?.length ? { fonts: input.fonts } : {}),
+		...(input.skin ? { skin: input.skin } : {}),
+		...(input.effects?.length ? { effects: input.effects } : {}),
+		...(input.frames && Object.keys(input.frames).length ? { frames: input.frames } : {}),
 	};
 }
 

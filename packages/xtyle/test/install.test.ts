@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { componentStyleSheet } from "../src/css/index.js";
 import { install, installed, uninstall } from "../src/install.js";
+import { registerEffect, unregisterEffects } from "../src/effects.js";
 
 afterEach(() => {
 	while (installed()) uninstall();
@@ -76,6 +77,29 @@ describe("install", () => {
 		expect(scope.style.getPropertyValue("--accent").trim().toLowerCase()).toBe("#5d7fd4");
 		expect(document.documentElement.style.getPropertyValue("--accent").trim()).toBe("");
 		scope.remove();
+	});
+
+	it("hands the algorithm its knobs", () => {
+		const plain = install();
+		uninstall();
+		const tuned = install({ knobs: { radiusScale: 2 } });
+		expect(tuned?.["--radius-md"]).not.toBe(plain?.["--radius-md"]);
+	});
+
+	it("keeps the effect sheet current when the library changes after install", () => {
+		install();
+		registerEffect({ name: "install-late", active: "color: red" }, { owner: "install-test" });
+		expect(sheetCarries("xtyle-effects", "install-late")).toBe(true);
+		unregisterEffects("install-test");
+		expect(sheetCarries("xtyle-effects", "install-late")).toBe(false);
+	});
+
+	it("rewrites the effect sheet on a repeat install", () => {
+		install();
+		const mark = document.getElementById("xtyle-effects") as HTMLElement;
+		mark.textContent = "";
+		install();
+		expect(sheetCarries("xtyle-effects", "data-fx")).toBe(true);
 	});
 
 	it("answers null without a document rather than throwing", () => {

@@ -1,6 +1,7 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
 import { escapeSelectorValue } from "../selector-escape.js";
 import { linearNav } from "../../collection/nav-reducer.js";
+import { partList } from "../part-states.js";
 import type { NavItem } from "../../collection/roving.js";
 
 interface OpsBuilder {
@@ -19,8 +20,11 @@ interface ListItem {
 	value: string;
 	label: string;
 	disabled?: boolean;
-	lead?: string;
-	trail?: string | string[];
+	lead?: string | { name: string; colors?: string };
+	indent?: number;
+	unavailable?: boolean;
+	rating?: Record<string, string | number | undefined>;
+	trail?: string | Array<string | { text: string; tone?: string }>;
 	actions?: ListAction[];
 	heading?: boolean;
 	checked?: boolean;
@@ -46,6 +50,7 @@ interface ListBindings {
 	ariaLabel?: string | null;
 	checkedLabel?: string;
 	uncheckedLabel?: string;
+	unavailableLabel?: string;
 	elementId?: string;
 }
 
@@ -96,6 +101,7 @@ function rootClass(bindings: ListBindings): string {
 		`xtyle-list--${orientation}`,
 		size !== "md" && `xtyle-list--${size}`,
 		`xtyle-list--${bindings.interaction ?? "navigational"}`,
+		(bindings.items ?? []).some((item) => typeof item.checked === "boolean" && !item.heading) && "xtyle-list--toggles",
 	]
 		.filter(Boolean)
 		.join(" ");
@@ -107,7 +113,7 @@ const TRAIL_PARTS_BEYOND = 'part="trail"';
 function checkMark(item: ListItem): string {
 	if (typeof item.checked !== "boolean") return "";
 	const icon = item.checked ? "--border--check-s60" : "--border";
-	return `<span class="xtyle-list__check" part="check" aria-hidden="true"><xtyle-icon name="${icon}"></xtyle-icon></span>`;
+	return `<span class="xtyle-list__check" part="${partList("check", { checked: item.checked })}" aria-hidden="true"><xtyle-icon name="${icon}"></xtyle-icon></span>`;
 }
 
 function checkState(item: ListItem, bindings: ListBindings): string {
@@ -116,8 +122,10 @@ function checkState(item: ListItem, bindings: ListBindings): string {
 }
 
 function itemBody(item: ListItem, bindings: ListBindings): string {
-	const lead = item.lead
-		? `<span class="xtyle-list__lead" part="lead"><xtyle-icon name="${escapeAttr(item.lead)}"></xtyle-icon></span>`
+	const leadName = typeof item.lead === "string" ? item.lead : item.lead?.name;
+	const leadColors = typeof item.lead === "object" && item.lead?.colors ? ` colors="${escapeAttr(item.lead.colors)}"` : "";
+	const lead = leadName
+		? `<span class="xtyle-list__lead" part="lead"><xtyle-icon name="${escapeAttr(leadName)}"${leadColors}></xtyle-icon></span>`
 		: "";
 	const labelSpan = `<span class="xtyle-list__label" part="label">${acceleratedLabel(item)}</span>`;
 	const label = item.description
@@ -128,7 +136,11 @@ function itemBody(item: ListItem, bindings: ListBindings): string {
 		.join("");
 	const trails = typeof item.trail === "string" ? [item.trail] : (item.trail ?? []);
 	const trail = trails
-		.map((text, i) => `<span class="xtyle-list__trail${trailToneClass(item)}" ${TRAIL_PARTS[i] ?? TRAIL_PARTS_BEYOND}>${escapeHtml(text)}</span>`)
+		.map((field, i) => {
+			const text = typeof field === "string" ? field : field.text;
+			const tone = typeof field === "string" ? item.trailTone : (field.tone ?? item.trailTone);
+			return `<span class="xtyle-list__trail${trailToneClass(tone)}" ${TRAIL_PARTS[i] ?? TRAIL_PARTS_BEYOND}>${escapeHtml(text)}</span>`;
+		})
 		.join("");
 	const actionable = bindings.interaction === "actionable";
 	const actions =
@@ -140,7 +152,41 @@ function itemBody(item: ListItem, bindings: ListBindings): string {
 					})
 					.join("")}</span>`
 			: "";
-	return `${checkMark(item)}${lead}${label}${badges}${checkState(item, bindings)}${trail}${actions}`;
+	return `${checkMark(item)}${lead}${label}${badges}${checkState(item, bindings)}${unavailableState(item, bindings)}${trail}${ratingUnits(item)}${actions}`;
+}
+
+const RATING_ATTRIBUTES: Record<string, string> = {
+	value: "value",
+	max: "max",
+	open: "open",
+	locked: "locked",
+	pending: "pending",
+	icon: "icon",
+	emptyIcon: "empty-icon",
+	openIcon: "open-icon",
+	lockedIcon: "locked-icon",
+	tone: "tone",
+	tones: "tones",
+	gap: "gap",
+};
+
+function ratingUnits(item: ListItem): string {
+	const rating = item.rating;
+	if (!rating) return "";
+	const attrs = Object.keys(RATING_ATTRIBUTES)
+		.filter((key) => rating[key] !== undefined && rating[key] !== null && rating[key] !== "")
+		.map((key) => ` ${RATING_ATTRIBUTES[key]}="${escapeAttr(String(rating[key]))}"`)
+		.join("");
+	const open = Number(rating.open) > 0 ? `, ${Number(rating.open)} available` : "";
+	return (
+		`<span class="xtyle-list__rating" part="rating"><xtyle-rating readonly size="sm"${attrs} aria-hidden="true"></xtyle-rating></span>` +
+		`<span class="xtyle-list__state" part="state">, ${escapeHtml(`${Number(rating.value) || 0} out of ${Number(rating.max) || 0}${open}`)}</span>`
+	);
+}
+
+function unavailableState(item: ListItem, bindings: ListBindings): string {
+	if (!item.unavailable) return "";
+	return `<span class="xtyle-list__state" part="state">, ${escapeHtml(bindings.unavailableLabel ?? "unavailable")}</span>`;
 }
 
 function acceleratedLabel(item: ListItem): string {
@@ -154,8 +200,12 @@ function descriptionId(item: ListItem, bindings: ListBindings): string {
 	return `${bindings.elementId ?? "xtyle-list"}-description-${(bindings.items ?? []).indexOf(item)}`;
 }
 
-function trailToneClass(item: ListItem): string {
-	return item.trailTone ? ` xtyle-list__trail--${escapeAttr(item.trailTone)}` : "";
+function trailToneClass(tone: string | undefined): string {
+	return tone ? ` xtyle-list__trail--${escapeAttr(tone)}` : "";
+}
+
+function itemPart(item: ListItem, selected: boolean): string {
+	return partList("item", { checked: item.checked === true, selected, disabled: item.disabled || item.unavailable });
 }
 
 function toneClass(block: string, item: ListItem): string {
@@ -171,7 +221,12 @@ function itemRow(item: ListItem, bindings: ListBindings): string {
 	const rovingValue = bindings.rovingValue ?? null;
 	const role = selectable ? "option" : "listitem";
 	const disabled = item.disabled ?? false;
-	const disabledAttr = disabled ? ' aria-disabled="true" data-disabled="true"' : "";
+	const disabledAttr = disabled
+		? ' aria-disabled="true" data-disabled="true"'
+		: item.unavailable
+			? ' aria-disabled="true" data-unavailable="true"'
+			: "";
+	const indentAttr = item.indent ? ` style="--xtyle-list-indent:${Math.max(0, Math.floor(Number(item.indent)) || 0)}"` : "";
 	const selAttr = selectable ? ` aria-selected="${String(selected.has(item.value))}"` : "";
 	const tabindex = roving ? (!disabled && item.value === rovingValue ? "0" : "-1") : "";
 	const tabAttr = roving ? ` tabindex="${tabindex}"` : "";
@@ -179,7 +234,8 @@ function itemRow(item: ListItem, bindings: ListBindings): string {
 	const describedAttr = item.description ? ` aria-describedby="${escapeAttr(descriptionId(item, bindings))}"` : "";
 	const shortcutAttr = item.accelerator ? ` aria-keyshortcuts="${escapeAttr(item.accelerator)}"` : "";
 	const variantClass = item.variant ? ` xtyle-list__item--${escapeAttr(item.variant)}` : "";
-	return `<li class="xtyle-list__item${toneClass("xtyle-list__item", item)}${variantClass}" part="item" role="${role}" data-value="${escapeAttr(item.value)}"${selAttr}${checkedAttr}${describedAttr}${shortcutAttr}${disabledAttr}${tabAttr}>${itemBody(item, bindings)}</li>`;
+	const unavailableClass = item.unavailable && !disabled ? " xtyle-list__item--unavailable" : "";
+	return `<li class="xtyle-list__item${toneClass("xtyle-list__item", item)}${variantClass}${unavailableClass}" part="${itemPart(item, selectable && selected.has(item.value))}" role="${role}" data-value="${escapeAttr(item.value)}"${selAttr}${checkedAttr}${describedAttr}${shortcutAttr}${disabledAttr}${indentAttr}${tabAttr}>${itemBody(item, bindings)}</li>`;
 }
 
 function group(heading: ListItem, members: ListItem[], index: number, bindings: ListBindings): string {
@@ -246,7 +302,10 @@ hooks.fragment.update("list", (bindings, ops) => {
 	for (const item of bindings.items ?? []) {
 		if (item.heading || item.separator) continue;
 		const sel = `[data-value="${escapeSelectorValue(item.value)}"]`;
-		if (selectable) ops.setAttr(sel, "aria-selected", String(selected.has(item.value)));
+		if (selectable) {
+			ops.setAttr(sel, "aria-selected", String(selected.has(item.value)));
+			ops.setAttr(`.xtyle-list__item${sel}`, "part", itemPart(item, selected.has(item.value)));
+		}
 		if (roving) ops.setAttr(sel, "tabindex", !item.disabled && item.value === rovingValue ? "0" : "-1");
 	}
 });
@@ -260,8 +319,9 @@ function selectMode(e: EventPayload): "replace" | "toggle" | "range" {
 xript.exports.register("selectItem", (payload: unknown, context: unknown): Intent => {
 	const e = payload as EventPayload;
 	const ctx = context as ListNavContext;
-	if (e.disabled || e.ariaDisabled === "true") return {};
 	const value = e.dataset?.value;
+	if (value && e.dataset?.unavailable === "true") return ctx.interaction === "static" ? {} : { focus: value };
+	if (e.disabled || e.ariaDisabled === "true") return {};
 	if (!value) return {};
 	if (ctx.interaction === "selectable" && ctx.selection !== "none") {
 		return { select: value, selectMode: selectMode(e), focus: value };
@@ -282,11 +342,13 @@ xript.exports.register("itemAction", (payload: unknown): Intent => {
 xript.exports.register("navKeydown", (payload: unknown, context: unknown): Intent => {
 	const e = payload as EventPayload;
 	const ctx = context as ListNavContext;
-	if (e.disabled || e.ariaDisabled === "true") return {};
+	const unavailable = e.dataset?.unavailable === "true";
+	if (e.disabled || (e.ariaDisabled === "true" && !unavailable)) return {};
 	const current = e.dataset?.value ?? "";
 	const orientation = ctx.orientation === "horizontal" ? "horizontal" : "vertical";
 	const move = linearNav(ctx.navItems, current, e.key ?? "", { orientation, homeEnd: true });
 	if (move.focus !== undefined) return { focus: move.focus, preventDefault: true, stopPropagation: true };
+	if (move.activate && unavailable) return { preventDefault: true };
 	if (move.activate) {
 		if (ctx.interaction === "selectable" && ctx.selection !== "none") {
 			const mode = ctx.selection === "single" ? "replace" : "toggle";

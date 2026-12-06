@@ -13,6 +13,12 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
+
   // packages/xtyle/src/elements/collection/roving.ts
   function focusableAt(items2, index) {
     const item = items2[index];
@@ -95,7 +101,7 @@
     const disabledAttr = item.disabled ? ` aria-disabled="true"` : "";
     const intentAttr = item.intent === "danger" ? ` data-intent="danger"` : "";
     const hint = item.hint ? `<span class="xtyle-menu__item-hint" part="item-hint" aria-hidden="true">${escapeHtml(item.hint)}</span>` : "";
-    return `<button type="button" class="xtyle-menu__item" part="item" role="menuitem" tabindex="-1"${disabledAttr}${intentAttr} data-value="${escapeAttr(value)}" data-label="${escapeAttr(label)}"><span class="xtyle-menu__item-label">${escapeHtml(label)}</span>${hint}</button>`;
+    return `<button type="button" class="xtyle-menu__item" part="${partList("item", { disabled: item.disabled })}" role="menuitem" tabindex="-1"${disabledAttr}${intentAttr} data-value="${escapeAttr(value)}" data-label="${escapeAttr(label)}"><span class="xtyle-menu__item-label">${escapeHtml(label)}</span>${hint}</button>`;
   }
   function items(bindings) {
     let out = "";

@@ -48,7 +48,7 @@ ${tonedBellies}
 	background: var(--bg-1);
 	color: var(--fg-0);
 	border-radius: inherit;
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 	user-select: none;
 	-webkit-user-select: none;
 	touch-action: pan-y;
@@ -60,14 +60,14 @@ ${tonedBellies}
 	outline: var(--border-normal) solid var(--ring);
 	outline-offset: calc(var(--border-normal) * -1);
 }
-.xtyle-reveal[data-dragging] .xtyle-reveal__lid { cursor: grabbing; }
+.xtyle-reveal[data-dragging] .xtyle-reveal__lid { cursor: var(--cursor-grabbing, grabbing); }
 .xtyle-reveal__content { display: block; }
 .xtyle-reveal--has-start > .xtyle-reveal__lid > .xtyle-reveal__content { padding-inline-start: var(--xtyle-reveal-grip-span); }
 .xtyle-reveal--has-end > .xtyle-reveal__lid > .xtyle-reveal__content { padding-inline-end: var(--xtyle-reveal-grip-span); }
 .xtyle-reveal--has-top > .xtyle-reveal__lid > .xtyle-reveal__content { padding-block-start: var(--xtyle-reveal-grip-span); }
 .xtyle-reveal--has-bottom > .xtyle-reveal__lid > .xtyle-reveal__content { padding-block-end: var(--xtyle-reveal-grip-span); }
 .xtyle-reveal--bleed > .xtyle-reveal__lid > .xtyle-reveal__content { padding: 0; }
-.xtyle-reveal--disabled .xtyle-reveal__lid { cursor: default; }
+.xtyle-reveal--disabled .xtyle-reveal__lid { cursor: var(--cursor-default, default); }
 .xtyle-reveal--disabled .xtyle-reveal__belly { display: none; }
 
 .xtyle-reveal--shaped .xtyle-reveal__lid { clip-path: var(--xtyle-reveal-shape); }
@@ -82,7 +82,7 @@ ${tonedBellies}
 	border: 0;
 	background: transparent;
 	color: var(--fg-2);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-reveal__grip--start,
 .xtyle-reveal__grip--end {

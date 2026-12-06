@@ -247,6 +247,7 @@ export const pieManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-default",
 		"--font-sans",
 		"--bg-0",
 		"--bg-1",

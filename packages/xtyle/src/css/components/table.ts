@@ -49,6 +49,14 @@ export const tableCss = `
 	vertical-align: middle;
 	border-bottom: var(--border-thin) solid var(--line);
 }
+.xtyle-table__cell[data-align="center"],
+.xtyle-table__header-cell[data-align="center"] {
+	text-align: center;
+}
+.xtyle-table__cell[data-align="end"],
+.xtyle-table__header-cell[data-align="end"] {
+	text-align: end;
+}
 .xtyle-table__header-cell {
 	font-weight: var(--weight-semibold);
 	color: var(--fg-1);
@@ -96,7 +104,7 @@ ${toneRules}
 	z-index: 1;
 }
 .xtyle-table__header-cell--sortable {
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	user-select: none;
 	position: relative;
 	isolation: isolate;

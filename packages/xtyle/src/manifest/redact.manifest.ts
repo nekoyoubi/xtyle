@@ -132,6 +132,8 @@ export const redactManifest: ComponentManifest = {
 		{ name: "default", description: "The content to protect. Any inline markup — text, a link, a code span.", bindings: ["html", "svelte", "astro"] },
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
 		"--bg-2",
 		"--border-thin",
 		"--duration-base",

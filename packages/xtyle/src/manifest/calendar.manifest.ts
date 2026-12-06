@@ -141,6 +141,7 @@ export const calendarManifest: ComponentManifest = {
 			tokens: ["--selection-cue", "--border-thick", "--radius-full"],
 		},
 	],
+	partStates: { cell: ["selected", "current", "disabled"] },
 	props: [
 		{
 			name: "mode",
@@ -409,6 +410,8 @@ export const calendarManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
 		"--border-normal",
 		"--border-thick",
 		"--border-thin",

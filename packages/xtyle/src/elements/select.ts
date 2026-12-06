@@ -2,7 +2,7 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size } from "../index.js";
 import { selectHostCss } from "../markup/index.js";
 import { FragmentHost } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/select/source.generated.js";
 import { resolveVocab, SIZES } from "../vocab.js";
 
@@ -10,6 +10,7 @@ import { resolveVocab, SIZES } from "../vocab.js";
 let selectCounter = 0;
 
 export class XtyleSelect extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	static formAssociated = true;
 
 	private internals: ElementInternals | null = null;
@@ -198,6 +199,7 @@ export class XtyleSelect extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if ((this.getAttribute("label") ?? "").length > 0 || hasHostName(this)) return;
 		console.warn(
 			"xtyle-select: a select with no `label` has no accessible name. Provide a `label` or `aria-label` so it is announced.",

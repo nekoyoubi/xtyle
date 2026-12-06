@@ -92,7 +92,7 @@ ${toneOutline}
 	background: transparent;
 	border: none;
 	border-radius: var(--radius-full);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition: box-shadow var(--duration-fast) var(--ease-standard);

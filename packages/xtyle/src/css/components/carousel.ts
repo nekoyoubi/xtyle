@@ -97,10 +97,10 @@ xtyle-carousel[data-enhanced] .xtyle-carousel__controls { display: flex; }
 	border-radius: var(--radius-full);
 	background: var(--bg-1);
 	color: var(--fg-1);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-carousel__nav:hover:not(:disabled) { background: var(--bg-2); }
-.xtyle-carousel__nav:disabled { opacity: 0.4; cursor: default; }
+.xtyle-carousel__nav:disabled { opacity: 0.4; cursor: var(--cursor-default, default); }
 .xtyle-carousel__nav:focus-visible {
 	outline: var(--border-thick) solid var(--ring);
 	outline-offset: 2px;
@@ -117,7 +117,7 @@ xtyle-carousel[data-enhanced] .xtyle-carousel__controls { display: flex; }
 	border: 0;
 	border-radius: var(--radius-full);
 	background: var(--bg-3);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		background var(--duration-fast) var(--ease-standard),
 		width var(--duration-fast) var(--ease-standard);

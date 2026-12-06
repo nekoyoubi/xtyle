@@ -31,6 +31,18 @@ const statusTone: Record<Row["status"], "success" | "warn" | "neutral"> = {
 
 <Stack gap={6}>
 	<Card>
+		<Heading slot="header" level={3} size="sm">From data, sorted by you</Heading>
+		<Text size="sm" tone="muted">Press a header: the table raises <code>sort</code> with the column and direction, and the page reorders the rows.</Text>
+		<Table
+			id="table-demo-data"
+			hover
+			caption="Pack"
+			columns={[{ label: "Item", key: "item", sortable: true }, { label: "Weight", key: "kg", align: "end", sortable: true }]}
+			rows={[{ item: "Axe", kg: 7 }, { item: "Rope", kg: 2 }, { item: "Lantern", kg: 3 }, { item: "Torch", kg: 1 }]}
+		/>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Sortable, hover, sticky header</Heading>
 		<Text slot="header" size="xs" tone="muted">
 			Click a sortable column header (or focus it and press Enter) to re-order the rows. The caret
@@ -203,6 +215,18 @@ const statusTone: Record<Row["status"], "success" | "warn" | "neutral"> = {
 
 <script>
 	type Dir = "ascending" | "descending";
+
+	type PackRow = { item: string; kg: number };
+	const pack = document.querySelector<HTMLElement & { columns: unknown[]; rows: PackRow[] }>("#table-demo-data");
+	pack?.addEventListener("sort", (event) => {
+		const { key, ascending } = (event as CustomEvent<{ key: "item" | "kg"; ascending: boolean }>).detail;
+		const sorted = [...pack.rows].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0) * (ascending ? 1 : -1));
+		pack.columns = [
+			{ label: "Item", key: "item", sortable: true, ...(key === "item" ? { sort: ascending ? "ascending" : "descending" } : {}) },
+			{ label: "Weight", key: "kg", align: "end", sortable: true, ...(key === "kg" ? { sort: ascending ? "ascending" : "descending" } : {}) },
+		];
+		pack.rows = sorted;
+	});
 
 	function sortTable(table: HTMLTableElement, columnIndex: number, dir: Dir, numeric: boolean) {
 		const tbody = table.querySelector("tbody");

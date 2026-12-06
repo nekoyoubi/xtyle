@@ -45,6 +45,135 @@
 			"type": "object",
 			"propertyNames": { "pattern": "^--" },
 			"additionalProperties": { "type": "string" }
+		},
+		"fonts": {
+			"description": "The faces the theme's --font-* tokens name, loaded when the theme is applied. Relative src URLs resolve against the file's own URL.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["family", "src"],
+				"properties": {
+					"family": { "type": "string", "minLength": 1 },
+					"src": {
+						"oneOf": [
+							{ "$ref": "#/$defs/fontSource" },
+							{ "type": "array", "items": { "$ref": "#/$defs/fontSource" }, "minItems": 1 }
+						]
+					},
+					"weight": { "type": "string" },
+					"style": { "type": "string" },
+					"stretch": { "type": "string" },
+					"display": { "enum": ["auto", "block", "swap", "fallback", "optional"] },
+					"unicodeRange": { "type": "string" },
+					"featureSettings": { "type": "string" },
+					"sizeAdjust": { "type": "string" },
+					"ascentOverride": { "type": "string" },
+					"descentOverride": { "type": "string" },
+					"lineGapOverride": { "type": "string" }
+				}
+			}
+		},
+		"skin": {
+			"description": "CSS that reaches inside every component, for what no token says.",
+			"type": "string"
+		},
+		"effects": {
+			"description": "Effects the theme adds or replaces, in the shape registerEffect takes.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["name"],
+				"properties": { "name": { "type": "string", "minLength": 1 } }
+			}
+		},
+		"frames": {
+			"description": "Frames by name, a superset of a theme pack's frames.json. Each names a kind (left out, an entry with a src is slice) and the kind's parameters, the xtyle components it dresses (targets), and the Godot theme items it skins (skins). A slice frame draws as border-image on the web and a StyleBoxTexture in Godot; a procedural kind (titled, plate, brackets, or one a mod registers) is drawn per instance, and reaches Godot as the xtyle_frames metadata. Relative src paths resolve against the file's own URL.",
+			"type": "object",
+			"additionalProperties": { "$ref": "#/$defs/frame" }
+		}
+	},
+	"$defs": {
+		"frameEdges": {
+			"description": "Pixels: one number for every side, four (top, right, bottom, left), or a CSS-style string of one to four (\"8 20\").",
+			"oneOf": [
+				{ "type": "number", "minimum": 0 },
+				{ "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 4, "maxItems": 4 },
+				{ "type": "string", "pattern": "^\\s*-?[\\d.]+(px|%)?(\\s+-?[\\d.]+(px|%)?){0,3}\\s*$" }
+			]
+		},
+		"frameParams": {
+			"type": "object",
+			"description": "A kind's parameters. The built-in kinds' are listed; a kind a mod registers declares its own.",
+			"properties": {
+				"src": { "type": "string", "minLength": 1, "description": "slice: raw SVG markup, a data: URI, or a path relative to the theme file." },
+				"slice": { "$ref": "#/$defs/frameEdges", "description": "slice: where the four cuts fall, in the art's own pixels or as percentages." },
+				"width": { "$ref": "#/$defs/frameEdges", "description": "slice: how thick the drawn edges are on the web; left out, the slice's own size." },
+				"repeat": { "type": "string", "pattern": "^\\s*(stretch|repeat|round|space)(\\s+(stretch|repeat|round|space))?\\s*$", "description": "slice: how the edges and center cover their run, one keyword or two for across and down." },
+				"fill": { "description": "slice: draw the center patch (default false). titled, plate, brackets: the fill's color.", "type": ["boolean", "string"] },
+				"tint": { "type": "string", "description": "slice: a color or token SVG art is recolored to, keeping its alpha." },
+				"inset": { "description": "slice: the padding that holds content clear of the art, else the slice. titled, plate, brackets: how far inside the line its inner outline runs.", "oneOf": [{ "$ref": "#/$defs/frameEdges" }] },
+				"outset": { "$ref": "#/$defs/frameEdges", "description": "slice: how far the art reaches past the box." },
+				"chamfer": { "type": "number", "minimum": 0 },
+				"corners": { "type": "string", "description": "plate: all, or any of tl tr br bl." },
+				"tabHeight": { "type": "number", "minimum": 1 },
+				"tabPadding": { "type": "number", "minimum": 0 },
+				"gap": { "type": "number", "minimum": 0 },
+				"nudge": { "type": "number" },
+				"padding": { "type": "number", "minimum": 0 },
+				"length": { "type": "number", "minimum": 0 },
+				"line": { "type": "string", "description": "A token (accent, line-strong) or a CSS color." },
+				"lineWidth": { "type": "number", "minimum": 0 },
+				"glowSize": { "type": "number", "minimum": 0 },
+				"glowStrength": { "type": "number", "minimum": 0, "maximum": 1 },
+				"fillAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+				"scanlines": { "type": "integer", "minimum": 0 },
+				"shade": { "type": "string" },
+				"shadeAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+				"tab": { "type": "string" },
+				"tabText": { "type": "string" },
+				"tabStyle": { "enum": ["solid", "striped"] },
+				"notch": { "type": "string" }
+			}
+		},
+		"frame": {
+			"allOf": [{ "$ref": "#/$defs/frameParams" }],
+			"properties": {
+				"kind": { "type": "string", "minLength": 1, "description": "The frame kind that draws it. Left out, an entry with a src is slice." },
+				"skins": { "type": "array", "items": { "type": "string", "pattern": "^[^/]+/[^/]+$" }, "description": "Godot theme items this frame skins, each Type/item (Button/hover, PanelContainer/panel)." },
+				"targets": {
+					"type": "array",
+					"items": { "type": "string", "pattern": "^(button|panel|card|dialog|field|menu|popover|tooltip|command-palette|overlay)(:(hover|pressed|focus|disabled))?$" },
+					"description": "xtyle components this frame dresses, each with an optional state (button:hover)."
+				},
+				"states": {
+					"type": "object",
+					"additionalProperties": false,
+					"description": "How the frame draws in a state when worn by name: another frame's name, or parameters laid over this one's.",
+					"properties": {
+						"hover": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/frameParams" }] },
+						"pressed": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/frameParams" }] },
+						"focus": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/frameParams" }] },
+						"disabled": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/frameParams" }] }
+					}
+				}
+			}
+		},
+		"fontSource": {
+			"oneOf": [
+				{ "type": "string", "minLength": 1 },
+				{
+					"type": "object",
+					"required": ["url"],
+					"properties": { "url": { "type": "string", "minLength": 1 }, "format": { "type": "string" } },
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"required": ["local"],
+					"properties": { "local": { "type": "string", "minLength": 1 } },
+					"additionalProperties": false
+				}
+			]
 		}
 	}
 }

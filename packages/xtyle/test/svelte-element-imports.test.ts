@@ -99,8 +99,9 @@ describe("package manifests keep the tree-shaking contract", () => {
 		expect(corePkg.exports["./elements/code-highlight"]).toBe("./dist/elements/code-highlight.js");
 	});
 
-	it("core is not marked side-effect-free, since its element modules define() on import", () => {
-		expect(corePkg.sideEffects).toBeUndefined();
+	it("core is never blanket side-effect-free, and keeps its element modules, which define() on import", () => {
+		expect(Array.isArray(corePkg.sideEffects)).toBe(true);
+		expect(corePkg.sideEffects).toContain("./dist/elements/*.js");
 	});
 
 	it("svelte is tree-shakeable but keeps the register escape hatch side-effectful", () => {

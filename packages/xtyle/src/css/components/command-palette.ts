@@ -88,7 +88,7 @@ export const commandPaletteCss = `
 	padding-inline: var(--space-3);
 	color: var(--fg-1);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	scroll-margin-block: var(--space-6);
 	transition: background-color var(--duration-fast) var(--ease-standard);
 }
@@ -99,7 +99,7 @@ export const commandPaletteCss = `
 .xtyle-command-palette__option[aria-disabled="true"] {
 	color: var(--fg-disabled);
 	background: transparent;
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 .xtyle-command-palette__label {
 	flex: 1 1 auto;

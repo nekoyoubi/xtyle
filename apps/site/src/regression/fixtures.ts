@@ -216,6 +216,29 @@ export const fixtures: Record<string, Fixture> = {
 	eyebrow: { props: {}, childrenHtml: "Overline" },
 	heading: { props: { level: 2, size: "lg" }, childrenHtml: "A themed heading" },
 	kbd: { props: {}, childrenHtml: "Ctrl" },
+	frame: { props: { kind: "titled", heading: "Status", params: { glowSize: 4 } }, childrenHtml: "<p>Shields holding at 80%.</p>" },
+	keyboard: {
+		props: {
+			label: "Initials",
+			value: "AC",
+			minLength: 3,
+			maxLength: 3,
+			rows: ["ABCDEFG", "HIJKLMN", "OPQRSTU", "VWXYZ"],
+			actions: ["shift", "back", "-", { id: "done", label: "OK" }],
+		},
+		childrenHtml: "",
+	},
+	"hint-bar": {
+		props: {
+			device: "xbox",
+			hints: [
+				{ label: "Make", glyph: "face-south", keys: "Enter" },
+				{ label: "Make all", glyph: "face-west", keys: "Shift", available: false },
+				{ label: "Choose", keys: ["↑", "↓"] },
+			],
+		},
+		childrenHtml: "",
+	},
 	"number-format": {
 		props: { value: 1299.5, format: "currency", currency: "USD", locale: "en-US" },
 		childrenHtml: "",
@@ -257,9 +280,25 @@ export const fixtures: Record<string, Fixture> = {
 	slider: { props: { value: 40, min: 0, max: 100 }, childrenHtml: "" },
 	spinner: { props: { size: "md" }, childrenHtml: "" },
 	stat: { props: { label: "Tokens" }, childrenHtml: "305" },
+	steps: { props: { current: 1, steps: ["Cart", { label: "Shipping", description: "Two days" }, "Pay"] }, childrenHtml: "" },
 	swatch: { props: { color: "#6ea8fe" }, childrenHtml: "" },
 	switch: { props: { checked: true }, childrenHtml: "Wireless" },
+	table: {
+		props: {
+			caption: "Pack",
+			columns: ["Item", { label: "Weight", align: "end" }],
+			rows: [
+				["Rope", "2 kg"],
+				["Lantern", "1 kg"],
+			],
+		},
+		childrenHtml: "",
+	},
 	text: { props: { size: "md" }, childrenHtml: "A themed paragraph of body text." },
+	timeline: {
+		props: { events: [{ title: "Released", time: "Mon" }, { title: "Patched", time: "Tue", tone: "success" }] },
+		childrenHtml: "",
+	},
 	textarea: { props: { value: "Some text", rows: 3 }, childrenHtml: "" },
 	tooltip: { props: { text: "A themed tip" }, childrenHtml: "<button>Hover</button>" },
 };

@@ -15,7 +15,8 @@ export const cardCss = `
 	border: var(--border-thin) solid var(--line);
 	border-radius: var(--radius-lg);
 	box-shadow: var(--card-shadow, var(--elevation-1));
-	padding: var(--space-5);
+	--_card-pad: var(--space-5);
+	padding: var(--_card-pad);
 	gap: var(--space-4);
 }
 /* depthStrength: how far the surface lifts. The default (no class) is the eased md; sm is a
@@ -28,7 +29,7 @@ export const cardCss = `
 	border-color: var(--surface-overlay-border);
 }
 .xtyle-card--compact {
-	padding: var(--space-3);
+	--_card-pad: var(--space-3);
 	gap: var(--space-2);
 }
 .xtyle-card__header {
@@ -52,7 +53,7 @@ export const cardCss = `
 .xtyle-card--interactive {
 	position: relative;
 	isolation: isolate;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		box-shadow var(--duration-fast) var(--ease-standard),
 		border-color var(--duration-fast) var(--ease-standard),
@@ -91,5 +92,27 @@ ${cardToneVars}
 .xtyle-card--action:focus-visible {
 	outline: var(--border-normal) solid transparent;
 	box-shadow: 0 0 0 var(--border-thick) var(--ring);
+}
+.xtyle-card--framed {
+	position: relative;
+	isolation: isolate;
+	background: none;
+	border-color: transparent;
+	border-radius: 0;
+	box-shadow: none;
+	--_frame-top: 0px;
+	--_frame-right: 0px;
+	--_frame-bottom: 0px;
+	--_frame-left: 0px;
+	padding: var(--xtyle-card-frame-padding, var(--_frame-top) var(--_frame-right) var(--_frame-bottom) var(--_frame-left));
+}
+.xtyle-card--frame-unpadded {
+	padding: var(--xtyle-card-frame-padding, var(--_card-pad));
+}
+.xtyle-card--framed > .xtyle-card__frame {
+	z-index: -1;
+}
+.xtyle-card--framed > .xtyle-card__footer {
+	border-top: none;
 }
 `.trim();

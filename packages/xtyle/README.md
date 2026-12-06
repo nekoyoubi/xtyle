@@ -29,16 +29,16 @@ npm install @xtyle/core
 
 ## Components
 
-**93 components across 10 categories**, all styled purely by the design tokens an algorithm
+**96 components across 10 categories**, all styled purely by the design tokens an algorithm
 derives (no per-component color, no magic numbers). Drop a derived theme on `:root` and every
 component themes with it.
 
 | category | what's in it |
 |---|---|
-| **shell** | the app frame: `app-shell`, `mobile-shell`, `toolbar`, `dock`, `panel`, `statusbar`, `bottom-nav` |
+| **shell** | the app frame: `app-shell`, `mobile-shell`, `toolbar`, `dock`, `panel`, `statusbar`, `bottom-nav`, `hint-bar`, `frame` |
 | **layout** | primitives that arrange everything: `stack`, `cluster`, `grid`, `section`, `splitter`, `separator`, `theme-scope`, and more |
 | **control** | things people click, toggle, drag: `button`, `split-button`, `switch`, `checkbox`, `radio`, `slider`, `segmented`, `rating`, `scheme-toggle` |
-| **form** | fields and the structure that binds them: `field`, `select`, `textarea`, `combobox`, `number-input`, `date-picker`, `color-picker`, `theme-picker`, `dropzone`, `form-group` |
+| **form** | fields and the structure that binds them: `field`, `select`, `textarea`, `combobox`, `number-input`, `date-picker`, `color-picker`, `theme-picker`, `dropzone`, `form-group`, `keyboard` |
 | **navigation** | paths between views: `tabs`, `breadcrumb`, `link`, `menu`, `pagination`, `command-palette`, `tree`, `toc` |
 | **feedback** | signals of what's happening: `alert`, `progress`, `spinner`, `skeleton`, `toast`, `steps`, `empty` |
 | **overlay** | layers above the page: `dialog`, `sheet`, `popover`, `tooltip`, `spotlight`, `tour` |
@@ -46,8 +46,8 @@ component themes with it.
 | **media** | the visual pieces: `icon`, `image`, `avatar`, `avatar-group`, `badge`, `hero`, `carousel`, `parallax`, `nine-patch` |
 | **metrics** | numbers at a glance: `chart`, `bar`, `pie`, `sparkline`, `heatmap`, `stat` |
 
-Counts by category: content 13, form 11, control 10, layout 10, feedback 9, media 9, navigation
-8, overlay 8, shell 7, metrics 6. See [xtyle.dev](https://xtyle.dev) for the live reference and
+Counts by category: content 13, form 12, control 10, layout 10, feedback 9, media 9, navigation
+8, overlay 8, shell 9, metrics 6. See [xtyle.dev](https://xtyle.dev) for the live reference and
 every component's full manifest.
 
 ### Raw custom elements
@@ -211,6 +211,7 @@ rather than from memory.
 | import | what it is |
 |---|---|
 | `@xtyle/core` | the neutral engine: `derive`, `emit`, `coverage`, `gauntlet`, the effect layer (`registerEffect`, `listEffects`, `effectsCss`, `fxStyle`, `EFFECT_TOKENS`), color and graph helpers. No `node:*`, no DOM globals. |
+| `@xtyle/core/derive` | the engine alone for embedding: `derive`, `deriveTraced`, `invertedOptions`, and the baked algorithms (`getAlgorithm`, `bakedAlgorithms`), with no manifests, sandbox, host loader, or DOM. Bundles for a neutral platform with nothing to stub. |
 | `@xtyle/core/algorithms` | the five blessed algorithms plus a re-export of the engine, so the whole derive path is one import. |
 | `@xtyle/core/elements` | the raw custom-element library (barrel registers all); `./elements/<id>.js` for one; `./elements/ssr` for server rendering. |
 | `@xtyle/core/dom` | browser helpers (`apply`, `clear`, `persist`, `restore`, `toStyleSheet`) that write tokens to a live `:root`. |

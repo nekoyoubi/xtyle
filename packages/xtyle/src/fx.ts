@@ -19,6 +19,7 @@ import { fxStyle, getCondition, getEffect, parseEffectSpec, unknownSpecs } from 
 const conditionAttribute = (name: string, fallback: string): string => getCondition(name)?.attribute ?? fallback;
 
 const written = new WeakMap<Element, string[]>();
+const appliedSpec = new WeakMap<Element, string>();
 const warned = new Set<string>();
 
 function warnUnknown(spec: string): void {
@@ -61,9 +62,11 @@ export function applyEffect(element: HTMLElement, spec: string | null): void {
 	for (const property of written.get(element) ?? []) element.style.removeProperty(property);
 	written.delete(element);
 	if (spec === null) {
+		appliedSpec.delete(element);
 		element.removeAttribute("data-fx");
 		return;
 	}
+	appliedSpec.set(element, spec);
 	element.setAttribute("data-fx", spec);
 	warnUnknown(spec);
 	const properties = fxStyle(spec);
@@ -81,6 +84,39 @@ export function applyEffects(root: ParentNode = document): number {
 	const targets = collect(root);
 	for (const element of targets) applyEffect(element, element.getAttribute("data-fx"));
 	return targets.length;
+}
+
+/**
+ * Keeps every `[data-fx]` under `root` paired with its parameters as markup comes and goes: it applies
+ * them once now, then again whenever an element gains a `data-fx` or its spec changes. With this running,
+ * a plain `el.dataset.fx = "saturate@busy?amount:0"` behaves the way the grammar reads. {@link install}
+ * starts one on the document unless told not to.
+ *
+ * @returns a function that stops watching
+ */
+export function watchEffects(root: ParentNode = document): () => void {
+	applyEffects(root);
+	if (typeof MutationObserver === "undefined") return () => {};
+	const observer = new MutationObserver((records) => {
+		for (const record of records) {
+			if (record.type === "attributes") {
+				const element = record.target as HTMLElement;
+				const spec = element.getAttribute("data-fx");
+				if (spec === appliedSpec.get(element)) continue;
+				applyEffect(element, spec);
+				continue;
+			}
+			for (const node of record.addedNodes) {
+				if (node.nodeType !== 1) continue;
+				for (const element of collect(node as ParentNode)) {
+					const spec = element.getAttribute("data-fx");
+					if (spec !== appliedSpec.get(element)) applyEffect(element, spec);
+				}
+			}
+		}
+	});
+	observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-fx"] });
+	return () => observer.disconnect();
 }
 
 function nextFrame(): Promise<void> {

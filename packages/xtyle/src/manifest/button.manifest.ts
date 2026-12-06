@@ -168,20 +168,61 @@ import { Button, Stack } from "@xtyle/astro";
 	<Button block variant="ghost" tone="neutral" focusable={false}>Quit</Button>
 </Stack>`;
 
+const frameHtmlExample = "<xtyle-button frame=\"key\" variant=\"ghost\">Drawn for its box</xtyle-button>\n<xtyle-button frame=\"bevel\">Sliced art</xtyle-button>";
+
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Button } from \"@xtyle/svelte\";\n</script>\n\n<Button frame=\"key\" variant=\"ghost\">Drawn for its box</Button>\n<Button frame=\"bevel\">Sliced art</Button>";
+
+const frameAstroExample = "---\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Button frame=\"key\" variant=\"ghost\">Drawn for its box</Button>\n<Button frame=\"bevel\">Sliced art</Button>";
+
+const framePaddingHtmlExample = `<xtyle-button variant="outline" tone="neutral">Plain</xtyle-button>
+<xtyle-button frame="heavy" variant="ghost">Padded clear</xtyle-button>
+<xtyle-button frame="heavy" variant="ghost" frame-padding="none">Unpadded</xtyle-button>
+<xtyle-button frame="heavy" variant="ghost" style="--xtyle-button-frame-padding: 6px 28px">Corrected</xtyle-button>`;
+
+const framePaddingSvelteExample = `<script lang="ts">
+	import { Button } from "@xtyle/svelte";
+</script>
+
+<Button variant="outline" tone="neutral">Plain</Button>
+<Button frame="heavy" variant="ghost">Padded clear</Button>
+<Button frame="heavy" variant="ghost" framePadding="none">Unpadded</Button>
+<Button frame="heavy" variant="ghost" style="--xtyle-button-frame-padding: 6px 28px">Corrected</Button>`;
+
+const framePaddingAstroExample = `---
+import Button from "@xtyle/astro/Button.astro";
+---
+
+<Button variant="outline" tone="neutral">Plain</Button>
+<Button frame="heavy" variant="ghost">Padded clear</Button>
+<Button frame="heavy" variant="ghost" framePadding="none">Unpadded</Button>
+<Button frame="heavy" variant="ghost" style="--xtyle-button-frame-padding: 6px 28px">Corrected</Button>`;
+
 export const buttonManifest: ComponentManifest = {
 	id: "button",
 	name: "Button",
 	category: "control",
 	since: "0.1.0",
-	keywords: ["cta", "action", "submit", "link button", "icon button", "toggle"],
+	keywords: ["cta", "action", "submit", "link button", "icon button", "toggle", "hold to confirm", "press and hold"],
 	seeAlso: ["link", "segmented", "card-link"],
 	summary: "A clickable action: five variants across six semantic tones.",
 	description:
 		"Button triggers an action or navigates. Visual treatment (`variant`) and semantic color (`tone`) are independent axes: any of the five variants (solid, outline, ghost, subtle, link) can carry any of the six tones (accent, neutral, danger, success, warn, info). It renders a native `<button>` by default and an `<a>` when given an `href`, so the same component covers both actions and links. Icon slots, an icon-only square form, a loading state with an inline accessible spinner, and a full-width block mode round out the surface.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["button", "icon-end", "icon-start", "label", "spinner"],
+	exposedParts: ["button", "frame", "hold", "hold-count", "icon-end", "icon-start", "label", "spinner"],
+	partStates: { button: ["pressed", "selected", "disabled"] },
 	anatomy: [
+		{
+			name: "hold",
+			description: "With `hold`, the fill that sweeps across the button while it's held, scaled by `--xtyle-button-hold-progress` (0 to 1) in the button's own color.",
+			selector: ".xtyle-button__hold",
+		},
+		{
+			name: "hold-count",
+			description: "With `hold`, under reduced motion, the seconds left while the button is held. Empty otherwise.",
+			selector: ".xtyle-button__hold-count",
+			tokens: ["--space-2", "--text-xs"],
+		},
 		{
 			name: "root",
 			description: "The button or anchor element carrying the variant, tone, and size classes.",
@@ -223,6 +264,22 @@ export const buttonManifest: ComponentManifest = {
 		},
 	],
 	props: [
+		{
+			name: "frame",
+			type: "string",
+			description:
+				"A theme frame to wear, by name (`frame=\"hud\"`), on any variant. A `slice` frame is drawn as `border-image` by the theme's skin, its `states` drawing hover, press, focus, and disabled; a procedural kind is drawn for the button's box, each state the frame names drawing in its place in that state, and pads the button clear of it (see `framePadding`). Left out, a solid button wears whatever frame the theme targets at `button` and `button:hover`, `button:pressed`, `button:focus`, `button:disabled`.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "framePadding",
+			type: "\"auto\" | \"none\"",
+			default: "auto",
+			description:
+				"How a procedural frame pads the button. `auto` grows each side's padding to the frame's clearance (how far its line and glow reach in, or the frame's own `padding` where it sets one, in its heaviest state) wherever that is more than the size's own padding, so a light frame leaves the button the same size as a plain one and a heavy one grows it. `none` draws the frame and adds nothing. To correct the result, set `--xtyle-button-frame-padding` to any `padding` value (`--xtyle-button-frame-padding: 6px 18px`) on the button or an ancestor; it replaces the computed padding outright.",
+			bindings: ["html", "svelte", "astro"],
+			options: ["auto", "none"],
+		},
 		{
 			name: "variant",
 			type: "ButtonVariant",
@@ -290,6 +347,22 @@ export const buttonManifest: ComponentManifest = {
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
+			name: "wrap",
+			type: "boolean",
+			default: "false",
+			description:
+				"Lets a long label wrap onto more lines inside its container, centered, instead of holding the button to one line. For a label that might outgrow its column, like a disabled action that says why.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "hold",
+			type: "number",
+			default: "0",
+			description:
+				"Hold-to-confirm, in milliseconds. A press only fires (`click`, and a form submit) once the button has been held that long, by pointer, Enter/Space, or `push()`/`release()` from a game's own key. A fill in the button's color sweeps across while it's held (`::part(hold)`, driven by `--xtyle-button-hold-progress`); under reduced motion the fill stays put and the time left counts down instead (`::part(hold-count)`). Letting go early cancels with `holdcancel`.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
 			name: "align",
 			type: '"start" | "center" | "end"',
 			default: "center",
@@ -321,6 +394,14 @@ export const buttonManifest: ComponentManifest = {
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
+			name: "unavailable",
+			type: "boolean",
+			default: "false",
+			description:
+				"Can't be used right now but stays reachable: the control carries `aria-disabled=\"true\"` and the disabled look, and stays in the tab order, so a keyboard or screen-reader user can land on it and hear why. Clicks still fire, for the app to explain itself; it never submits or resets a form, and an `href` doesn't navigate. `disabled` takes the button out of focus entirely, which is right when there is nothing to say. `aria-disabled=\"true\"` on the host means the same thing.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
 			name: "cursor",
 			type: "boolean",
 			default: "false",
@@ -335,6 +416,14 @@ export const buttonManifest: ComponentManifest = {
 				"Marks the button as the current one within a set and reflects its state to `aria-current`; distinct from `pressed`'s on/off toggle. `aria-selected` is only valid on `tab` / `option` / `row` roles, so a button carries `aria-current` instead. Set it (`selected` / `selected=\"true\"`) for selected, `selected=\"false\"` for not, and omit it entirely for a button with no selection semantics. Controlled: flip it in your own click handler; the button reflects state, it does not self-toggle.",
 			bindings: ["html", "svelte", "astro"],
 		},
+	],
+	events: [
+		{ name: "holdstart", detail: "{ hold }", description: "A hold began (`hold` set). The press fires as an ordinary `click` once it completes.", bindings: ["html", "svelte", "astro"] },
+		{ name: "holdcancel", detail: "{ progress }", description: "A hold was let go before it completed; `progress` is how far it got, 0 to 1.", bindings: ["html", "svelte", "astro"] },
+	],
+	methods: [
+		{ name: "push", description: "Start a hold, as a pointer or Enter/Space would, for a game driving the button from its own confirm key. Does nothing without `hold`.", bindings: ["html", "svelte"] },
+		{ name: "release", description: "Let go of a hold: before the time is up it cancels with `holdcancel`; after, the press has already fired.", bindings: ["html", "svelte"] },
 	],
 	variants: [
 		{
@@ -413,7 +502,7 @@ export const buttonManifest: ComponentManifest = {
 		},
 		{
 			name: "disabled",
-			description: "Non-interactive: muted fill and ink, overlay suppressed.",
+			description: "Non-interactive: muted fill and ink, overlay suppressed. `unavailable` draws the same state on a button that keeps focus.",
 			selector: '.xtyle-button:disabled, .xtyle-button[aria-disabled="true"]',
 			tokens: ["--fg-disabled", "--state-disabled"],
 		},
@@ -441,6 +530,8 @@ export const buttonManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-body",
 		"--text-xs",
@@ -481,6 +572,8 @@ export const buttonManifest: ComponentManifest = {
 		"Under `forced-colors: active` a pressed (`aria-pressed`) or current (`aria-current`) button fills with the system `Highlight` and `HighlightText`, since the state wash is a background the mode flattens to `Canvas`. The link variant keeps its underline instead.",
 		"Renders a native `<button>` (or `<a>` with `href`) so keyboard and screen-reader semantics come for free.",
 		"`disabled` blocks interaction; on an anchor it applies `aria-disabled` and drops `href` (anchors cannot be natively disabled).",
+		"`unavailable` sets `aria-disabled=\"true\"` on the control and keeps it focusable, the pattern for a control a user should be able to reach and read even though it can't act yet (a locked node in a skill tree). Pair it with a description saying why.",
+		"`aria-describedby` and `aria-description` on the host describe the inner control, the same way `aria-label` names it; ids in the host's tree are read as text into `aria-description`, since the control can't point across its shadow root.",
 		"`loading` sets `aria-busy=\"true\"` and prevents activation.",
 		"`pressed` makes it a toggle via `aria-pressed`; it is controlled, so the consumer flips the state on click. The button reflects, it does not self-toggle.",
 		"`selected` marks membership in a set via `aria-current` (distinct from `pressed`); it is controlled the same way. The consumer flips it, the button reflects.",
@@ -516,6 +609,41 @@ export const buttonManifest: ComponentManifest = {
 			description:
 				"A menu driven from the app's own input layer rather than DOM focus: `focusable={false}` keeps the browser's tab stop out of it, and `cursor` on the current row draws the focus ring there. `input` stands in for the app's own action bindings.",
 			source: { html: cursorHtml, svelte: cursorSvelte, astro: cursorAstro },
+		},
+		{
+			id: "unavailable",
+			title: "Reachable, but not yet",
+			description:
+				"`unavailable` reads and looks disabled while staying in the tab order, and `aria-describedby` on the host says why. `disabled` would take the button out of reach entirely.",
+			source: {
+				html: `<xtyle-button variant="outline" unavailable aria-describedby="riposte-why">Riposte</xtyle-button>
+<p id="riposte-why">Riposte unlocks after three duels.</p>`,
+				svelte: `<script lang="ts">
+	import { Button } from "@xtyle/svelte";
+</script>
+
+<Button variant="outline" unavailable aria-describedby="riposte-why">Riposte</Button>
+<p id="riposte-why">Riposte unlocks after three duels.</p>`,
+				astro: `---
+import Button from "@xtyle/astro/Button.astro";
+---
+
+<Button variant="outline" unavailable aria-describedby="riposte-why">Riposte</Button>
+<p id="riposte-why">Riposte unlocks after three duels.</p>`,
+			},
+		},
+		{
+			id: "frame",
+			title: "Wearing a theme frame",
+			description: "With a theme whose `frames` hold a procedural `key` and a sliced `bevel`, each with `states`, the buttons wear them by name and draw each state the frame names.",
+			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
+		},
+		{
+			id: "frame-padding",
+			title: "Padded for its frame",
+			description:
+				"A frame with a thick line and a wide glow pads the button clear of it, so the label never sits on the line; a light frame leaves the button the size of a plain one. `frame-padding=\"none\"` draws the frame and adds nothing, and `--xtyle-button-frame-padding` replaces the computed padding when the default reads wrong.",
+			source: { html: framePaddingHtmlExample, svelte: framePaddingSvelteExample, astro: framePaddingAstroExample },
 		},
 	],
 };

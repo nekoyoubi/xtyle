@@ -329,7 +329,7 @@ describe("parseIconName", () => {
 		const parsed = parseIconName("dice-3--square-c3--dot-p7-s10--dot-s10--dot-p3-s10---rl");
 		expect(parsed).not.toBe(null);
 		expect(parsed?.label).toBe("dice-3");
-		expect(parsed?.composition.label).toBe("dice 3");
+		expect(parsed?.composition.label).toBeUndefined();
 		expect(parsed?.composition.layers).toHaveLength(4);
 		expect(parsed?.composition.layers[0]).toMatchObject({ primitive: "shape-square", fill: "slot:3" });
 		expect(parsed?.composition.layers[2]).toMatchObject({ primitive: "shape-circle", scale: 0.1 });
@@ -480,7 +480,7 @@ describe("parseIconName", () => {
 		const parsed = parseIconName("badge--circle-c4--star-s55-c1");
 		const svg = composeIcon(parsed!.composition);
 		expect(svg.startsWith("<svg")).toBe(true);
-		expect(svg).toContain('role="img"');
+		expect(svg).toContain('aria-hidden="true"');
 	});
 
 	it("typesets a `letter` glyph as centered <text> in the default (sans) font slot", () => {
@@ -526,8 +526,8 @@ describe("parseIconName", () => {
 		const svg = composeIconThemed(resolveIconMark("ex--letter-x-c3-o2")!.composition, { register });
 		expect(svg).toContain("<text");
 		expect(svg).toMatch(/<g[^>]*stroke="/);
-		expect(svg).toContain('role="img"');
-		expect(svg).toContain('aria-label="ex"');
+		expect(svg).toContain('aria-hidden="true"');
+		expect(svg).not.toContain('role="img"');
 	});
 
 	it("reports external font families to load and skips portable theme tokens", () => {

@@ -157,6 +157,7 @@ export const comboboxManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["check", "chip", "chip-remove", "chips", "clear", "combobox", "control", "description", "empty", "error", "input", "label", "list", "option", "popup", "required", "toggle"],
+	partStates: { option: ["selected"], check: ["selected"] },
 	anatomy: [
 		{
 			name: "combobox",
@@ -493,6 +494,9 @@ export const comboboxManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
+		"--cursor-text",
 		"--accent",
 		"--accent-bg",
 		"--accent-text",

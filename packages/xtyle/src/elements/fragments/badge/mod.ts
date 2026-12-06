@@ -18,6 +18,8 @@ interface BadgeBindings {
 	removeLabel?: string;
 }
 
+declare const xript: { exports: { register(name: string, fn: (...args: unknown[]) => unknown): void } };
+
 declare const hooks: {
 	fragment: { [k: string]: (id: string, handler: (bindings: BadgeBindings, ops: OpsBuilder) => void) => void };
 };
@@ -77,3 +79,5 @@ hooks.fragment.update("badge", (bindings, ops) => {
 	// remove label must refresh here or it stays stale
 	ops.setAttr(".xtyle-badge__remove", "aria-label", bindings.removeLabel ?? "Remove");
 });
+
+xript.exports.register("remove", (): { emit: { type: string } } => ({ emit: { type: "remove" } }));

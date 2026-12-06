@@ -1,5 +1,6 @@
 import { escapeAttr, escapeHtml } from "./escape.js";
 import { allowedSchemes, safeUrl } from "./uri.js";
+import { KBD_DEVICES, KBD_GLYPHS, KBD_SIZES } from "../vocab.js";
 import { registerBbcodeTags, type BbcodeTag, type BbcodeTagContext } from "./bbcode.js";
 
 /**
@@ -198,6 +199,21 @@ const EXTENSIONS: BbcodeTag[] = [
 	{ name: "sub", render: wrap("sub", "xtyle-bbcode__sub"), description: "Subscript." },
 	{ name: "sup", render: wrap("sup", "xtyle-bbcode__sup"), description: "Superscript." },
 	{ name: "mark", render: wrap("mark", "xtyle-bbcode__mark"), description: "Highlighted text." },
+	{
+		name: "kbd",
+		description: "A key cap: `[kbd]Esc[/kbd]`, with an optional size (`[kbd=sm]`), or a gamepad glyph (`[kbd device=\"xbox\" glyph=\"face-south\"][/kbd]`).",
+		render(c) {
+			const size = c.attrs.size ?? c.value;
+			const device = c.attrs.device;
+			const glyph = c.attrs.glyph;
+			const attrs = [
+				size && (KBD_SIZES as readonly string[]).includes(size) ? ` size="${size}"` : "",
+				device && (KBD_DEVICES as readonly string[]).includes(device) ? ` device="${device}"` : "",
+				glyph && (KBD_GLYPHS as readonly string[]).includes(glyph) ? ` glyph="${glyph}"` : "",
+			].join("");
+			return `<xtyle-kbd${attrs}>${c.content}</xtyle-kbd>`;
+		},
+	},
 	{
 		name: "font",
 		description: "Font family: `sans`, `serif`, or `mono` — the theme's own stacks.",

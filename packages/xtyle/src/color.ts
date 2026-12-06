@@ -202,7 +202,8 @@ export function cssToHex(input: string | OklchColor): string {
 	if (!parts) return css;
 	const byte = (n: number): string => Math.round(n).toString(16).padStart(2, "0");
 	const [r, g, b] = parts.slice(0, 3).map((n) => byte(Number.parseFloat(n)));
-	const a = parts[3] === undefined ? "" : byte(Number.parseFloat(parts[3]) * 255);
+	const alpha = typeof input === "string" ? toOklchColor(input).alpha : input.alpha;
+	const a = parts[3] === undefined ? "" : byte(alpha * 255);
 	return `#${r}${g}${b}${a}`;
 }
 

@@ -1,5 +1,5 @@
 import type { ComponentManifest } from "./types.js";
-import { FULL_TONES } from "../vocab.js";
+import { FULL_TONES, SEGMENTED_VARIANTS } from "../vocab.js";
 
 const htmlExample = `<xtyle-segmented label="View" options="Day,Week,Month" value="Week"></xtyle-segmented>
 
@@ -117,8 +117,26 @@ export const segmentedManifest: ComponentManifest = {
 		"Segmented picks one option from a small, fixed set rendered as a connected button bar. It's the compact alternative to a radio group when the choices are few and worth showing at once. It is a `role=\"radiogroup\"` of `role=\"radio\"` buttons with roving tabindex: the selected segment is the tab stop, arrow keys move and select with wraparound, and Home/End jump to the ends. Options are declared as a comma-separated `options` string (bare labels, or `label:value` pairs), or as a structured `{ value, label }[]` when a label differs from its value or carries a comma or colon. For rich segments, drop in `<Segment value=\"…\" label=\"…\">` children holding an icon or other markup instead of a text label; they win over `options` when both are present. It's form-associated; give it a `name` and the chosen value submits. Three sizes: `sm`, `md`, `lg`.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["badge", "field", "label", "option", "segmented"],
+	exposedParts: ["badge", "current", "dot", "dots", "field", "label", "option", "segmented", "step-next", "step-prev"],
+	partStates: { option: ["checked", "disabled"], dot: ["checked", "disabled"] },
 	anatomy: [
+		{
+			name: "current",
+			description: "In the `cycle` variant, the radiogroup holding the options, of which only the chosen one shows.",
+			selector: ".xtyle-segmented__current",
+		},
+		{
+			name: "step",
+			description: "In the `cycle` variant, the prev and next buttons (`step-prev`, `step-next`); a chevron, or the pad glyph `prevGlyph` / `nextGlyph` names. Out of the tab order: the radio is the focus stop.",
+			selector: ".xtyle-segmented__step",
+			tokens: ["--space-1", "--space-6", "--radius-sm", "--fg-1", "--fg-disabled", "--text-lg", "--state-hover"],
+		},
+		{
+			name: "dots",
+			description: "In the `cycle` variant, a dot per option (`dot`, carrying `checked` and `disabled`) in its `tone` (`--xtyle-segmented-dot`), the chosen one full and ringed.",
+			selector: ".xtyle-segmented__dots",
+			tokens: ["--space-1", "--space-2", "--radius-full", "--border-thin", "--fg-0"],
+		},
 		{
 			name: "field",
 			description: "The wrapper stacking the optional label over the toggle bar.",
@@ -170,9 +188,9 @@ export const segmentedManifest: ComponentManifest = {
 		{ name: "value", type: "string", description: "The selected option's value. Defaults to the first option. Reflected and form-submitted.", bindings: ["html", "svelte", "astro"] },
 		{
 			name: "options",
-			type: "string | { value: string; label?: string; disabled?: boolean; badge?: string; title?: string }[]",
+			type: "string | { value: string; label?: string; disabled?: boolean; badge?: string; title?: string; tone?: string }[]",
 			description:
-				"The options. The comma-string shorthand takes bare labels (`Day,Week`, the label is the value) or `label:value` pairs (`Left:start`). For labels that differ from their value or carry a comma or colon, pass a `{ value, label }[]` instead (the JS property in html / svelte, a JSON array attribute in Astro); a bare `string[]` works too. The structured form also takes a per-option `disabled` (a choice the current data can't offer, skipped by pointer and keyboard), a `badge` (trailing text like a count), and a `title` (a hover hint on the segment, for a short label that needs disambiguating context) per segment.",
+				"The options. The comma-string shorthand takes bare labels (`Day,Week`, the label is the value) or `label:value` pairs (`Left:start`). For labels that differ from their value or carry a comma or colon, pass a `{ value, label }[]` instead (the JS property in html / svelte, a JSON array attribute in Astro); a bare `string[]` works too. The structured form also takes a per-option `disabled` (a choice the current data can't offer, skipped by pointer and keyboard), a `badge` (trailing text like a count), a `title` (a hover hint on the segment, for a short label that needs disambiguating context), and a `tone` (the option's dot color in the `cycle` variant) per segment.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{ name: "disabled", type: "boolean", default: "false", description: "Disables selection and mutes the bar.", bindings: ["html", "svelte", "astro"] },
@@ -182,6 +200,10 @@ export const segmentedManifest: ComponentManifest = {
 		{ name: "labelledby", type: "string", description: "ID of an external element that names the group. Takes precedence over `label`.", bindings: ["html", "svelte", "astro"] },
 		{ name: "aria-label", type: "string", description: "Names the group with no visible label, for a compact icon bar (a toolbar) where a heading would be noise. `labelledby` and a visible `label` both win over it.", bindings: ["html", "svelte", "astro"] },
 		{ name: "name", type: "string", description: "Form field name; the selected value submits with the form.", bindings: ["html", "svelte", "astro"] },
+		{ name: "variant", type: "\"row\" | \"cycle\"", default: "row", description: "`row` shows every option side by side. `cycle` shows only the chosen one between prev and next steps, with a dot per option underneath in its own `tone`, for a long set (eight materials) that would push everything else off a game screen. The steps wrap; arrow keys still move the choice.", bindings: ["html", "svelte", "astro"], options: [...SEGMENTED_VARIANTS] },
+		{ name: "device", type: "string", description: "In the `cycle` variant, the pad whose art the steps draw `prevGlyph` and `nextGlyph` in (`xbox`, `playstation`, `generic`). Without one, the steps draw chevrons.", bindings: ["html", "svelte", "astro"] },
+		{ name: "prevGlyph", type: "KbdGlyph", description: "The pad control that steps back (`prev-glyph`), drawn by `<xtyle-kbd>` on the prev step: `bumper-left`, `trigger-left`, `dpad-left`.", bindings: ["html", "svelte", "astro"] },
+		{ name: "nextGlyph", type: "KbdGlyph", description: "The pad control that steps on (`next-glyph`): `bumper-right`, `trigger-right`, `dpad-right`.", bindings: ["html", "svelte", "astro"] },
 	],
 	events: [
 		{ name: "change", detail: "{ value }", description: "The chosen segment changed.", bindings: ["html", "svelte", "astro"] },
@@ -234,6 +256,11 @@ export const segmentedManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--radius-full",
+		"--space-6",
+		"--text-lg",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-sm",
 		"--text-body",

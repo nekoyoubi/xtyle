@@ -1,6 +1,6 @@
 {
-	"$schema": "https://xript.dev/schema/manifest/v0.8.json",
-	"xript": "0.8",
+	"$schema": "https://xript.dev/schema/manifest/v0.11.json",
+	"xript": "0.11",
 	"name": "xtyle-components",
 	"version": "0.0.1",
 	"title": "Xtyle components",
@@ -761,6 +761,16 @@
 			"style": "inherit"
 		},
 		{
+			"id": "component.frame",
+			"description": "The built-in fill for the xtyle Frame component: the mod-zero markup every app inherits and may override, painting the drawing a frame kind made for the measured box.",
+			"accepts": [
+				"application/x-xtyle+html"
+			],
+			"capability": "xtyle.component.frame",
+			"multiple": false,
+			"style": "inherit"
+		},
+		{
 			"id": "component.grid",
 			"description": "The built-in fill for the xtyle Grid component: the mod-zero markup every app inherits and may override.",
 			"accepts": [
@@ -791,6 +801,16 @@
 			"style": "inherit"
 		},
 		{
+			"id": "component.hint-bar",
+			"description": "The built-in fill for the xtyle HintBar component: the mod-zero markup every app inherits and may override.",
+			"accepts": [
+				"application/x-xtyle+html"
+			],
+			"capability": "xtyle.component.hint-bar",
+			"multiple": false,
+			"style": "inherit"
+		},
+		{
 			"id": "component.icon",
 			"description": "The built-in fill for the xtyle Icon component: the mod-zero markup every app inherits and may override.",
 			"accepts": [
@@ -817,6 +837,16 @@
 				"application/x-xtyle+html"
 			],
 			"capability": "xtyle.component.kbd",
+			"multiple": false,
+			"style": "inherit"
+		},
+		{
+			"id": "component.keyboard",
+			"description": "The built-in fill for the xtyle Keyboard component: the mod-zero markup every app inherits and may override.",
+			"accepts": [
+				"application/x-xtyle+html"
+			],
+			"capability": "xtyle.component.keyboard",
 			"multiple": false,
 			"style": "inherit"
 		},
@@ -1583,6 +1613,16 @@
 			"capability": "xtyle.icon-primitives",
 			"multiple": true,
 			"style": "inherit"
+		},
+		{
+			"id": "xtyle.frame-kinds",
+			"description": "Frame kinds: a data fill of entries keyed by `name`, each { name, draw, params?, description?, titled?, fallback? }: a named way to draw a frame whose drawing is the mod's `draw` export, called with the measured box and the resolved parameters. Last-wins on the name, so a mod can add a shape nobody has asked for yet or replace a built-in one (`slice`, `titled`, `plate`, `brackets`).",
+			"accepts": [
+				"application/json"
+			],
+			"capability": "xtyle.frame-kinds",
+			"multiple": true,
+			"style": "inherit"
 		}
 	],
 	"formats": {
@@ -1666,7 +1706,9 @@
 						"dismissible": {},
 						"dismiss-label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-app-shell": {
@@ -1750,6 +1792,8 @@
 						"label": {},
 						"aria-label": {},
 						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {},
 						"layout": {},
 						"stack": {}
 					}
@@ -1826,7 +1870,9 @@
 						"selectable": {},
 						"label-angle": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-bbcode": {
@@ -1877,7 +1923,9 @@
 							]
 						},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-breadcrumb": {
@@ -1907,7 +1955,9 @@
 						"size": {},
 						"label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-button": {
@@ -1938,13 +1988,21 @@
 						"disabled": {},
 						"loading": {},
 						"block": {},
+						"wrap": {},
+						"hold": {},
 						"icon-only": {},
 						"pressed": {},
 						"selected": {},
 						"focusable": {},
 						"cursor": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {},
+						"unavailable": {},
+						"aria-disabled": {},
+						"frame": {},
+						"frame-padding": {}
 					}
 				},
 				"xtyle-calendar": {
@@ -2022,7 +2080,9 @@
 						"action": {},
 						"compact": {},
 						"tone": {},
-						"depth-strength": {}
+						"depth-strength": {},
+						"frame": {},
+						"frame-padding": {}
 					}
 				},
 				"xtyle-card-link": {
@@ -2125,7 +2185,9 @@
 						"label": {},
 						"selectable": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-checkbox": {
@@ -2153,7 +2215,9 @@
 						"label": {},
 						"labelledby": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-checkbox-group": {
@@ -2178,7 +2242,9 @@
 						"disabled": {},
 						"manual": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-cluster": {
@@ -2258,7 +2324,9 @@
 						"label": {},
 						"labelledby": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-combobox": {
@@ -2357,7 +2425,9 @@
 						"inputmode": {},
 						"spellcheck": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-date-picker": {
@@ -2432,7 +2502,11 @@
 						"close-label": {},
 						"no-close-button": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {},
+						"frame": {},
+						"frame-padding": {}
 					}
 				},
 				"xtyle-dock": {
@@ -2622,7 +2696,71 @@
 						"enterkeyhint": {},
 						"list": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
+					}
+				},
+				"xtyle-frame": {
+					"props": {
+						"class": {},
+						"part": {},
+						"slot": {},
+						"style": {
+							"type": "string",
+							"sink": "css"
+						},
+						"title": {},
+						"hidden": {},
+						"tabindex": {},
+						"role": {},
+						"lang": {},
+						"dir": {},
+						"kind": {},
+						"name": {},
+						"heading": {},
+						"label": {},
+						"params": {
+							"type": [
+								"string",
+								"array",
+								"object"
+							]
+						},
+						"chamfer": {},
+						"corners": {},
+						"tab-height": {},
+						"tab-padding": {},
+						"tab": {},
+						"tab-text": {},
+						"tab-style": {},
+						"notch": {},
+						"nudge": {},
+						"gap": {},
+						"inset": {},
+						"padding": {},
+						"length": {},
+						"line": {},
+						"line-width": {},
+						"glow-size": {},
+						"glow-strength": {},
+						"fill": {},
+						"fill-alpha": {},
+						"scanlines": {},
+						"shade": {},
+						"shade-alpha": {},
+						"src": {
+							"type": "string",
+							"sink": "image-uri"
+						},
+						"slice": {},
+						"width": {},
+						"outset": {},
+						"repeat": {},
+						"tint": {},
+						"aria-label": {},
+						"aria-labelledby": {},
+						"aria-hidden": {}
 					}
 				},
 				"xtyle-form-group": {
@@ -2772,7 +2910,9 @@
 						"category-axis": {},
 						"label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-hero": {
@@ -2872,7 +3012,91 @@
 						"lang": {},
 						"dir": {},
 						"size": {},
-						"tone": {}
+						"tone": {},
+						"device": {},
+						"glyph": {}
+					}
+				},
+				"xtyle-keyboard": {
+					"props": {
+						"class": {},
+						"part": {},
+						"slot": {},
+						"style": {
+							"type": "string",
+							"sink": "css"
+						},
+						"title": {},
+						"hidden": {},
+						"tabindex": {},
+						"role": {},
+						"lang": {},
+						"dir": {},
+						"value": {},
+						"rows": {
+							"type": [
+								"string",
+								"array",
+								"object"
+							]
+						},
+						"actions": {
+							"type": [
+								"string",
+								"array",
+								"object"
+							]
+						},
+						"shift": {},
+						"max-length": {},
+						"min-length": {},
+						"placeholder": {},
+						"wrap": {},
+						"size": {},
+						"label": {},
+						"disabled": {},
+						"focusable": {},
+						"cursor": {},
+						"name": {},
+						"aria-label": {},
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
+					}
+				},
+				"xtyle-hint-bar": {
+					"props": {
+						"class": {},
+						"part": {},
+						"slot": {},
+						"style": {
+							"type": "string",
+							"sink": "css"
+						},
+						"title": {},
+						"hidden": {},
+						"tabindex": {},
+						"role": {},
+						"lang": {},
+						"dir": {},
+						"hints": {
+							"type": [
+								"string",
+								"array",
+								"object"
+							]
+						},
+						"device": {},
+						"size": {},
+						"tone": {},
+						"justify": {},
+						"interactive": {},
+						"label": {},
+						"unavailable-label": {},
+						"aria-label": {},
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-number-format": {
@@ -2980,8 +3204,11 @@
 						"label": {},
 						"labelledby": {},
 						"aria-label": {},
+						"aria-description": {},
+						"aria-describedby": {},
 						"checked-label": {},
-						"unchecked-label": {}
+						"unchecked-label": {},
+						"unavailable-label": {}
 					}
 				},
 				"xtyle-markdown": {
@@ -3033,7 +3260,9 @@
 						"open": {},
 						"context": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-mobile-shell": {
@@ -3125,8 +3354,12 @@
 						"labelledby": {},
 						"name": {},
 						"placeholder": {},
+						"wrap": {},
+						"suffix": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-pagination": {
@@ -3158,7 +3391,9 @@
 						"prev-label": {},
 						"next-label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-panel": {
@@ -3183,7 +3418,9 @@
 						"scroll": {},
 						"fill": {},
 						"label": {},
-						"marker-icon": {}
+						"marker-icon": {},
+						"frame": {},
+						"frame-padding": {}
 					}
 				},
 				"xtyle-parallax": {
@@ -3242,7 +3479,9 @@
 						"size": {},
 						"label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-popover": {
@@ -3277,7 +3516,9 @@
 						"no-light-dismiss": {},
 						"popover": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-progress": {
@@ -3324,7 +3565,12 @@
 						"track": {},
 						"thickness": {},
 						"linecap": {},
-						"aria-label": {}
+						"secondary": {},
+						"secondary-tone": {},
+						"aria-label": {},
+						"aria-description": {},
+						"aria-describedby": {},
+						"aria-valuetext": {}
 					}
 				},
 				"xtyle-qr": {
@@ -3362,7 +3608,9 @@
 						"mode-toggle": {},
 						"label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-radio": {
@@ -3392,7 +3640,9 @@
 						"description": {},
 						"card": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-radio-group": {
@@ -3415,7 +3665,9 @@
 						"labelledby": {},
 						"disabled": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-rating": {
@@ -3437,6 +3689,19 @@
 						"max": {},
 						"size": {},
 						"icon": {},
+						"empty-icon": {},
+						"open-icon": {},
+						"locked-icon": {},
+						"gain-icon": {},
+						"loss-icon": {},
+						"open": {},
+						"locked": {},
+						"pending": {},
+						"open-mark": {},
+						"tones": {},
+						"open-tone": {},
+						"gap": {},
+						"layout": {},
 						"colors": {},
 						"tone": {},
 						"readonly": {},
@@ -3531,7 +3796,9 @@
 						"bottom-grip": {},
 						"bottom-grip-style": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-reveal-group": {
@@ -3651,12 +3918,18 @@
 						"disabled": {},
 						"focusable": {},
 						"cursor": {},
+						"variant": {},
+						"device": {},
+						"prev-glyph": {},
+						"next-glyph": {},
 						"size": {},
 						"tone": {},
 						"label": {},
 						"labelledby": {},
 						"name": {},
-						"aria-label": {}
+						"aria-label": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-select": {
@@ -3686,7 +3959,9 @@
 						"error": {},
 						"name": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-separator": {
@@ -3736,7 +4011,9 @@
 						"no-swipe": {},
 						"non-modal": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-skeleton": {
@@ -3792,7 +4069,9 @@
 						"default": {},
 						"static-value": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-sparkline": {
@@ -3836,7 +4115,9 @@
 						"format": {},
 						"label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-spinner": {
@@ -3856,7 +4137,9 @@
 						"dir": {},
 						"tone": {},
 						"size": {},
-						"aria-label": {}
+						"aria-label": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-split-button": {
@@ -3891,7 +4174,9 @@
 							]
 						},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-splitter": {
@@ -3924,7 +4209,9 @@
 						"label": {},
 						"labelledby": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-spotlight": {
@@ -4030,6 +4317,7 @@
 				"xtyle-steps": {
 					"props": {
 						"class": {},
+						"steps": {},
 						"part": {},
 						"slot": {},
 						"style": {
@@ -4105,12 +4393,17 @@
 						"value": {},
 						"on-label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-table": {
 					"props": {
 						"class": {},
+						"columns": {},
+						"rows": {},
+						"caption": {},
 						"part": {},
 						"slot": {},
 						"style": {
@@ -4130,6 +4423,8 @@
 						"max-height": {},
 						"selection": {},
 						"aria-label": {},
+						"aria-description": {},
+						"aria-describedby": {},
 						"name": {}
 					}
 				},
@@ -4166,7 +4461,9 @@
 						"fill": {},
 						"overflow": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-text": {
@@ -4189,7 +4486,19 @@
 						"weight": {},
 						"leading": {},
 						"tone": {},
-						"mono": {}
+						"mono": {},
+						"fit": {},
+						"fit-min": {},
+						"fit-step": {},
+						"fit-within": {},
+						"fit-within-min": {},
+						"fit-fallbacks": {
+							"type": [
+								"string",
+								"array",
+								"object"
+							]
+						}
 					}
 				},
 				"xtyle-textarea": {
@@ -4227,7 +4536,9 @@
 						"autocorrect": {},
 						"enterkeyhint": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-theme-card": {
@@ -4266,7 +4577,9 @@
 						"selected": {},
 						"data-key": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-theme-picker": {
@@ -4380,6 +4693,7 @@
 				"xtyle-timeline": {
 					"props": {
 						"class": {},
+						"events": {},
 						"part": {},
 						"slot": {},
 						"style": {
@@ -4416,7 +4730,9 @@
 						"close-label": {},
 						"action-label": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-toast-region": {
@@ -4470,7 +4786,9 @@
 						"label": {},
 						"sticky": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-toolbar": {
@@ -4523,7 +4841,9 @@
 						"size": {},
 						"popover": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"xtyle-tour": {
@@ -4627,7 +4947,9 @@
 						"label": {},
 						"labelledby": {},
 						"aria-label": {},
-						"aria-labelledby": {}
+						"aria-labelledby": {},
+						"aria-description": {},
+						"aria-describedby": {}
 					}
 				},
 				"threshold": {
@@ -4785,6 +5107,10 @@
 			"description": "Permits a mod to provide the markup of the xtyle Form Group component.",
 			"risk": "low"
 		},
+		"xtyle.component.frame": {
+			"description": "Permits a mod to provide the markup of the xtyle Frame component.",
+			"risk": "low"
+		},
 		"xtyle.component.grid": {
 			"description": "Permits a mod to provide the markup of the xtyle Grid component.",
 			"risk": "low"
@@ -4797,6 +5123,10 @@
 			"description": "Permits a mod to provide the markup of the xtyle Heatmap component.",
 			"risk": "low"
 		},
+		"xtyle.component.hint-bar": {
+			"description": "Permits a mod to provide the markup of the xtyle HintBar component.",
+			"risk": "low"
+		},
 		"xtyle.component.icon": {
 			"description": "Permits a mod to provide the markup of the xtyle Icon component.",
 			"risk": "low"
@@ -4807,6 +5137,10 @@
 		},
 		"xtyle.component.kbd": {
 			"description": "Permits a mod to provide the markup of the xtyle Kbd component.",
+			"risk": "low"
+		},
+		"xtyle.component.keyboard": {
+			"description": "Permits a mod to provide the markup of the xtyle Keyboard component.",
 			"risk": "low"
 		},
 		"xtyle.component.number-format": {
@@ -5031,6 +5365,10 @@
 		},
 		"xtyle.palettes": {
 			"description": "Permits a mod to add palettes to the xtyle series and ramp register, or replace built-in ones.",
+			"risk": "low"
+		},
+		"xtyle.frame-kinds": {
+			"description": "Permits a mod to add frame kinds, or replace built-in ones, drawn by its own exports.",
 			"risk": "low"
 		}
 	},

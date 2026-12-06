@@ -9,7 +9,8 @@ const pauseItems = `[
   {"value":"break","label":"","separator":true},
   {"value":"retire","label":"Retire","accelerator":"t","variant":"subtle"},
   {"value":"quit","label":"Quit","accelerator":"q","variant":"outline","tone":"danger"},
-  {"value":"map","label":"Old map","trail":"250g","trailTone":"danger"}
+  {"value":"map","label":"Old map","trail":"250g","trailTone":"danger"},
+  {"value":"pack","label":"Travel pack","trail":[{"text":"90g","tone":"danger"},"owned 1"]}
 ]`;
 
 const richItems = `[
@@ -37,12 +38,14 @@ export const listManifest: ComponentManifest = {
 	seeAlso: ["menu", "tree", "combobox", "segmented", "tabs"],
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["accelerator", "actions", "badge", "check", "content", "description", "group", "group-items", "heading", "item", "item-action", "label", "lead", "list", "root", "separator", "state", "title", "trail", "trail-1", "trail-2", "trail-3"],
+	exposedParts: ["accelerator", "actions", "badge", "check", "content", "description", "group", "group-items", "heading", "item", "item-action", "label", "lead", "list", "rating", "root", "separator", "state", "title", "trail", "trail-1", "trail-2", "trail-3"],
+	partStates: { item: ["checked", "selected", "disabled"], check: ["checked"] },
 	anatomy: [
 		{ name: "root", description: "The host container.", selector: ".xtyle-list-shell" },
 		{ name: "list", description: "The list/listbox element holding the items.", selector: ".xtyle-list", tokens: ["--space-1", "--font-sans", "--text-body", "--fg-1"] },
-		{ name: "item", description: "One row: lead, content, trail, and (when actionable) actions.", selector: ".xtyle-list__item", tokens: ["--space-2", "--space-3", "--radius-sm", "--state-hover", "--accent-bg", "--fg-0", "--fg-disabled"] },
-		{ name: "lead", description: "A leading icon.", selector: ".xtyle-list__lead", tokens: ["--fg-2"] },
+		{ name: "item", description: "One row: lead, content, trail, and (when actionable) actions.", selector: ".xtyle-list__item", tokens: ["--space-2", "--space-3", "--space-4", "--radius-sm", "--state-hover", "--accent-bg", "--fg-0", "--fg-disabled"] },
+		{ name: "lead", description: "A leading icon; a lead written as `{ name, colors }` draws a colorful mark in that palette.", selector: ".xtyle-list__lead", tokens: ["--fg-2"] },
+		{ name: "rating", description: "A row's units (`rating` on the item): a read-only, small `<xtyle-rating>` after the trailing fields, for rank pips, hearts, or a charge meter. Its reading is announced with the row.", selector: ".xtyle-list__rating" },
 		{ name: "label", description: "The item's primary text.", selector: ".xtyle-list__label" },
 		{ name: "trail", description: "Trailing text: a shortcut or count. With several fields, the first three are also `trail-1` to `trail-3`, so a consumer can size each column to line up across rows.", selector: ".xtyle-list__trail", tokens: ["--fg-2", "--text-sm"] },
 		{ name: "content", description: "The label and its description stacked, present only on an item carrying a description.", selector: ".xtyle-list__content" },
@@ -55,10 +58,10 @@ export const listManifest: ComponentManifest = {
 		{ name: "accelerator", description: "The first letter of the label matching the item's `accelerator`, underlined.", selector: ".xtyle-list__accelerator" },
 		{ name: "separator", description: "A break between rows with no text of its own, from an item carrying `separator`.", selector: ".xtyle-list__separator", tokens: ["--border-thin", "--line", "--space-1"] },
 		{ name: "check", description: "A toggle row's check mark, drawn for any item carrying `checked`.", selector: ".xtyle-list__check", tokens: ["--fg-2", "--accent"] },
-		{ name: "state", description: "A toggle row's state word for assistive technology, visually hidden; a listbox announces through aria-checked instead.", selector: ".xtyle-list__state" },
+		{ name: "state", description: "Visually hidden words for assistive technology: a toggle row's state (a listbox announces through aria-checked instead), an unavailable row's `unavailableLabel`, and a row rating's reading.", selector: ".xtyle-list__state" },
 	],
 	props: [
-		{ name: "items", type: "string | (string | ListItem)[]", description: "The items, as a comma-string shorthand (label:value pairs or bare labels) or a structured array carrying lead/trail/actions. `description` adds a second line, `badge` a chip beside the label, and `trail` may be a list of fields; `trailTone` inks the trail alone. `variant` (`solid`, `outline`, `subtle`) fills or rings a row in its tone, `accelerator` underlines the key that takes it, and `separator: true` is a break with no text. An item with `checked` is a toggle row that leads with a check mark and announces its state. An item with `heading: true` opens a labelled section; `tone` paints a row, or a heading's whole section, in that tone's on-surface ink. Also accepts a JSON string on the attribute.", bindings: ["html", "svelte", "astro"], aliases: ["options"] },
+		{ name: "items", type: "string | (string | ListItem)[]", description: "The items, as a comma-string shorthand (label:value pairs or bare labels) or a structured array carrying lead/trail/actions. `description` adds a second line, `badge` a chip beside the label, and `trail` may be a list of fields; `trailTone` inks the trail alone, and a field written as `{ text, tone }` inks just that field. `variant` (`solid`, `outline`, `subtle`) fills or rings a row in its tone, `accelerator` underlines the key that takes it, and `separator: true` is a break with no text. `indent` insets a row by steps under the one before it (visual only, for a tree of rows read depth-first), `unavailable: true` dims a row and announces it unavailable while keeping it in the cursor's path (pressing it selects nothing; `disabled` is the one the cursor skips), a `lead` of `{ name, colors }` draws a colorful mark in that palette, and `rating` (`{ value, max, open?, locked?, pending?, icon?, emptyIcon?, openIcon?, lockedIcon?, tone?, tones?, gap? }`) draws a row of units after the trail. An item with `checked` is a toggle row that leads with a check mark and announces its state; when any row is a toggle, the others keep the check's space so labels line up (a host stylesheet that places `::part(check)` itself sets `--xtyle-list-check-gutter: 0px`). An item with `heading: true` opens a labelled section; `tone` paints a row, or a heading's whole section, in that tone's on-surface ink. Also accepts a JSON string on the attribute.", bindings: ["html", "svelte", "astro"], aliases: ["options"] },
 		{ name: "interaction", type: "\"static\" | \"navigational\" | \"selectable\" | \"actionable\"", default: "navigational", description: "The interaction posture: presentational, keyboard-navigable, selectable, or navigable with per-item actions.", bindings: ["html", "svelte", "astro"], options: ["static", "navigational", "selectable", "actionable"] },
 		{ name: "selection", type: "\"none\" | \"single\" | \"multi\" | \"range\"", default: "none", description: "The selection model (only meaningful under interaction=\"selectable\"). Ctrl/Cmd-click toggles, Shift-click extends a range.", bindings: ["html", "svelte", "astro"], options: ["none", "single", "multi", "range"] },
 		{ name: "orientation", type: "\"vertical\" | \"horizontal\"", default: "vertical", description: "The list flow and the roving arrow-key axis.", bindings: ["html", "svelte", "astro"], options: ["vertical", "horizontal"] },
@@ -67,6 +70,7 @@ export const listManifest: ComponentManifest = {
 		{ name: "labelledby", type: "string", description: "The `id` of an element elsewhere on the page that names the list, for a heading the list already sits under.", bindings: ["html", "svelte", "astro"] },
 		{ name: "checkedLabel", type: "string", default: "checked", description: "The state word announced after a checked toggle row's label, for a list in another language.", bindings: ["html", "svelte", "astro"] },
 		{ name: "uncheckedLabel", type: "string", default: "not checked", description: "The state word announced after an unchecked toggle row's label.", bindings: ["html", "svelte", "astro"] },
+		{ name: "unavailableLabel", type: "string", default: "unavailable", description: "The word announced after an unavailable row's label.", bindings: ["html", "svelte", "astro"] },
 	],
 	events: [
 		{ name: "select", detail: "{ value, index }", description: "An item was activated.", bindings: ["html", "svelte", "astro"] },
@@ -92,6 +96,9 @@ export const listManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
+		"--cursor-disabled",
 		"--accent",
 		"--accent-bg",
 		"--border-normal",
@@ -109,6 +116,7 @@ export const listManifest: ComponentManifest = {
 		"--space-1",
 		"--space-2",
 		"--space-3",
+		"--space-4",
 		"--state-hover",
 		"--text-body",
 		"--text-lg",
@@ -165,7 +173,7 @@ export const listManifest: ComponentManifest = {
 		{
 			id: "variants-and-accelerators",
 			title: "Variants, accelerators, separators and trail tones",
-			description: "A pause menu with underlined keys, a break before its weighty choices, rows filled or ringed in a tone, and a price inked on its own.",
+			description: "A pause menu with underlined keys, a break before its weighty choices, rows filled or ringed in a tone, a price inked on its own, and a price inked while the count beside it stays plain.",
 			source: {
 				html: `<xtyle-list label="Paused" items='${pauseItems}'></xtyle-list>`,
 				astro: `<List label="Paused" items={${pauseItems}} />`,

@@ -28,10 +28,13 @@ import { manifest as dockManifest, fragmentSources as dockSources } from "./frag
 import { manifest as eyebrowManifest, fragmentSources as eyebrowSources } from "./fragments/eyebrow/source.generated.js";
 import { manifest as fieldManifest, fragmentSources as fieldSources } from "./fragments/field/source.generated.js";
 import { manifest as formGroupManifest, fragmentSources as formGroupSources } from "./fragments/form-group/source.generated.js";
+import { manifest as frameManifest, fragmentSources as frameSources } from "./fragments/frame/source.generated.js";
 import { manifest as gridManifest, fragmentSources as gridSources } from "./fragments/grid/source.generated.js";
 import { manifest as headingManifest, fragmentSources as headingSources } from "./fragments/heading/source.generated.js";
 import { manifest as kbdManifest, fragmentSources as kbdSources } from "./fragments/kbd/source.generated.js";
+import { manifest as keyboardManifest, fragmentSources as keyboardSources } from "./fragments/keyboard/source.generated.js";
 import { manifest as numberFormatManifest, fragmentSources as numberFormatSources } from "./fragments/number-format/source.generated.js";
+import { manifest as hintBarManifest, fragmentSources as hintBarSources } from "./fragments/hint-bar/source.generated.js";
 import { manifest as iconManifest, fragmentSources as iconSources } from "./fragments/icon/source.generated.js";
 import { manifest as imageManifest, fragmentSources as imageSources } from "./fragments/image/source.generated.js";
 import { manifest as barManifest, fragmentSources as barSources } from "./fragments/bar/source.generated.js";
@@ -137,10 +140,13 @@ const fragments: Record<string, FragmentEntry> = {
 	eyebrow: { manifest: eyebrowManifest, fragmentSources: eyebrowSources },
 	field: { manifest: fieldManifest, fragmentSources: fieldSources },
 	"form-group": { manifest: formGroupManifest, fragmentSources: formGroupSources },
+	frame: { manifest: frameManifest, fragmentSources: frameSources },
 	grid: { manifest: gridManifest, fragmentSources: gridSources },
 	heading: { manifest: headingManifest, fragmentSources: headingSources },
 	kbd: { manifest: kbdManifest, fragmentSources: kbdSources },
+	keyboard: { manifest: keyboardManifest, fragmentSources: keyboardSources },
 	"number-format": { manifest: numberFormatManifest, fragmentSources: numberFormatSources },
+	"hint-bar": { manifest: hintBarManifest, fragmentSources: hintBarSources },
 	icon: { manifest: iconManifest, fragmentSources: iconSources },
 	image: { manifest: imageManifest, fragmentSources: imageSources },
 	bar: { manifest: barManifest, fragmentSources: barSources },

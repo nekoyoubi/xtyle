@@ -30,6 +30,11 @@ const inbox = [
 				no other keyboard route. <code>commit(direction)</code> is the imperative equivalent, for a host or a harness.
 			</Text>
 			<Text size="sm" tone="muted">
+				On a reveal that opens both ways, the first <Kbd>Enter</Kbd> with nothing open opens the start side (the right
+				side in a right-to-left layout) and the second takes its action, so the keyboard never fires one of two
+				actions blind. The arrows still pick either side directly. Try it on the incoming call below.
+			</Text>
+			<Text size="sm" tone="muted">
 				<code>control</code> declares the lid a control rather than a container, so it announces as a button instead
 				of a group. Opt in when the lid <em>is</em> the affordance; leave it off when the lid wraps controls of its
 				own, since a button role would fold them into itself.
@@ -66,6 +71,8 @@ const inbox = [
 				The whole point of the component in one box. Slide the lid right to answer, left to decline. The belly
 				under each edge is already the color of its answer, so the box says what will happen before you commit to
 				it. Both are <code>behavior="commit"</code>, so a full pull acts and springs back rather than staying open.
+				From the keyboard, <Kbd>Enter</Kbd> opens Answer and a second <Kbd>Enter</Kbd> answers; <Kbd>←</Kbd> picks
+				Decline instead.
 			</Text>
 			<Reveal
 				label="Incoming call from Katherine Johnson"

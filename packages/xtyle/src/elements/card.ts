@@ -3,11 +3,54 @@ import { cardHostCss } from "../markup/index.js";
 import { FragmentHost } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/card/source.generated.js";
 import { CARD_DEPTH_STRENGTHS, resolveOptionalTone, resolveOptionalVocab } from "../vocab.js";
+import { FrameWear, readFramePadding, type FramePadding, type WornFrameBindings } from "./frame-wear.js";
+import type { FrameMeasureTargets } from "./frame-measure.js";
 
 export class XtyleCard extends XtyleElement {
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "card", {
 		applyIntent: () => {},
+		afterApply: () => this.wear.watch(this.frameTargets()),
 	});
+	private wear = new FrameWear(this, {
+		target: "card",
+		onChange: () => {
+			if (this.isConnected && this.root.firstChild) this.render();
+		},
+	});
+	private wornFrame: WornFrameBindings | null = null;
+
+	override connectedCallback(): void {
+		this.wear.connect();
+		super.connectedCallback();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this.wear.disconnect();
+	}
+
+	/** A theme frame to wear, by name. A `slice` frame is drawn as `border-image` by the theme's skin; a procedural
+	 * kind is drawn for the card's box. Left out, the card wears whatever frame the theme targets at `card`. */
+	get frame(): string {
+		return this.getAttribute("frame") ?? "";
+	}
+	set frame(value: string | null | undefined) {
+		this.reflectString("frame", value);
+	}
+
+	/** Whether a procedural frame pads the card to clear it. `auto` (the default) holds the content clear of the
+	 * frame; `none` draws the frame and leaves the card its own padding. Either way `--xtyle-card-frame-padding`
+	 * replaces the frame's padding. */
+	get framePadding(): FramePadding {
+		return readFramePadding(this, "card");
+	}
+	set framePadding(value: FramePadding) {
+		this.setAttribute("frame-padding", value);
+	}
+
+	private frameTargets(): FrameMeasureTargets {
+		return { surface: this.root.querySelector<HTMLElement>(".xtyle-card") };
+	}
 
 	private wiredCard: HTMLElement | null = null;
 	private spaceHeld = false;
@@ -17,7 +60,7 @@ export class XtyleCard extends XtyleElement {
 	}
 
 	static get observedAttributes(): string[] {
-		return ["overlay", "interactive", "action", "compact", "tone", "depth-strength"];
+		return ["overlay", "interactive", "action", "compact", "tone", "depth-strength", "frame", "frame-padding"];
 	}
 
 	get tone(): string | null {
@@ -76,6 +119,8 @@ export class XtyleCard extends XtyleElement {
 			depthStrength: this.depthStrength,
 			hasHeader: this.fragment.hasSlotted("header"),
 			hasFooter: this.fragment.hasSlotted("footer"),
+			frame: this.wornFrame,
+			framePadding: this.framePadding,
 		};
 	}
 
@@ -131,6 +176,8 @@ export class XtyleCard extends XtyleElement {
 	protected override render(): void {
 		this.adoptComponentSheet();
 		this.fragment.ensureScaffold(cardHostCss);
+		this.wornFrame = this.wear.bindings(this.frameTargets(), false);
+		this.fragment.reshapeIfChanged(this.wornFrame ? "framed" : "plain");
 		this.fragment.update(this.bindings);
 		this.syncButtonRole();
 	}

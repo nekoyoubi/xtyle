@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 import { renderIcon } from "../../../icons";
 
 interface OpsBuilder {
@@ -136,7 +137,7 @@ function cell(day: DayBinding, mode: string): string {
 	const tabindex = day.focused ? "0" : "-1";
 	const body = `<span class="xtyle-calendar__day" part="day"><span class="xtyle-calendar__num" part="num">${escapeHtml(day.day)}</span>${marks(day)}</span>`;
 	return (
-		`<td class="xtyle-calendar__cell" part="cell" role="gridcell" tabindex="${tabindex}" data-date="${escapeAttr(day.date)}"` +
+		`<td class="xtyle-calendar__cell" part="${partList("cell", { selected: selectable && day.selected, current: day.today, disabled: day.disabled })}" role="gridcell" tabindex="${tabindex}" data-date="${escapeAttr(day.date)}"` +
 		` aria-label="${escapeAttr(day.label)}"${selected}${disabled}${flags(day)}>${body}</td>`
 	);
 }

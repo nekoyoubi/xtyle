@@ -106,7 +106,7 @@ export const sliderManifest: ComponentManifest = {
 		},
 		{
 			name: "rail",
-			description: "The interactive track the thumb travels along; it sizes the groove and thumb and takes the pointer.",
+			description: "The interactive track the thumb travels along; it sizes the groove and thumb and takes the pointer. It keeps a minimum width of six thumbs, so a slider in a row never shrinks to its label; set `--xtyle-slider-min-inline` to change it.",
 			selector: ".xtyle-slider__rail",
 			tokens: ["--space-5", "--space-2"],
 		},
@@ -338,6 +338,9 @@ export const sliderManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
+		"--cursor-text",
 		"--font-sans",
 		"--text-body",
 		"--text-sm",

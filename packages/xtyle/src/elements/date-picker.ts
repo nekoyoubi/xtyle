@@ -34,6 +34,7 @@ import {
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/date-picker/source.generated.js";
 import { resolveVocab, SIZES } from "../vocab.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 
 export type { DatePickerMode, HourCyclePosture, CivilDate, CivilTime, CivilValue } from "../markup/index.js";
 
@@ -65,6 +66,7 @@ type Part = "date" | "time";
  * ISO, and the compact forms, and the arrow keys step the value. The popup is a convenience on top.
  */
 export class XtyleDatePicker extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -948,6 +950,7 @@ export class XtyleDatePicker extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (this.getAttribute("label") || this.getAttribute("labelledby") || this.getAttribute("aria-label")) return;
 		console.warn(
 			"xtyle-date-picker: no accessible name. Provide a `label`, a `labelledby`, or an `aria-label` so the field is announced.",

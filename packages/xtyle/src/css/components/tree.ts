@@ -24,7 +24,7 @@ export const treeCss = `
 	border-radius: var(--radius-sm);
 	color: var(--fg-2);
 	text-decoration: none;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		color var(--duration-fast) var(--ease-standard),
 		background-color var(--duration-fast) var(--ease-standard);
@@ -34,7 +34,7 @@ export const treeCss = `
 	color: var(--fg-0);
 }
 .xtyle-tree__row--static {
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 .xtyle-tree__row--static:hover {
 	background: transparent;
@@ -52,7 +52,7 @@ export const treeCss = `
 }
 .xtyle-tree__item[aria-disabled="true"] > .xtyle-tree__row {
 	color: var(--fg-disabled);
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 .xtyle-tree__twisty {
 	display: inline-flex;
@@ -116,10 +116,10 @@ ${FULL_TONES.map((t) => `.xtyle-tree__badge--${t} { color: var(--${t}-text); }`)
 	width: var(--space-4);
 	height: var(--space-4);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-tree__action:hover:not(:disabled) { color: var(--fg-0); background: var(--state-hover); }
-.xtyle-tree__action:disabled { color: var(--fg-disabled); cursor: default; pointer-events: none; }
+.xtyle-tree__action:disabled { color: var(--fg-disabled); cursor: var(--cursor-default, default); pointer-events: none; }
 .xtyle-tree__action:focus-visible {
 	outline: var(--border-normal) solid transparent;
 	box-shadow: inset 0 0 0 var(--border-normal) var(--ring);

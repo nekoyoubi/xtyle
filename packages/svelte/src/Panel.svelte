@@ -22,6 +22,10 @@
 		actions?: Snippet;
 		footer?: Snippet;
 		children?: Snippet;
+		/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
+		frame?: string;
+		/** `none` draws a procedural frame and keeps the panel's own padding; `auto` (the default) pads clear of it. */
+		framePadding?: "auto" | "none";
 		/** Any other attribute (`id`, `data-*`, `aria-*`, ...) passes through to the element. */
 		[key: string]: unknown;
 	}
@@ -39,6 +43,7 @@
 		actions,
 		footer,
 		children,
+		framePadding,
 		...rest
 	}: Props = $props();
 
@@ -56,6 +61,7 @@
 	level={level}
 	variant={variant}
 	marker-icon={markerIcon}
+	frame-padding={framePadding}
 	open={open || undefined}
 	scroll={scroll || undefined}
 	fill={fill || undefined}

@@ -68,6 +68,7 @@ export const radioManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["control", "description", "dot", "indicator", "label", "radio"],
+	partStates: { indicator: ["checked", "disabled"] },
 	anatomy: [
 		{
 			name: "radio",
@@ -307,6 +308,8 @@ export const radioManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-body",
 		"--text-sm",

@@ -12,8 +12,8 @@ import { manifest } from "../src/elements/fragments/slider/source.generated.js";
  */
 const unitMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-slider-units",
 		version: "0.0.1",
 		title: "test-slider-units",

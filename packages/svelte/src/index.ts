@@ -27,6 +27,7 @@ export { default as RadioGroup } from "./RadioGroup.svelte";
 export { default as Select } from "./Select.svelte";
 export { default as Textarea } from "./Textarea.svelte";
 export { default as FormGroup } from "./FormGroup.svelte";
+export { default as Frame } from "./Frame.svelte";
 export { default as Heading } from "./Heading.svelte";
 export { default as Text } from "./Text.svelte";
 export { default as Separator } from "./Separator.svelte";
@@ -74,6 +75,8 @@ export { default as Eyebrow } from "./Eyebrow.svelte";
 export { default as CardLink } from "./CardLink.svelte";
 export { default as Toc } from "./Toc.svelte";
 export { default as Kbd } from "./Kbd.svelte";
+export { default as HintBar } from "./HintBar.svelte";
+export { default as Keyboard } from "./Keyboard.svelte";
 export { default as NumberFormat } from "./NumberFormat.svelte";
 export { default as Icon } from "./Icon.svelte";
 export { default as Image } from "./Image.svelte";
@@ -128,6 +131,7 @@ export {
 	XtyleSelect,
 	XtyleTextarea,
 	XtyleFormGroup,
+	XtyleFrame,
 	XtyleHeading,
 	XtyleText,
 	XtyleSeparator,
@@ -175,6 +179,8 @@ export {
 	XtyleCardLink,
 	XtyleToc,
 	XtyleKbd,
+	XtyleHintBar,
+	XtyleKeyboard,
 	XtyleNumberFormat,
 	XtyleIcon,
 	XtyleImage,

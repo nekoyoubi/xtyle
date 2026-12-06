@@ -508,6 +508,8 @@ export const commandPaletteManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--accent",
 		"--accent-bg",
 		"--border-thin",
@@ -539,7 +541,7 @@ export const commandPaletteManifest: ComponentManifest = {
 		"--weight-semibold",
 	],
 	composition: [
-		"While open, the host relocates to `document.body` — a modal `<dialog>` anchors to the nearest ancestor that establishes a containing block, so one declared inside a transformed or filtered panel would center on that panel rather than the viewport. The consequence is that it stops being a descendant of whatever declared it, precisely while it is visible: a `bind:this` container query and a framework-scoped selector both go dead on open and come back on close. Reach it by `id` (`document.getElementById`, `:global(#that-id)`), which survives the move.",
+		"It opens where it was declared. A modal `<dialog>` sits in the top layer, which already escapes a transformed, filtered, or clipped ancestor and centers on the viewport, so the host never moves: tokens a theme applied to a subtree, a stylesheet scoped by a container selector, and a shadow root's adopted sheets all keep reaching it while it is open.",
 		"An inherited property an app sets document-wide (`cursor`, `font-family`) reaches this component's internals only through its light-DOM host, so set it on the host rather than on the rendered `dialog`. A document-level rule cannot cross the shadow boundary, which is why an app that hides the OS cursor gets a cursorless overlay until the declaration moves onto the element itself.",
 		"Give every command in your app an entry and bind `hotkey=\"mod+k\"`. That is the whole integration: one element, one list, one `select` handler.",
 		"`group` is what the headings are made of. Group by surface (File, View, Git), not by rarity — the filter already handles rarity.",

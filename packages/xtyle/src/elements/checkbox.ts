@@ -7,11 +7,12 @@ import {
 	type CheckboxGroupMarkupProps,
 } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, forwardAccessibleName, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, forwardAccessibleName, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/checkbox/source.generated.js";
 import { resolveTone, resolveVocab, CHECKBOX_SIZES } from "../vocab.js";
 
 export class XtyleCheckbox extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -154,6 +155,7 @@ export class XtyleCheckbox extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		const hasLabel = this.getAttribute("label") || this.getAttribute("labelledby") || this.textContent?.trim() || hasHostName(this);
 		if (!hasLabel) {
 			console.warn(

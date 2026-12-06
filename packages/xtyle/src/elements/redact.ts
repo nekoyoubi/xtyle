@@ -39,6 +39,7 @@ export function redactionsRevealed(): boolean {
  * element, because it is logic a value can't express.
  */
 export class XtyleRedact extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}

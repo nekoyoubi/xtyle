@@ -136,6 +136,7 @@ export const menuManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["item", "item-hint", "menu", "popup", "trigger"],
+	partStates: { item: ["disabled"] },
 	anatomy: [
 		{
 			name: "menu",
@@ -304,6 +305,8 @@ export const menuManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--space-1",
 		"--space-2",
 		"--space-3",

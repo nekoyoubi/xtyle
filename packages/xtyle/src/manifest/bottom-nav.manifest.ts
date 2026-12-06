@@ -53,6 +53,7 @@ export const bottomNavManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["badge", "bar", "icon", "item", "label"],
+	partStates: { item: ["selected"] },
 	anatomy: [
 		{
 			name: "bar",
@@ -114,6 +115,7 @@ export const bottomNavManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
 		"--bg-1",
 		"--line",
 		"--fg-3",

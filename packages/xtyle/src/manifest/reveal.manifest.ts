@@ -439,7 +439,7 @@ export const revealManifest: ComponentManifest = {
 	events: [
 		{ name: "xtyle:reveal", detail: "{ direction }", description: "A belly was exposed.", bindings: ["html", "svelte", "astro"], handler: "onreveal" },
 		{ name: "xtyle:conceal", detail: "{ direction }", description: "The lid closed over whichever belly was open.", bindings: ["html", "svelte", "astro"], handler: "onconceal" },
-		{ name: "xtyle:reveal-commit", detail: "{ direction }", description: "A direction's action fired — a full pull past its threshold, `Enter` or `Space` on the lid, or `commit(direction)`.", bindings: ["html", "svelte", "astro"], handler: "oncommit" },
+		{ name: "xtyle:reveal-commit", detail: "{ direction }", description: "A direction's action fired — a full pull past its threshold, `Enter` or `Space` on the lid while that direction is open (or is the only one), or `commit(direction)`.", bindings: ["html", "svelte", "astro"], handler: "oncommit" },
 	],
 	methods: [
 		{
@@ -510,6 +510,10 @@ export const revealManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
+		"--cursor-grab",
+		"--cursor-grabbing",
 		"--accent",
 		"--accent-2",
 		"--accent-2-bg",
@@ -600,7 +604,7 @@ export const revealManifest: ComponentManifest = {
 	a11y: [
 		"The host's `aria-label` / `aria-labelledby` names the inner `role=\"group\"` lid, ahead of the component's own naming; `aria-labelledby` ids are read from the host's own tree.",
 		"The lid is focusable and announced as a group carrying `aria-expanded`, so the disclosure is legible without a pointer.",
-		"Arrow keys open the belly on the matching edge and Escape closes whichever is open. `Enter` and `Space` take the action: they fire the same `xtyle:reveal-commit` a full pull does, on the open direction, or on the sole live one when nothing is open and there is no ambiguity about which action was meant. A `latch` direction has no action behind it — being open is the whole interaction — so there they open and close instead.",
+		"Arrow keys open the belly on the matching edge and Escape closes whichever is open. `Enter` and `Space` take the action: they fire the same `xtyle:reveal-commit` a full pull does, on the open direction, or on the sole live one when nothing is open. On a reveal that opens more than one way, with nothing open, they open the start side instead (the inline-start edge, so the right side in a right-to-left layout; the top side when there is no start), and a second press takes its action; the arrow keys still pick a side explicitly. Firing one of two actions unseen would be a guess, so the first press only shows which one is next. A `latch` direction has no action behind it — being open is the whole interaction — so there they open and close instead.",
 		"`control` declares the lid a control rather than a container, swapping `role=\"group\"` for `role=\"button\"`. A reveal whose lid carries a picture and a name, and whose pull is the only way to act, is a button by every test a screen reader applies, and announcing it as a group describes the furniture instead of the affordance. It is opt-in because the lid takes whatever you slot into it: a lid holding its own buttons is genuinely a container, and a `button` role there would fold its children into itself. Pair it with `label`.",
 		"Opening a belly is not the same as reaching what is inside it. A `commit` direction's action was once reachable only by dragging, which made the lid's tabstop a stop that led nowhere; `Enter` is the keyboard equivalent of the pull, and `commit(direction)` is the imperative one for a host or a test harness.",
 		"A concealed belly is `inert`, keeping its controls out of the tab order until it is actually on screen.",

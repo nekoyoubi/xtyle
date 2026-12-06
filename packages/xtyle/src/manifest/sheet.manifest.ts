@@ -239,7 +239,7 @@ export const sheetManifest: ComponentManifest = {
 	],
 	events: [
 		{ name: "cancel", description: "Escape or a scrim press asked the sheet to close. Cancelable.", bindings: ["html", "svelte", "astro"] },
-		{ name: "close", detail: "{ reason }", description: "The sheet closed.", bindings: ["html", "svelte", "astro"] },
+		{ name: "close", detail: "{ reason }", description: "The sheet closed. `reason` is `escape`, `backdrop` (a press on the scrim), `swipe` (dragged or flicked to its edge), or `api`.", bindings: ["html", "svelte", "astro"] },
 	],
 	methods: [
 		{
@@ -336,6 +336,9 @@ export const sheetManifest: ComponentManifest = {
 		{ name: "footer", description: "Footer actions, right-aligned. Collapses entirely when unfilled.", bindings: ["html", "svelte", "astro"] },
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-grab",
+		"--cursor-grabbing",
 		"--layer-overlay",
 		"--border-normal",
 		"--border-thick",
@@ -370,7 +373,7 @@ export const sheetManifest: ComponentManifest = {
 		"--weight-semibold",
 	],
 	composition: [
-		"While open, the host relocates to `document.body` — a modal `<dialog>` anchors to the nearest ancestor that establishes a containing block, so one declared inside a transformed or filtered panel would center on that panel rather than the viewport. The consequence is that it stops being a descendant of whatever declared it, precisely while it is visible: a `bind:this` container query and a framework-scoped selector both go dead on open and come back on close. Reach it by `id` (`document.getElementById`, `:global(#that-id)`), which survives the move.",
+		"A modal sheet opens where it was declared: the top layer already escapes a transformed, filtered, or clipped ancestor, so tokens applied to a subtree and a scoped stylesheet keep reaching it. A `nonModal` sheet is fixed to the viewport rather than in the top layer, and a fixed element is caught by a transformed ancestor, so that one moves to `document.body` while open and returns on close; reach it by `id` while it is open.",
 		"An inherited property an app sets document-wide (`cursor`, `font-family`) reaches this component's internals only through its light-DOM host, so set it on the host rather than on the rendered `dialog`. A document-level rule cannot cross the shadow boundary, which is why an app that hides the OS cursor gets a cursorless overlay until the declaration moves onto the element itself.",
 		"Reach for Sheet over Dialog whenever the overlay belongs to an edge rather than the center: a phone filter tray (`side=\"bottom\"`), a navigation drawer (`side=\"left\"`), an inspector (`side=\"right\"`), a notification shade (`side=\"top\"`).",
 		"Pair it with MobileShell and BottomNav for the full touch-app frame: the shell holds the bar and the nav, and a bottom Sheet rises over both.",

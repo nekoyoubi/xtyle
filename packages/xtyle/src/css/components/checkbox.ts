@@ -21,7 +21,7 @@ export const checkboxCss = `
 	font-size: var(--text-body);
 	line-height: var(--leading-normal);
 	color: var(--fg-0);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-checkbox--sm {
 	--box: var(--space-4);
@@ -90,7 +90,7 @@ ${checkedRules}
 }
 .xtyle-checkbox__control:disabled,
 .xtyle-checkbox__control[aria-disabled="true"] {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	background: var(--state-disabled);
 	border-color: var(--field-border);
 }
@@ -105,7 +105,7 @@ ${checkedRules}
 }
 .xtyle-checkbox:has(.xtyle-checkbox__control:disabled),
 .xtyle-checkbox--disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-checkbox-group {

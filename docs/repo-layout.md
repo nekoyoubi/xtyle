@@ -26,7 +26,7 @@ Top-level is settled; the engine internals below are a simplified view of
 ```
 xtyle/
 ├── packages/
-│   ├── xtyle/                 # the engine + raw custom elements: published as `@xtyle/core` (CLI `xtyle`, browser API, `@xtyle/core/elements`)
+│   ├── xtyle/                 # the engine + raw custom elements: published as `@xtyle/core` (CLI `xtyle`, browser API, `@xtyle/core/derive`, `@xtyle/core/elements`)
 │   ├── svelte/               # @xtyle/svelte: thin Svelte wrapper
 │   └── astro/                # @xtyle/astro: Astro components (the site's binding)
 ├── algorithms/               # the built-in blessed set, each its own xript plugin
@@ -59,7 +59,7 @@ packages/xtyle/
 │   ├── host.ts       # xript host glue: load + run an algorithm plugin
 │   ├── resolve.ts    # algorithm resolution (installed dep / on-demand fetch)
 │   ├── coverage.ts   # coverage check: consumed vs produced tokens
-│   ├── emit/         # serializers, open set: css · json · theme · prism · monaco · terminal
+│   ├── emit/         # serializers, open set: css · json · theme · prism · monaco · terminal · godot
 │   ├── gauntlet.ts   # per-algorithm invariant prover
 │   ├── dom.ts        # browser-only: apply/switch/persist  (exports["./dom"])
 │   └── cli.ts        # node-only shell: argv + fs  (the bin)
@@ -105,8 +105,17 @@ the whole project:
 - **`@xtyle/core`**: the engine, and the flagship. Pure derivation over the open
   token graph: a xript host that runs an algorithm-plugin over
   `(knobs + constraints)` → a token graph, then emits artifacts (css / json /
-  theme / prism / monaco / terminal, an *open* emitter set). Ships a **CLI bin**
+  theme / prism / monaco / terminal / godot, an *open* emitter set). Ships a **CLI bin**
   *and* an importable API from the one package; see the dual-entry seam below.
+- **`@xtyle/core/derive`**: the engine and nothing else, for embedding derivation
+  where every kilobyte counts (a game engine's script runtime, a server-side theme
+  check). `derive`, `deriveTraced`, `invertedOptions`, and the baked blessed set
+  (`getAlgorithm`, `bakedAlgorithms`, each algorithm by name), with no component
+  manifests, sandbox, host loader, or DOM behind it. It bundles for a neutral
+  platform with nothing stubbed, and a test holds it to that and to a size ceiling.
+  Each baked algorithm is its own module (`dist/baked-algorithms/<id>.js`) with no
+  top-level effects, so importing one by name (`import { xtyleDefault }`) leaves the
+  other four out of the bundle; only `bakedAlgorithms` and `getAlgorithm` pull in all five.
 - **`@xtyle/core/elements`** *(optional)*: single-layer raw custom elements (a subpath of `@xtyle/core`), styled only against the tokens they declare they consume. The element *is*
   the component; **no headless tier beneath it.**
 - **`@xtyle/svelte`** *(optional)*: thin wrappers that skin the custom elements for
@@ -137,11 +146,21 @@ not a wart.
   "name": "@xtyle/core",
   "bin": { "xtyle": "./dist/cli.js" },   // build-time only
   "exports": {
-    ".":     "./dist/index.js",         // the engine: neutral, importable anywhere
-    "./dom": "./dist/dom.js"            // optional apply-to-DOM helper, browser
-  }
+    ".":        "./dist/index.js",      // the engine: neutral, importable anywhere
+    "./derive": "./dist/derive.js",     // the engine alone, for embedding
+    "./dom":    "./dist/dom.js"         // optional apply-to-DOM helper, browser
+  },
+  "sideEffects": ["./dist/elements/*.js", "…"]   // only what registers itself
 }
 ```
+
+The package declares its `sideEffects`, so a bundler can drop every module a caller
+doesn't use. The list names only the modules whose top level reaches past themselves:
+the element modules (each calls `customElements.define`), the built-in bbcode tag
+registration, the CLI, and the authoring prelude that writes to `globalThis`. A test
+walks the source and fails when a module with top-level effects is neither listed nor
+known to touch only its own state, so a new element can't silently lose its
+registration to tree-shaking.
 
 The one discipline that makes it clean: **the engine is environment-neutral; the
 CLI is a thin Node shell over it.**

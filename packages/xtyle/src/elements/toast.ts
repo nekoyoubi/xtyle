@@ -3,14 +3,19 @@ import {
 	toastHostCss,
 	toastRegionHostCss,
 	toastRegionMarkup,
+	toastSeverity,
+	ASSERTIVE_SEVERITIES,
 	type ToastRegionMarkupProps,
 	type ToastSeverity,
 	type ToastTone,
 	type ToastVariant,
 } from "../markup/index.js";
-import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
+import { FragmentHost, awaitsDraw, type FragmentIntent } from "./fragment-host.js";
 import { NAME_ATTRIBUTES } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/toast/source.generated.js";
+
+/** Why a toast went away: its close button, its action, its own timeout, or a newer toast pushing it past the region's `max`. */
+export type ToastDismissReason = "close" | "action" | "timeout" | "overflow";
 import { resolveOptionalTone, resolveOptionalVocab, TOAST_SEVERITIES, resolveVocab, TOAST_VARIANTS } from "../vocab.js";
 
 /**
@@ -115,7 +120,7 @@ export class XtyleToast extends XtyleElement {
 	}
 
 	private dismiss(): void {
-		const event = new CustomEvent("dismiss", { bubbles: true, composed: true, cancelable: true });
+		const event = new CustomEvent("dismiss", { bubbles: true, composed: true, cancelable: true, detail: { reason: "close" } });
 		if (!this.dispatchEvent(event)) return;
 		const release = regionRelease.get(this);
 		if (release) release(this);
@@ -140,8 +145,17 @@ export class XtyleToast extends XtyleElement {
 	protected override render(): void {
 		this.adoptComponentSheet();
 		this.fragment.ensureScaffold(toastHostCss);
+		if (awaitsDraw(this)) this.announceBeforeDraw();
 		this.fragment.reshapeIfChanged(this.shapeSignature());
 		this.fragment.update(this.bindings);
+	}
+
+	private announceBeforeDraw(): void {
+		const region = this.root.querySelector("[data-root]");
+		if (!region) return;
+		const assertive = ASSERTIVE_SEVERITIES.has(toastSeverity(this.tone ?? undefined, this.severity ?? undefined));
+		region.setAttribute("role", assertive ? "alert" : "status");
+		region.setAttribute("aria-live", assertive ? "assertive" : "polite");
 	}
 }
 
@@ -199,7 +213,7 @@ export class XtyleToastRegion extends XtyleElement {
 
 		item.addEventListener("action", () => {
 			opts.onAction?.();
-			this.dismiss(item);
+			this.dismiss(item, "action");
 		});
 
 		const duration = opts.duration ?? 5000;
@@ -221,7 +235,7 @@ export class XtyleToastRegion extends XtyleElement {
 		this.clear(item);
 		this.timers.set(
 			item,
-			window.setTimeout(() => this.dismiss(item), duration),
+			window.setTimeout(() => this.dismiss(item, "timeout"), duration),
 		);
 	}
 
@@ -234,9 +248,9 @@ export class XtyleToastRegion extends XtyleElement {
 	}
 
 	/** Announce the dismissal, then remove unless a listener cancelled it. */
-	private dismiss(item: HTMLElement): void {
+	private dismiss(item: HTMLElement, reason: ToastDismissReason): void {
 		this.clear(item);
-		const event = new CustomEvent("dismiss", { bubbles: true, composed: true, cancelable: true });
+		const event = new CustomEvent("dismiss", { bubbles: true, composed: true, cancelable: true, detail: { reason } });
 		if (!item.dispatchEvent(event)) return;
 		this.release(item);
 	}
@@ -258,7 +272,7 @@ export class XtyleToastRegion extends XtyleElement {
 		const items = region.querySelectorAll("xtyle-toast");
 		const overflow = items.length - this.max;
 		for (let i = 0; i < overflow; i += 1) {
-			this.dismiss(items[i] as HTMLElement);
+			this.dismiss(items[i] as HTMLElement, "overflow");
 		}
 	}
 

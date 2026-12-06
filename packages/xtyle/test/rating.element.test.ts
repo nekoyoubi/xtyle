@@ -49,18 +49,20 @@ afterEach(() => {
 	document.body.innerHTML = "";
 });
 
+const states = (el: HTMLElement): string[] =>
+	[...el.querySelectorAll<HTMLElement>("[data-unit]")].map((unit) => unit.dataset.state ?? "");
+
 describe("<xtyle-rating> rendering", () => {
-	it("draws one glyph per unit in both the empty and filled rows", () => {
+	it("draws one unit per step, each carrying its state", () => {
 		const el = make({ value: "3", max: "5" });
-		const empty = el.querySelector(".xtyle-rating__row--empty")!;
-		const filled = el.querySelector(".xtyle-rating__row--filled")!;
-		expect(empty.querySelectorAll("svg")).toHaveLength(5);
-		expect(filled.querySelectorAll("svg")).toHaveLength(5);
+		expect(el.querySelectorAll("[data-unit]")).toHaveLength(5);
+		expect(states(el)).toEqual(["filled", "filled", "filled", "empty", "empty"]);
 	});
 
-	it("clips the filled row to value / max as a width percentage", () => {
-		expect((make({ value: "3", max: "5" }).querySelector(".xtyle-rating__row--filled") as HTMLElement).style.width).toBe("60%");
-		expect((make({ value: "1", max: "4" }).querySelector(".xtyle-rating__row--filled") as HTMLElement).style.width).toBe("25%");
+	it("fills a fractional unit partway and clips the filled glyph to it", () => {
+		const el = make({ value: "2.5", max: "4" });
+		expect(states(el)).toEqual(["filled", "filled", "partial", "empty"]);
+		expect((el.querySelector('[part="unit-fill"]') as HTMLElement).style.width).toBe("50%");
 	});
 
 	it("carries the root class, the interactive modifier, and size modifiers", () => {
@@ -81,26 +83,70 @@ describe("<xtyle-rating> rendering", () => {
 		const el = make({ value: "2", max: "5" });
 		el.value = 4;
 		expect(el.getAttribute("value")).toBe("4");
-		expect((el.querySelector(".xtyle-rating__row--filled") as HTMLElement).style.width).toBe("80%");
+		expect(states(el)).toEqual(["filled", "filled", "filled", "filled", "empty"]);
 	});
 
-	it("redraws the row when max changes, so the glyph count follows", () => {
+	it("redraws the row when max changes, so the unit count follows", () => {
 		const el = make({ value: "2", max: "5" });
 		el.max = 3;
-		expect(el.querySelectorAll(".xtyle-rating__row--empty svg")).toHaveLength(3);
-		expect((el.querySelector(".xtyle-rating__row--filled") as HTMLElement).style.width).toBe("66.66666666666666%");
+		expect(states(el)).toEqual(["filled", "filled", "empty"]);
+	});
+});
+
+describe("<xtyle-rating> unit states", () => {
+	it("marks open units after the filled ones and locked units at the end", () => {
+		const el = make({ value: "2", max: "6", open: "1", locked: "2", readonly: "" });
+		expect(states(el)).toEqual(["filled", "filled", "open", "empty", "locked", "locked"]);
+		expect(el.querySelector('[data-state="open"] [part="mark"]')?.textContent).toBe("+");
+	});
+
+	it("draws an open unit with its own icon and no mark when one is given", () => {
+		const el = make({ value: "1", max: "3", open: "1", "open-icon": "shape-circle", readonly: "" });
+		const open = el.querySelector('[data-state="open"]')!;
+		expect(open.querySelector('[part="mark"]')).toBeNull();
+		expect(open.classList.contains("xtyle-rating__unit--own")).toBe(true);
+	});
+
+	it("previews a pending gain and a pending loss without moving the value", () => {
+		expect(states(make({ value: "2", max: "5", pending: "2", readonly: "" }))).toEqual(["filled", "filled", "gain", "gain", "empty"]);
+		const losing = make({ value: "3", max: "5", pending: "-1", readonly: "" });
+		expect(states(losing)).toEqual(["filled", "filled", "loss", "empty", "empty"]);
+		expect((losing as RatingEl).value).toBe(3);
+	});
+
+	it("paints each unit in its tier's tone, the last tone carrying on", () => {
+		const el = make({ value: "4", max: "4", tones: "success, success, warn", readonly: "" });
+		const fills = [...el.querySelectorAll<HTMLElement>("[data-unit]")].map((unit) => unit.style.getPropertyValue("--xtyle-rating-unit-fill"));
+		expect(fills).toEqual(["var(--success)", "var(--success)", "var(--warn)", "var(--warn)"]);
+	});
+
+	it("takes a gap as a space step, a length, or a negative step for nesting slants", () => {
+		expect(make({ gap: "2" }).style.getPropertyValue("--xtyle-rating-gap")).toBe("var(--space-2)");
+		expect(make({ gap: "-1" }).style.getPropertyValue("--xtyle-rating-gap")).toBe("calc(var(--space-1) * -1)");
+		expect(make({ gap: "0.4em" }).style.getPropertyValue("--xtyle-rating-gap")).toBe("0.4em");
+		expect(make({ icon: "slant" }).style.getPropertyValue("--xtyle-rating-gap")).toBe("-0.3em");
+		expect(make().style.getPropertyValue("--xtyle-rating-gap")).toBe("");
+	});
+
+	it("lays the units out in a ring", () => {
+		const el = make({ value: "2", max: "4", layout: "ring" });
+		expect(el.classList.contains("xtyle-rating--ring")).toBe(true);
+		expect((el.querySelector('[data-index="3"]') as HTMLElement).style.getPropertyValue("--xtyle-rating-n")).toBe("4");
+	});
+
+	it("says how many are available in its value text", () => {
+		expect(make({ value: "2", max: "5", open: "1" }).getAttribute("aria-valuetext")).toBe("2 out of 5, 1 available");
 	});
 });
 
 describe("<xtyle-rating> fill boundary", () => {
-	it("draws both rows inside the fill's scaffold, so a mod owns the whole row", () => {
+	it("draws every unit inside the fill's scaffold, so a mod owns the whole row", () => {
 		const el = make({ value: "3", max: "5" });
 		const scaffold = el.querySelector("[data-root][data-rating]")!;
 		expect(scaffold).not.toBeNull();
-		expect(scaffold.querySelector('[part="track"]')).not.toBeNull();
-		expect(scaffold.querySelector('[part="fill"]')).not.toBeNull();
-		expect(el.querySelectorAll("svg")).toHaveLength(10);
-		expect(scaffold.querySelectorAll("svg")).toHaveLength(10);
+		expect(scaffold.querySelectorAll("[data-unit]")).toHaveLength(5);
+		expect(el.querySelectorAll("svg")).toHaveLength(5);
+		expect(scaffold.querySelectorAll("svg")).toHaveLength(5);
 	});
 
 	it("keeps the hidden input out of the fill — it is plumbing, not chrome", () => {
@@ -120,7 +166,7 @@ describe("<xtyle-rating> accessibility", () => {
 		expect(el.getAttribute("aria-valuemax")).toBe("5");
 		expect(el.getAttribute("aria-valuenow")).toBe("3");
 		expect(el.getAttribute("aria-valuetext")).toBe("3 out of 5");
-		expect(el.getAttribute("aria-label")).toBe("3 out of 5 stars");
+		expect(el.getAttribute("aria-label")).toBe("3 out of 5");
 	});
 
 	it("is a labelled image with no slider semantics when readonly", () => {
@@ -128,7 +174,7 @@ describe("<xtyle-rating> accessibility", () => {
 		expect(el.getAttribute("role")).toBe("img");
 		expect(el.hasAttribute("tabindex")).toBe(false);
 		expect(el.hasAttribute("aria-valuenow")).toBe(false);
-		expect(el.getAttribute("aria-label")).toBe("3 out of 5 stars");
+		expect(el.getAttribute("aria-label")).toBe("3 out of 5");
 	});
 
 	it("prefers an explicit label attribute over the default", () => {
@@ -251,10 +297,9 @@ describe("rating — adopting a server-rendered row", () => {
 		const el = document.createElement("xtyle-rating") as RatingEl;
 		for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
 		el.innerHTML =
-			`<span class="xtyle-rating__rows" part="rows" data-root data-rating>` +
-			`<span class="xtyle-rating__row xtyle-rating__row--empty" part="track" aria-hidden="true">` +
+			`<span class="xtyle-rating__row xtyle-rating__row--row" part="rows" data-root data-rating>` +
+			`<span class="xtyle-rating__unit xtyle-rating__unit--empty" part="unit empty" data-unit data-index="0" data-state="empty">` +
 			`<svg><g fill="${trackFill}"></g></svg></span>` +
-			`<span class="xtyle-rating__row xtyle-rating__row--filled" part="fill" aria-hidden="true" style="width: 0%"></span>` +
 			`</span>`;
 		document.body.appendChild(el);
 		return el;
@@ -272,8 +317,8 @@ describe("rating — adopting a server-rendered row", () => {
 		expect(el.innerHTML).not.toContain("#ff00ff");
 	});
 
-	it("clips the overlay to the adopted value", () => {
+	it("draws the adopted value's units", () => {
 		const el = ssrRating({ value: "3", max: "5", readonly: "" }, "#282a2c");
-		expect(el.querySelector('[part="fill"]')?.getAttribute("style")).toContain("60%");
+		expect(states(el)).toEqual(["filled", "filled", "filled", "empty", "empty"]);
 	});
 });

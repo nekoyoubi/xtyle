@@ -94,6 +94,12 @@
     return {};
   }
 
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
+
   // packages/xtyle/src/elements/fragments/segmented/mod.ts
   function selectedValue(bindings) {
     const segments = bindings.segments ?? [];
@@ -109,7 +115,8 @@
       "xtyle-segmented",
       `xtyle-segmented--${tone}`,
       size !== "md" && `xtyle-segmented--${size}`,
-      bindings.disabled && "xtyle-segmented--disabled"
+      bindings.disabled && "xtyle-segmented--disabled",
+      bindings.variant === "cycle" && "xtyle-segmented--cycle"
     ].filter(Boolean).join(" ");
   }
   function options(bindings, selected) {
@@ -128,7 +135,7 @@
       const named = `${ariaLabel}${titleAttr}`;
       const body = seg.slot ? `<slot name="${escapeAttr(seg.slot)}"></slot>` : escapeHtml(seg.label);
       const optionClass = seg.slot ? "xtyle-segmented__option xtyle-segmented__option--icon" : "xtyle-segmented__option";
-      return `<button class="${optionClass}" part="option" type="button" role="radio" aria-checked="${String(isOn)}" tabindex="${tabindex}" data-value="${escapeAttr(seg.value)}"${cursorAttr}${named}${disabledAttr}>${body}${badge}</button>`;
+      return `<button class="${optionClass}" part="${partList("option", { checked: isOn, disabled: segDisabled })}" type="button" role="radio" aria-checked="${String(isOn)}" tabindex="${tabindex}" data-value="${escapeAttr(seg.value)}"${cursorAttr}${named}${disabledAttr}>${body}${badge}</button>`;
     }).join("");
   }
   function fieldInner(bindings, selected) {
@@ -138,7 +145,24 @@
     const labelId = `${bindings.elementId ?? "xtyle-segmented"}-label`;
     const groupName = labelledby ? ` aria-labelledby="${escapeAttr(labelledby)}"` : labelText ? ` aria-labelledby="${escapeAttr(labelId)}"` : ariaLabel ? ` aria-label="${escapeAttr(ariaLabel)}"` : "";
     const label = labelText ? `<span class="xtyle-segmented__label" part="label" id="${escapeAttr(labelId)}">${escapeHtml(labelText)}</span>` : "";
-    return `${label}<div class="${rootClass(bindings)}" part="segmented" role="radiogroup"${groupName}>${options(bindings, selected)}</div>`;
+    if (bindings.variant !== "cycle") {
+      return `${label}<div class="${rootClass(bindings)}" part="segmented" role="radiogroup"${groupName}>${options(bindings, selected)}</div>`;
+    }
+    return `${label}<div class="${rootClass(bindings)}" part="segmented">` + cycleStep(bindings, -1) + `<div class="xtyle-segmented__current" part="current" role="radiogroup"${groupName}>${options(bindings, selected)}</div>` + cycleStep(bindings, 1) + `<div class="xtyle-segmented__dots" part="dots" aria-hidden="true">${dots(bindings, selected)}</div></div>`;
+  }
+  function cycleStep(bindings, direction) {
+    const glyph = direction < 0 ? bindings.prevGlyph : bindings.nextGlyph;
+    const device = bindings.device;
+    const body = glyph && device && device !== "keyboard" ? `<xtyle-kbd device="${escapeAttr(device)}" glyph="${escapeAttr(glyph)}" size="sm"></xtyle-kbd>` : direction < 0 ? "&#8249;" : "&#8250;";
+    const disabled = bindings.disabled ? " disabled" : "";
+    return `<button class="xtyle-segmented__step xtyle-segmented__step--${direction < 0 ? "prev" : "next"}" ${direction < 0 ? 'part="step-prev"' : 'part="step-next"'} type="button" tabindex="-1" data-step="${direction}" aria-label="${direction < 0 ? "Previous" : "Next"}"${disabled}>${body}</button>`;
+  }
+  function dots(bindings, selected) {
+    return (bindings.segments ?? []).map((seg) => {
+      const tone = seg.tone ? ` style="--xtyle-segmented-dot:var(--${escapeAttr(seg.tone)})"` : "";
+      const on = seg.value === selected ? ' data-on="true"' : "";
+      return `<span class="xtyle-segmented__dot" part="${partList("dot", { checked: seg.value === selected, disabled: !!seg.disabled })}" data-value="${escapeAttr(seg.value)}"${on}${tone}></span>`;
+    }).join("");
   }
   hooks.fragment.mount("segmented", (bindings, ops) => {
     const selected = selectedValue(bindings);
@@ -147,7 +171,7 @@
   hooks.fragment.update("segmented", (bindings, ops) => {
     const selected = selectedValue(bindings);
     const groupDisabled = bindings.disabled ?? false;
-    ops.setAttr('[role="radiogroup"]', "class", rootClass(bindings));
+    ops.setAttr('[part="segmented"]', "class", rootClass(bindings));
     for (const seg of bindings.segments ?? []) {
       const segDisabled = groupDisabled || !!seg.disabled;
       const isOn = seg.value === selected;
@@ -155,7 +179,24 @@
       ops.setAttr(sel, "aria-checked", String(isOn));
       ops.setAttr(sel, "tabindex", bindings.focusable === false || segDisabled ? "-1" : isOn ? "0" : "-1");
       ops.setAttr(sel, "data-cursor", bindings.cursor && isOn ? "true" : "");
+      ops.setAttr(`.xtyle-segmented__option[data-value="${escapeSelectorValue(seg.value)}"]`, "part", partList("option", { checked: isOn, disabled: segDisabled }));
+      if (bindings.variant === "cycle") {
+        const dot = `.xtyle-segmented__dot[data-value="${escapeSelectorValue(seg.value)}"]`;
+        ops.setAttr(dot, "data-on", isOn ? "true" : "");
+        ops.setAttr(dot, "part", partList("dot", { checked: isOn, disabled: !!seg.disabled }));
+      }
     }
+  });
+  xript.exports.register("stepOption", (payload, context) => {
+    const e = payload;
+    if (e.disabled) return {};
+    const ctx = context;
+    const keys = ctx.enabledKeys ?? [];
+    if (!keys.length) return {};
+    const at = Math.max(0, keys.indexOf(ctx.selected ?? ""));
+    const step = Number(e.dataset?.step ?? "1") < 0 ? -1 : 1;
+    const next = keys[(at + step + keys.length) % keys.length];
+    return { select: next, focus: next };
   });
   xript.exports.register("selectOption", (payload) => {
     const e = payload;

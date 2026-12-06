@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getComponent } from "../src/manifest/registry.js";
 import { MEMBERS_READ_THROUGH } from "../src/manifest/members-since.generated.js";
 import { manifestAsOf } from "../src/mcp/members-as-of.js";
 
-const speaks = "0.13.0";
+const speaks = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 const progress = getComponent("progress")!;
 const props = (c: { props: Array<{ name: string }> }) => c.props.map((p) => p.name);
 

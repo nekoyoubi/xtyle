@@ -50,6 +50,18 @@ describe("focusableIn", () => {
 	});
 });
 
+describe("focusableIn and inert", () => {
+	it("skips content slotted into an inert wrapper inside a shadow root", () => {
+		const reveal = host("x-reveal", `<div inert><slot name="belly"></slot></div><div tabindex="0" id="lid"></div>`);
+		const belly = document.createElement("button");
+		belly.id = "belly";
+		belly.slot = "belly";
+		reveal.append(belly);
+		document.body.append(reveal);
+		expect(focusableIn(reveal).map((el) => el.id)).toEqual(["lid"]);
+	});
+});
+
 describe("activeLeaf", () => {
 	it("descends past the host to the control that holds focus", () => {
 		const field = host("x-field", `<input id="inner-input" />`);

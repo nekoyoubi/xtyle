@@ -14,8 +14,8 @@ import { manifest } from "../src/elements/fragments/calendar/source.generated.js
  */
 const chipMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-calendar-chips",
 		version: "0.0.1",
 		title: "test-calendar-chips",

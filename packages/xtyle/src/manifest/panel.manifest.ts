@@ -69,6 +69,12 @@ import Panel from "@xtyle/astro/Panel.astro";
 	<p>The disclosure marker is drawn from any name the icon roster can draw.</p>
 </Panel>`;
 
+const frameHtmlExample = "<xtyle-panel frame=\"hud\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t<xtyle-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Pin</xtyle-button>\n</xtyle-panel>";
+
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Panel, Button } from \"@xtyle/svelte\";\n</script>\n\n<Panel frame=\"hud\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t{#snippet actions()}<Button size=\"sm\" variant=\"ghost\">Pin</Button>{/snippet}\n</Panel>";
+
+const frameAstroExample = "---\nimport Panel from \"@xtyle/astro/Panel.astro\";\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Panel frame=\"hud\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t<Button slot=\"actions\" size=\"sm\" variant=\"ghost\">Pin</Button>\n</Panel>";
+
 export const panelManifest: ComponentManifest = {
 	id: "panel",
 	name: "Panel",
@@ -81,7 +87,7 @@ export const panelManifest: ComponentManifest = {
 		"Panel frames a labelled section of content. Its header carries a heading (rendered at a configurable heading `level` for a correct document outline), an actions slot pushed to the trailing edge by a spacer, and the body it labels via `aria-labelledby`. The `default` variant is a static `<section>`; the `collapsible` variant is a native `<details>`/`<summary>` disclosure that needs no JavaScript in markup. The custom element drives it with `aria-expanded`. A `footer` slot adds a quiet trailing row, and the `scroll` flag turns the body into a focusable, keyboard-scrollable region capped at a fixed height.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["body", "collapse", "footer", "header", "marker", "panel", "spacer", "title", "toggle"],
+	exposedParts: ["body", "collapse", "footer", "frame", "header", "marker", "panel", "spacer", "title", "toggle"],
 	anatomy: [
 		{
 			name: "panel",
@@ -127,6 +133,22 @@ export const panelManifest: ComponentManifest = {
 		},
 	],
 	props: [
+		{
+			name: "frame",
+			type: "string",
+			description:
+				"A theme frame to wear, by name (`frame=\"hud\"`). A `slice` frame is drawn as `border-image` over the panel by the theme's skin; a procedural kind (`titled`, `plate`, `brackets`, or one a mod registered) is drawn for the panel's box, padding the content clear of it, and a `titled` frame sets the heading in its tab. Left out, the panel wears whatever frame the theme targets at `panel`. The `collapsible` variant wears no procedural frame.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "framePadding",
+			type: "\"auto\" | \"none\"",
+			default: "auto",
+			description:
+				"How a procedural frame pads the panel. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter, plus the tab strip for a `titled` frame). `none` draws the frame and leaves the header, body, and footer their own padding. To correct the result, set `--xtyle-panel-frame-padding` to any `padding` value on the panel or an ancestor; it replaces the frame's padding outright.",
+			bindings: ["html", "svelte", "astro"],
+			options: ["auto", "none"],
+		},
 		{
 			name: "label",
 			type: "string",
@@ -253,6 +275,9 @@ export const panelManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--text-xs",
+		"--leading-tight",
 		"--bg-0",
 		"--bg-1",
 		"--border-normal",
@@ -302,6 +327,12 @@ export const panelManifest: ComponentManifest = {
 			title: "A different collapse marker",
 			description: "The collapsible header's marker drawn from any name the icon roster can draw, including one a mod contributed.",
 			source: { html: markerHtmlExample, astro: markerAstroExample },
+		},
+		{
+			id: "frame",
+			title: "Wearing a theme frame",
+			description: "With a theme whose `frames` hold a `titled` frame named `hud`, the panel draws it for its own box and sets its heading in the tab.",
+			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
 		},
 	],
 };

@@ -24,6 +24,7 @@ import { resolveTone, resolveVocab, SPLIT_BUTTON_VARIANTS, BUTTON_SIZES } from "
  * reachable to a mod.
  */
 export class XtyleSplitButton extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}

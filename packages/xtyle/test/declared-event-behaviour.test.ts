@@ -11,6 +11,7 @@ import * as paginationFragment from "../src/elements/fragments/pagination/source
 import * as redactFragment from "../src/elements/fragments/redact/source.generated.js";
 import * as listFragment from "../src/elements/fragments/list/source.generated.js";
 import * as treeFragment from "../src/elements/fragments/tree/source.generated.js";
+import { settle } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(splitterFragment.manifest, splitterFragment.fragmentSources);
@@ -23,8 +24,6 @@ beforeAll(async () => {
 afterEach(() => {
 	document.body.innerHTML = "";
 });
-
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** The keyboard route is wired on the handle the fragment renders, not on the host. */
 function nudge(el: HTMLElement): void {

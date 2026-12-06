@@ -44,6 +44,10 @@ interface Props {
 	/** How a `circular` arc ends: `butt` stops exactly at the value, `round` caps it. Defaults to `butt` on
 	 * a `meter` and `round` otherwise. */
 	linecap?: "butt" | "round";
+	/** A second span on the same range as `value`: above it, a pending amount; below it, the part that would be lost. */
+	secondary?: number;
+	/** The second span's tone. Defaults to a quieter form of `tone` for a gain and `danger` for a loss. */
+	secondaryTone?: string;
 	/** The visible caption above the bar, distinct from `aria-label`, which renders nothing. Setting it
 	 * alone also names the control, so the string is written once. */
 	label?: string;
@@ -82,6 +86,8 @@ const {
 	track = true,
 	thickness,
 	linecap,
+	secondary,
+	secondaryTone,
 	label,
 	reading,
 	note,
@@ -126,6 +132,8 @@ const bindings = {
 	track: trackAttr ?? null,
 	thickness: thicknessAttr ?? null,
 	linecap: resolveVocab(linecap, PROGRESS_LINECAPS, meter ? "butt" : "round", "progress linecap"),
+	secondary: secondary ?? null,
+	secondaryTone: secondaryTone ?? null,
 	orient,
 	label: label ?? null,
 	reading: reading ?? null,
@@ -136,6 +144,7 @@ const bindings = {
 	role: meter ? "meter" : "progressbar",
 	ariaLabel: ariaLabel ?? label ?? null,
 	ariaLabelledby: null,
+	ariaValuetext: (rest as Record<string, unknown>)["aria-valuetext"] ?? (reading || null),
 	...rampBindings,
 };
 const light = await renderFragmentLight("progress", bindings);
@@ -174,6 +183,8 @@ const composed = withSlots + thresholdHtml;
 	track={trackAttr}
 	thickness={thicknessAttr}
 	linecap={linecap}
+	secondary={secondary}
+	secondary-tone={secondaryTone}
 	label={label}
 	reading={reading}
 	note={note}

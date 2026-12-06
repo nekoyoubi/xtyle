@@ -1,4 +1,5 @@
 import { escapeAttr } from "../escape.js";
+import { partList } from "../part-states.js";
 import { renderIcon } from "../../../icons";
 
 interface OpsBuilder {
@@ -45,7 +46,7 @@ function tabHtml(tab: NavTab, active: boolean): string {
 			? `<span class="xtyle-bottom-nav__badge" part="badge">${escapeAttr(String(tab.badge))}</span>`
 			: "";
 	return (
-		`<button type="button" class="xtyle-bottom-nav__item" part="item" role="tab"` +
+		`<button type="button" class="xtyle-bottom-nav__item" part="${partList("item", { selected: active })}" role="tab"` +
 		` data-value="${escapeAttr(tab.value)}" aria-selected="${active ? "true" : "false"}"` +
 		// INFO: roving tabindex — the bar is one tab stop and arrows move within it, so a keyboard user isn't
 		// trapped tabbing past every section to leave the nav

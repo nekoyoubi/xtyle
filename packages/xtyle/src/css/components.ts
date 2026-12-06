@@ -39,6 +39,7 @@ import { radioCss } from "./components/radio.js";
 import { selectCss } from "./components/select.js";
 import { textareaCss } from "./components/textarea.js";
 import { formGroupCss } from "./components/form-group.js";
+import { frameCss } from "./components/frame.js";
 import { headingCss } from "./components/heading.js";
 import { textCss } from "./components/text.js";
 import { separatorCss } from "./components/separator.js";
@@ -81,6 +82,8 @@ import { eyebrowCss } from "./components/eyebrow.js";
 import { cardLinkCss } from "./components/card-link.js";
 import { tocCss } from "./components/toc.js";
 import { kbdCss } from "./components/kbd.js";
+import { hintBarCss } from "./components/hint-bar.js";
+import { keyboardCss } from "./components/keyboard.js";
 import { numberFormatCss } from "./components/number-format.js";
 import { iconCss } from "./components/icon.js";
 import { imageCss } from "./components/image.js";
@@ -115,6 +118,7 @@ const hostDisplayCss = [
 	"xtyle-dot { display: inline-flex; align-items: center; justify-content: center; line-height: 0; vertical-align: middle; }",
 	"xtyle-ribbon { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 1; }",
 	"xtyle-form-group { display: block; }",
+	"xtyle-frame { display: block; position: relative; }",
 	"xtyle-cluster { display: block; } xtyle-cluster[inline] { display: inline-block; }",
 	"xtyle-stack { display: block; } xtyle-stack[inline] { display: inline-block; }",
 	"xtyle-grid { display: block; } xtyle-grid[inline] { display: inline-block; }",
@@ -126,6 +130,8 @@ const hostDisplayCss = [
 	"xtyle-panel { display: block; } xtyle-panel[fill] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }",
 	"xtyle-section { display: block; }",
 	"xtyle-kbd { display: inline-block; }",
+	"xtyle-hint-bar { display: block; }",
+	"xtyle-keyboard { display: inline-block; }",
 	"xtyle-number-format { display: inline; }",
 	"xtyle-icon { display: inline-flex; }",
 	"xtyle-image { display: block; }",
@@ -222,6 +228,7 @@ const componentLayers: string = [
 	selectCss,
 	textareaCss,
 	formGroupCss,
+	frameCss,
 	headingCss,
 	textCss,
 	separatorCss,
@@ -264,6 +271,8 @@ const componentLayers: string = [
 	cardLinkCss,
 	tocCss,
 	kbdCss,
+	hintBarCss,
+	keyboardCss,
 	numberFormatCss,
 	iconCss,
 	imageCss,

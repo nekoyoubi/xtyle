@@ -47,13 +47,18 @@
     const widest = Math.max(0, ...clipped.map((label) => label.length)) * CHAR_WIDTH;
     return { pad: Math.max(minPad, Math.min(maxPad, Math.ceil(widest + LABEL_GAP))), labels: clipped };
   }
-  function axisLabel(attrs, x, axisY, label, angle) {
+  function labelContent(shown, full = shown) {
+    const text = escapeAttr(shown);
+    return shown === full ? text : `${text}<title>${escapeAttr(full)}</title>`;
+  }
+  function axisLabel(attrs, x, axisY, label, angle, full = label) {
     const cx = x.toFixed(1);
+    const content = labelContent(label, full);
     if (angle === 0) {
-      return `<text ${attrs} x="${cx}" y="${(axisY + UPRIGHT_OFFSET).toFixed(1)}" text-anchor="middle">${escapeAttr(label)}</text>`;
+      return `<text ${attrs} x="${cx}" y="${(axisY + UPRIGHT_OFFSET).toFixed(1)}" text-anchor="middle">${content}</text>`;
     }
     const y = (axisY + LABEL_GAP).toFixed(1);
-    return `<text ${attrs} x="${cx}" y="${y}" dy="0.32em" text-anchor="end" transform="rotate(${angle} ${cx} ${y})">${escapeAttr(label)}</text>`;
+    return `<text ${attrs} x="${cx}" y="${y}" dy="0.32em" text-anchor="end" transform="rotate(${angle} ${cx} ${y})">${content}</text>`;
   }
 
   // packages/xtyle/src/elements/fragments/bar/mod.ts
@@ -143,7 +148,7 @@
     for (let ci = 0; ci < n; ci++) {
       const bandX = plotX0 + ci * bandW;
       const centerX = bandX + bandW / 2;
-      xLabels.push(axisLabel(`class="xtyle-bar__xtick"`, centerX, plotY1, xLabelLayout.labels[ci] ?? "", xLabelLayout.angle));
+      xLabels.push(axisLabel(`class="xtyle-bar__xtick"`, centerX, plotY1, xLabelLayout.labels[ci] ?? "", xLabelLayout.angle, categories[ci] ?? ""));
       if (stacked) {
         const barW = bandW * 0.6;
         const x = bandX + (bandW - barW) / 2;
@@ -204,7 +209,7 @@
       const bandY = plotY0 + ci * bandH;
       const centerY = bandY + bandH / 2;
       catLabels.push(
-        `<text class="xtyle-bar__ytick" x="${(plotX0 - 8).toFixed(1)}" y="${centerY.toFixed(1)}" dy="0.32em" text-anchor="end">${escapeAttr(sideLabels.labels[ci] ?? "")}</text>`
+        `<text class="xtyle-bar__ytick" x="${(plotX0 - 8).toFixed(1)}" y="${centerY.toFixed(1)}" dy="0.32em" text-anchor="end">${labelContent(sideLabels.labels[ci] ?? "", categories[ci] ?? "")}</text>`
       );
       if (stacked) {
         const barH = bandH * 0.6;

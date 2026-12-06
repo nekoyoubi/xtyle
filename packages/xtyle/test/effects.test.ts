@@ -15,6 +15,9 @@ import {
 	registerEffect,
 	unknownEffects,
 	unknownSpecs,
+	unregisterEffect,
+	unregisterEffects,
+	onEffectsChanged,
 } from "../src/index.js";
 import { bakedAlgorithm } from "../src/baked.js";
 
@@ -308,5 +311,53 @@ describe("the effect tokens an algorithm answers for", () => {
 	it("stays overridable as a plain token, so a theme dials it with no knob", async () => {
 		const register = derive(await bakedAlgorithm("xtyle-default"), { constraints: { "--fx-intensity": "0.2" } });
 		expect(register["--fx-intensity"]).toBe("0.2");
+	});
+});
+
+describe("owned registration", () => {
+	it("stacks an owner over what it displaced and hands it back on unregister", () => {
+		const builtIn = getEffect("glow");
+		registerEffect({ name: "glow", active: "color: red" }, { owner: "theme-x" });
+		registerEffect({ name: "x-only", active: "color: red" }, { owner: "theme-x" });
+		expect(getEffect("glow")?.active).toBe("color: red");
+		expect(unregisterEffects("theme-x")).toEqual({ effects: ["glow", "x-only"], conditions: [] });
+		expect(getEffect("glow")).toBe(builtIn);
+		expect(getEffect("x-only")).toBeUndefined();
+	});
+
+	it("replaces an owner's own earlier registration rather than stacking on it", () => {
+		registerEffect({ name: "twice", active: "color: red" }, { owner: "o" });
+		registerEffect({ name: "twice", active: "color: blue" }, { owner: "o" });
+		unregisterEffects("o");
+		expect(getEffect("twice")).toBeUndefined();
+	});
+
+	it("takes a whole name out with unregisterEffect, or only one owner's layer", () => {
+		registerEffect({ name: "gone", active: "color: red" });
+		registerEffect({ name: "gone", active: "color: blue" }, { owner: "o" });
+		expect(unregisterEffect("gone", { owner: "o" })).toBe(true);
+		expect(getEffect("gone")?.active).toBe("color: red");
+		expect(unregisterEffect("gone")).toBe(true);
+		expect(getEffect("gone")).toBeUndefined();
+		expect(unregisterEffect("gone")).toBe(false);
+	});
+
+	it("keeps a displaced name in its original place in the library", () => {
+		const before = listEffects().map((each) => each.name);
+		registerEffect({ name: "glow", active: "color: red" }, { owner: "o" });
+		expect(listEffects().map((each) => each.name)).toEqual(before);
+		unregisterEffects("o");
+	});
+
+	it("tells a listener when the library changes", () => {
+		let calls = 0;
+		const stop = onEffectsChanged(() => calls++);
+		registerEffect({ name: "noisy", active: "color: red" }, { owner: "o" });
+		unregisterEffects("o");
+		unregisterEffects("o");
+		stop();
+		registerEffect({ name: "noisy", active: "color: red" }, { owner: "o" });
+		unregisterEffects("o");
+		expect(calls).toBe(2);
 	});
 });

@@ -3,20 +3,28 @@ import List from "@xtyle/astro/List.astro";
 import Stack from "@xtyle/astro/Stack.astro";
 import Heading from "@xtyle/astro/Heading.astro";
 import Text from "@xtyle/astro/Text.astro";
+import type { ListItem } from "@xtyle/core/markup";
 
-const plans = [
+const plans: ListItem[] = [
 	{ value: "starter", label: "Starter", lead: "circle", trail: "$0" },
 	{ value: "pro", label: "Pro", lead: "check", trail: "$12", selected: true },
 	{ value: "team", label: "Team", lead: "folder", trail: "$40" },
 ];
 
-const files = [
+const files: ListItem[] = [
 	{ value: "readme", label: "README.md", lead: "folder", actions: [{ id: "delete", label: "Delete", icon: "close" }] },
 	{ value: "index", label: "index.ts", lead: "folder", actions: [{ id: "delete", label: "Delete", icon: "close" }] },
 	{ value: "styles", label: "styles.css", lead: "folder", actions: [{ id: "delete", label: "Delete", icon: "close" }] },
 ];
 
-const settings = [
+const upgrades: ListItem[] = [
+	{ value: "forge", label: "Forge", description: "Opens metalworking", lead: { name: "anvil--hex-c1--bolt-s50-cf", colors: "skittles" }, rating: { value: 3, max: 3, icon: "slant" } },
+	{ value: "edge", label: "Tempered edge", description: "Sharper blades", lead: { name: "edge--hex-c2", colors: "skittles" }, indent: 1, rating: { value: 1, max: 3, open: 1, icon: "slant" } },
+	{ value: "guard", label: "Reinforced guard", description: "Needs Tempered edge 2", lead: { name: "guard--hex-c3", colors: "skittles" }, indent: 1, unavailable: true, rating: { value: 0, max: 3, locked: 3, icon: "slant" } },
+	{ value: "master", label: "Masterwork", description: "Needs Reinforced guard", lead: { name: "master--hex-c4", colors: "skittles" }, indent: 2, unavailable: true, rating: { value: 0, max: 1, locked: 1, icon: "slant" } },
+];
+
+const settings: ListItem[] = [
 	{ value: "play", label: "Play", heading: true },
 	{ value: "speed", label: "Text speed", trail: "Fast" },
 	{ value: "music", label: "Music", checked: true },
@@ -28,13 +36,13 @@ const settings = [
 	{ value: "reset", label: "Reset settings" },
 ];
 
-const saves = [
+const saves: ListItem[] = [
 	{ value: "slot-1", label: "Slot 1", description: "Harbor district, day 12", trail: ["3h 40m", "Lv 14"], badge: { text: "latest", tone: "success" } },
 	{ value: "slot-2", label: "Slot 2", description: "Northern pass, day 9", trail: ["2h 05m", "Lv 9"] },
 	{ value: "slot-3", label: "Slot 3", description: "Old mine, day 31", trail: ["11h 12m", "Lv 27"], badge: [{ text: "locked", tone: "warn" }, "backup"] },
 ];
 
-const pause = [
+const pause: ListItem[] = [
 	{ value: "resume", label: "Resume", accelerator: "r" },
 	{ value: "options", label: "Options", accelerator: "o" },
 	{ value: "break", label: "", separator: true },
@@ -42,13 +50,14 @@ const pause = [
 	{ value: "quit", label: "Quit", accelerator: "q", variant: "outline", tone: "danger" },
 ] as const;
 
-const shop = [
+const shop: ListItem[] = [
 	{ value: "rope", label: "Rope", trail: "12g" },
 	{ value: "lantern", label: "Lantern", trail: "40g" },
 	{ value: "map", label: "Old map", trail: "250g", trailTone: "danger" },
+	{ value: "pack", label: "Travel pack", trail: [{ text: "90g", tone: "danger" }, "owned 1"] },
 ];
 
-const nav = [
+const nav: ListItem[] = [
 	{ value: "overview", label: "Overview", lead: "eye" },
 	{ value: "install", label: "Install", lead: "gear" },
 	{ value: "search", label: "Search the docs", lead: "search", trail: "⌘K" },
@@ -82,7 +91,8 @@ const nav = [
 		<Text size="sm" tone="muted">
 			An item with <code>heading: true</code> opens a labelled section; the cursor passes over it. An
 			item with <code>checked</code> is a toggle row that leads with a check and announces its state, in
-			whatever words <code>checkedLabel</code> and <code>uncheckedLabel</code> give it. A
+			whatever words <code>checkedLabel</code> and <code>uncheckedLabel</code> give it. When any row is a
+			toggle, the others keep the check's space, so every label starts at the same edge. A
 			<code>tone</code> on a heading paints its whole section, and on an item paints that row.
 		</Text>
 		<List label="Settings" interaction="navigational" items={settings} checkedLabel="on" uncheckedLabel="off" />
@@ -112,12 +122,22 @@ const nav = [
 		<Text size="sm" tone="muted">
 			A <code>variant</code> fills or rings a row in its tone, an <code>accelerator</code> underlines the key
 			that takes it, a <code>separator</code> breaks a list without a heading, and <code>trailTone</code>
-			inks only the trailing fields, like a price the player cannot afford.
+			inks only the trailing fields, like a price the player cannot afford. A field written as
+			<code>{"{ text, tone }"}</code> inks just that field, so the price can warn while the count beside it
+			stays plain.
 		</Text>
 		<div class="demo__row">
 			<List label="Paused" interaction="navigational" items={pause} />
 			<List label="Shop" interaction="navigational" items={shop} />
 		</div>
+	</section>
+
+	<section class="demo__group">
+		<Heading level={2} size="sm" tone="muted">An upgrade tree: indent, rank pips, and unavailable rows</Heading>
+		<Text size="sm" tone="muted">
+			<code>indent</code> nests a row under the one before it, <code>rating</code> draws its ranks, and <code>unavailable</code> dims a row the cursor can still rest on to read what it needs.
+		</Text>
+		<List label="Upgrades" interaction="selectable" selection="single" items={upgrades} />
 	</section>
 
 	<section class="demo__group">

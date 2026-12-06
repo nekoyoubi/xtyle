@@ -263,6 +263,9 @@ export const markdownManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--fg-heading",
+		"--cursor-action",
+		"--cursor-default",
 		"--accent",
 		"--accent-text",
 		"--bg-1",

@@ -254,6 +254,9 @@ export const dockZoneManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-grab",
+		"--cursor-grabbing",
 		"--accent",
 		"--accent-2",
 		"--accent-3",

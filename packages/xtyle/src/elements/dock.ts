@@ -4,6 +4,7 @@ import { dockHostCss, type DockSide } from "../markup/index.js";
 import { FragmentHost } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/dock/source.generated.js";
 import { resolveOptionalTone, resolveVocab, DOCK_SIDES, SIZES, resolveOptionalVocab, DOCK_EDGE_WIDTHS } from "../vocab.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 
 export class XtyleDock extends XtyleElement {
 	protected override get styleMode(): StyleMode {
@@ -103,6 +104,7 @@ export class XtyleDock extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("aria-label") && !this.getAttribute("aria-labelledby")) {
 			console.warn(
 				"xtyle-dock: a dock has no accessible name. Provide a `label` or `aria-label` so multiple docks are distinguishable.",

@@ -51,7 +51,7 @@ xtyle-tour-step[hidden] {
 	border: var(--border-thin) solid transparent;
 	font: inherit;
 	font-weight: var(--weight-semibold);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: background var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 .xtyle-tour__back[hidden],

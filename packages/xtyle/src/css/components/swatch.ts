@@ -32,7 +32,7 @@ export const swatchCss = `
 .xtyle-swatch--sm { font-size: var(--text-xs); }
 .xtyle-swatch--lg { font-size: var(--text-lg); }
 .xtyle-swatch--interactive {
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	border: none;
 	background: none;
 	padding: 0;

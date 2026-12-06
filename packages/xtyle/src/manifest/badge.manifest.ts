@@ -9,7 +9,10 @@ const htmlExample = `<xtyle-badge variant="soft" tone="accent">New</xtyle-badge>
 
 <xtyle-badge tone="info" count="12">Notifications</xtyle-badge>
 
-<xtyle-badge variant="soft" tone="purple" removable remove-label="Remove tag">design</xtyle-badge>
+<xtyle-badge variant="soft" tone="purple" removable remove-label="Remove tag" id="tag-design">design</xtyle-badge>
+<script>
+	document.getElementById("tag-design").addEventListener("remove", (event) => event.currentTarget.remove());
+</script>
 
 <span class="xtyle-dot xtyle-dot--success" role="img" aria-label="Online"></span>`;
 
@@ -184,7 +187,7 @@ export const badgeManifest: ComponentManifest = {
 			name: "removable",
 			type: "boolean",
 			default: "false",
-			description: "Adds a dismiss `×` button. html/svelte wire it to fire `onremove`; Astro emits static markup you wire yourself.",
+			description: "Adds a dismiss `×` button. Pressing it fires a `remove` event (`onremove` in Svelte); the badge stays put until you drop it.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -200,6 +203,9 @@ export const badgeManifest: ComponentManifest = {
 			description: "Handler invoked when the dismiss button is activated.",
 			bindings: ["svelte"],
 		},
+	],
+	events: [
+		{ name: "remove", description: "The dismiss `×` was pressed. The badge stays put; drop it from your own list.", bindings: ["html", "svelte", "astro"] },
 	],
 	variants: [
 		{
@@ -260,6 +266,7 @@ export const badgeManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--font-sans",
 		"--text-xs",
 		"--text-sm",

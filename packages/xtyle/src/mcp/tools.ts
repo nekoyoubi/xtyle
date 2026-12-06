@@ -315,7 +315,7 @@ export function registerTools(server: McpServer, buildInfo: ServerBuildInfo): vo
 					.filter((e) => existedAt(e.since, asOf.asOf))
 					.map(shape),
 				conditions,
-				registration: "Last-wins on the name: registerEffect / registerCondition replace a name or extend the set, built-ins first, so an addon re-points one effect without restating the rest.",
+				registration: "Last-wins on the name: registerEffect / registerCondition replace a name or extend the set, built-ins first, so an addon re-points one effect without restating the rest. Pass { owner } to stack a registration over what it replaced; unregisterEffects(owner) takes back everything that owner registered and restores what it displaced, and unregisterEffect(name) drops a name outright.",
 			});
 		},
 	);

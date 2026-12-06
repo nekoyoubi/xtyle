@@ -12,6 +12,15 @@ const circularToneRules = TONES.map(
 }`,
 ).join("\n");
 
+const fillToneRules = TONES.map(
+	(t) => `.xtyle-progress--${t} {
+	--xtyle-progress-fill: var(--${t});
+}
+.xtyle-progress--secondary-${t} {
+	--xtyle-progress-secondary: var(--${t});
+}`,
+).join("\n");
+
 const colorizeToneRules = TONES.map(
 	(t) => `.xtyle-progress--colorize-value.xtyle-progress--${t} .xtyle-progress__value {
 	color: var(--${t});
@@ -101,6 +110,40 @@ export const progressCss = `
 	transition: width var(--duration-base) var(--ease-emphasized);
 }
 ${linearToneRules}
+${fillToneRules}
+.xtyle-progress--linear .xtyle-progress__secondary {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 0%;
+	border-radius: inherit;
+	background: var(--xtyle-progress-secondary, color-mix(in oklch, var(--xtyle-progress-fill, var(--accent)) 40%, transparent));
+	transition: width var(--duration-base) var(--ease-emphasized);
+}
+.xtyle-progress--linear.xtyle-progress--loss .xtyle-progress__secondary {
+	background: repeating-linear-gradient(
+		-45deg,
+		var(--xtyle-progress-secondary, var(--danger)) 0 var(--space-1),
+		transparent var(--space-1) calc(var(--space-1) * 2)
+	);
+}
+.xtyle-progress--circular .xtyle-progress__secondary {
+	fill: none;
+	stroke: var(--xtyle-progress-secondary, color-mix(in oklch, var(--xtyle-progress-fill, var(--accent)) 40%, transparent));
+	stroke-linecap: round;
+	stroke-width: var(--xtyle-progress-stroke, 4);
+	transition: stroke-dashoffset var(--duration-base) var(--ease-emphasized);
+}
+.xtyle-progress--circular.xtyle-progress--loss .xtyle-progress__secondary {
+	stroke: var(--xtyle-progress-secondary, color-mix(in oklch, var(--danger) 70%, transparent));
+}
+.xtyle-progress--circular.xtyle-progress--butt .xtyle-progress__secondary {
+	stroke-linecap: butt;
+}
+.xtyle-progress--linear.xtyle-progress--vertical .xtyle-progress__secondary {
+	inset: auto 0 0 0;
+	width: auto;
+	height: 0%;
+}
 .xtyle-progress__value {
 	flex: none;
 	font-size: var(--text-sm);
@@ -154,10 +197,12 @@ ${linearToneRules}
 	stroke-width: var(--xtyle-progress-stroke, 4);
 }
 .xtyle-progress--circular.xtyle-progress--sm .xtyle-progress__track-ring,
+.xtyle-progress--circular.xtyle-progress--sm .xtyle-progress__secondary,
 .xtyle-progress--circular.xtyle-progress--sm .xtyle-progress__indicator {
 	stroke-width: var(--xtyle-progress-stroke, 3);
 }
 .xtyle-progress--circular.xtyle-progress--lg .xtyle-progress__track-ring,
+.xtyle-progress--circular.xtyle-progress--lg .xtyle-progress__secondary,
 .xtyle-progress--circular.xtyle-progress--lg .xtyle-progress__indicator {
 	stroke-width: var(--xtyle-progress-stroke, 5);
 }

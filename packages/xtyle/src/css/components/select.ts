@@ -21,7 +21,7 @@ export const selectCss = `
 	appearance: none;
 	width: 100%;
 	font-family: inherit;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	padding-right: var(--space-7);
 }
 .xtyle-select__field::-ms-expand { display: none; }
@@ -62,7 +62,7 @@ export const selectCss = `
 	color: var(--danger);
 }
 .xtyle-select__field:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 .xtyle-select__field:disabled + .xtyle-select__chevron {
 	color: var(--fg-disabled);

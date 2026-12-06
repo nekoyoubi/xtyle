@@ -1,4 +1,5 @@
 import { escapeAttr } from "../escape.js";
+import { partList } from "../part-states.js";
 import { renderIcon } from "../../../icons";
 
 interface OpsBuilder {
@@ -135,7 +136,7 @@ function dotsRail(b: CarouselBindings): string {
 	for (let i = 0; i < count(b); i++) {
 		const isActive = i === active(b);
 		out +=
-			`<button type="button" class="${dotClass(isActive)}" part="dot" data-dot="${uid(b)}-${i}" data-index="${i}" ` +
+			`<button type="button" class="${dotClass(isActive)}" part="${partList("dot", { selected: isActive })}" data-dot="${uid(b)}-${i}" data-index="${i}" ` +
 			`role="tab" aria-selected="${isActive ? "true" : "false"}" aria-label="Go to slide ${i + 1}"></button>`;
 	}
 	return `${out}</div>`;
@@ -178,6 +179,7 @@ hooks.fragment.update("carousel", (bindings, ops) => {
 		const isActive = i === active(bindings);
 		ops.setAttr(`[data-dot="${uid(bindings)}-${i}"]`, "class", dotClass(isActive));
 		ops.setAttr(`[data-dot="${uid(bindings)}-${i}"]`, "aria-selected", isActive ? "true" : "false");
+		ops.setAttr(`.xtyle-carousel__dot[data-dot="${uid(bindings)}-${i}"]`, "part", partList("dot", { selected: isActive }));
 	}
 });
 

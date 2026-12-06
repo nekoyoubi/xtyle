@@ -105,6 +105,9 @@ const events = component.events ?? [];
 const methods = component.methods ?? [];
 const exposedParts = component.exposedParts ?? [];
 const hasExposedParts = exposedParts.length > 0;
+const partStates = component.partStates ?? {};
+const anatomyNames = new Set(component.anatomy.map((part) => part.name));
+const unlistedPartStates = Object.entries(partStates).filter(([name]) => !anatomyNames.has(name));
 const anatomyNote =
 	component.render === "light"
 		? "The named parts that make up the component, with their selectors. This one renders light DOM, so the selector is the handle and ::part() does not apply."
@@ -388,6 +391,14 @@ const crumbs = [
 										tone="muted"
 										set:html={renderMarkdownInline(part.description)}
 									/>
+									{partStates[part.name] && (
+										<Cluster gap={1} align="center">
+											<Text size="sm" tone="muted">States</Text>
+											{partStates[part.name]!.map((state) => (
+												<Badge tone="accent" size="sm" class="ref-selector">{`::part(${part.name} ${state})`}</Badge>
+											))}
+										</Cluster>
+									)}
 									{part.tokens && part.tokens.length > 0 && (
 										<Cluster gap={1}>
 											{part.tokens.map((t) => (
@@ -396,6 +407,16 @@ const crumbs = [
 										</Cluster>
 									)}
 								</Stack>
+							</Card>
+						))}
+						{unlistedPartStates.map(([name, states]) => (
+							<Card compact>
+								<Cluster gap={1} align="center">
+									<Text weight="semibold" class="ref-def__name">{name}</Text>
+									{states.map((state) => (
+										<Badge tone="accent" size="sm" class="ref-selector">{`::part(${name} ${state})`}</Badge>
+									))}
+								</Cluster>
 							</Card>
 						))}
 					</Stack>

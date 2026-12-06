@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 import { escapeSelectorValue } from "../selector-escape.js";
 import { linearNav } from "../../collection/nav-reducer.js";
 import { stepKey } from "../../collection/roving.js";
@@ -179,8 +180,8 @@ function buildNodes(
 			// INFO: title is supplementary; `label` stays the accessible name, so title never announces.
 			const titleAttr = node.title ? ` title="${escapeAttr(node.title)}"` : "";
 			const rowOpen = isLink
-				? `<a class="xtyle-tree__row" part="row" href="${escapeAttr(node.href as string)}" tabindex="-1" data-value="${escapeAttr(value)}"${disabledData}${titleAttr} style="--tree-level: ${level}">`
-				: `<div class="${rowClass}" part="row" data-value="${escapeAttr(value)}"${disabledData}${staticData}${titleAttr} style="--tree-level: ${level}">`;
+				? `<a class="xtyle-tree__row" part="${partList("row", { selected, expanded: hasChildren && open, disabled })}" href="${escapeAttr(node.href as string)}" tabindex="-1" data-value="${escapeAttr(value)}"${disabledData}${titleAttr} style="--tree-level: ${level}">`
+				: `<div class="${rowClass}" part="${partList("row", { selected, expanded: hasChildren && open, disabled })}" data-value="${escapeAttr(value)}"${disabledData}${staticData}${titleAttr} style="--tree-level: ${level}">`;
 			const rowClose = isLink ? "</a>" : "</div>";
 			const trailing = treeTrailing(node, value, isLink);
 			const group = hasChildren
@@ -223,6 +224,8 @@ hooks.fragment.update("tree", (bindings, ops) => {
 			const sel = `[role="treeitem"][data-value="${escapeSelectorValue(value)}"]`;
 			ops.setAttr(sel, "aria-selected", String(value === selected));
 			ops.setAttr(sel, "tabindex", value === roving ? "0" : "-1");
+			const rowOpen = hasChildren && isExpanded(node, hasChildren, expanded);
+			ops.setAttr(`.xtyle-tree__row[data-value="${escapeSelectorValue(value)}"]`, "part", partList("row", { selected: value === selected, expanded: rowOpen, disabled: node.disabled ?? false }));
 			if (hasChildren) {
 				const open = isExpanded(node, hasChildren, expanded);
 				const locked = (node.locked ?? false) && hasChildren;

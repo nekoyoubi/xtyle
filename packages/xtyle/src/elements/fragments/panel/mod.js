@@ -13,24 +13,74 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
-  // packages/xtyle/src/vocab.ts
-  var TONES = ["accent", "neutral", "danger", "success", "warn", "info"];
-  var ACCENT_VARIANTS = ["accent-2", "accent-3", "accent-4"];
-  var HUES = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-    "brown",
-    "pink",
-    "cyan",
-    "gray",
-    "white",
-    "black"
-  ];
-  var FULL_TONES = [...TONES, ...ACCENT_VARIANTS, ...HUES];
+  // packages/xtyle/src/frames/svg.ts
+  function attr(value) {
+    return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+  function number(value) {
+    return String(Math.round(value * 100) / 100);
+  }
+  function pathStyle(layer) {
+    const parts = [`fill:${layer.fill ?? "none"}`];
+    if (layer.stroke) {
+      parts.push(`stroke:${layer.stroke}`, `stroke-width:${number(layer.width ?? 1)}`);
+      if (layer.join) parts.push(`stroke-linejoin:${layer.join}`);
+      if (layer.cap) parts.push(`stroke-linecap:${layer.cap}`);
+    }
+    if (layer.opacity !== void 0 && layer.opacity < 1) parts.push(`opacity:${number(Math.max(0, layer.opacity))}`);
+    return parts.join(";");
+  }
+  function frameSvg(drawing, width, height, options = {}) {
+    const paths = drawing.layers.filter((layer) => layer.type === "path" && layer.d !== "");
+    if (paths.length === 0 || width <= 0 || height <= 0) return "";
+    const bleed = Math.max(0, Math.ceil(drawing.bleed));
+    const w = width + bleed * 2;
+    const h = height + bleed * 2;
+    const classes = ["xtyle-frame__art", options.className].filter(Boolean).join(" ");
+    const body2 = paths.map((layer) => `<path d="${attr(layer.d)}" style="${attr(pathStyle(layer))}"></path>`).join("");
+    return `<svg class="${attr(classes)}"${options.part ? ` part="${attr(options.part)}"` : ""} aria-hidden="true" focusable="false" width="${number(w)}" height="${number(h)}" viewBox="${number(-bleed)} ${number(-bleed)} ${number(w)} ${number(h)}" style="left:${number(-bleed)}px;top:${number(-bleed)}px">${body2}</svg>`;
+  }
+
+  // packages/xtyle/src/elements/fragments/frame-art.ts
+  function px(value) {
+    return `${Math.round(value * 100) / 100}px`;
+  }
+  function patch(layer) {
+    const attrs = [
+      `src="${escapeAttr(layer.src)}"`,
+      `slice="${escapeAttr(layer.slice)}"`,
+      `width="${escapeAttr(layer.width)}"`,
+      `outset="${escapeAttr(layer.outset)}"`,
+      `repeat="${escapeAttr(layer.repeat)}"`,
+      layer.fill ? "fill" : "",
+      layer.tint ? `tint="${escapeAttr(layer.tint)}"` : ""
+    ].filter(Boolean).join(" ");
+    return `<xtyle-nine-patch class="xtyle-frame__patch" aria-hidden="true" ${attrs}></xtyle-nine-patch>`;
+  }
+  function frameArtHtml(b) {
+    const drawing = b.drawing;
+    if (!b.measured || !drawing) {
+      return b.fallback ? `<span class="xtyle-frame__fallback" aria-hidden="true" style="${escapeAttr(b.fallback)}"></span>` : "";
+    }
+    const patches = drawing.layers.filter((layer) => layer.type === "nine-patch").map(patch);
+    return patches.join("") + frameSvg(drawing, b.width ?? 0, b.height ?? 0);
+  }
+  var INSET_SIDES = ["top", "right", "bottom", "left"];
+  function frameInsetStyle(insets) {
+    return INSET_SIDES.map((side, at) => `--_frame-${side}: ${px(insets[at] ?? 0)}`).join("; ");
+  }
+  function wornPaddingStyle(frame, framePadding) {
+    return frame && framePadding !== "none" ? frameInsetStyle(frame.drawing?.padding ?? [0, 0, 0, 0]) : "";
+  }
+  function frameRectStyle(rect) {
+    if (!rect) return "";
+    return `left: ${px(rect.x)}; top: ${px(rect.y)}; width: ${px(rect.width)}; height: ${px(rect.height)}`;
+  }
+  function frameTitleStyle(title) {
+    if (!title) return "";
+    const justify = title.align === "start" ? "flex-start" : title.align === "end" ? "flex-end" : "center";
+    return `${frameRectStyle(title)}; color: ${title.color}; justify-content: ${justify}; padding: 0 ${px(title.padding)}`;
+  }
 
   // packages/xtyle/src/icons.ts
   var stroke = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -133,13 +183,16 @@
       "xtyle-panel",
       variant !== "default" && `xtyle-panel--${variant}`,
       b.scrollable && "xtyle-panel--scroll",
-      b.fill && "xtyle-panel--fill"
+      b.fill && "xtyle-panel--fill",
+      b.frame && !isCollapsible(b) && "xtyle-panel--framed",
+      b.frame?.titled && !isCollapsible(b) && "xtyle-panel--frame-titled",
+      b.frame && !isCollapsible(b) && b.framePadding === "none" && "xtyle-panel--frame-unpadded"
     ].filter(Boolean).join(" ");
   }
   function body(b) {
     const bodyAttrs = b.scrollable ? ` tabindex="0" role="region" aria-label="${escapeAttr(b.heading || b.label || "Scrollable content")}"` : "";
-    const footer = b.hasFooter ? `<div class="xtyle-panel__footer" part="footer"><slot name="footer"></slot></div>` : "";
-    return `<div class="xtyle-panel__body" part="body"${bodyAttrs}><slot></slot></div>` + footer;
+    const footer = b.hasFooter ? `<div class="xtyle-panel__footer" part="footer" data-slot="footer"><slot name="footer"></slot></div>` : "";
+    return `<div class="xtyle-panel__body" part="body"${bodyAttrs} data-slot><slot></slot></div>` + footer;
   }
   function inner(b) {
     const uid = b.titleId ?? "xtyle-panel";
@@ -148,9 +201,17 @@
       return `<div class="xtyle-panel__header xtyle-panel__header--toggle" part="header"><button class="xtyle-panel__toggle" part="toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeAttr(uid)}-region">${marker(b)}<span class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}">${escapeHtml(b.heading ?? "")}</span></button>${ACTIONS_SLOT}</div><div class="xtyle-panel__collapse" part="collapse" id="${escapeAttr(uid)}-region" role="region" aria-labelledby="${escapeAttr(uid)}"${b.open ? "" : " hidden"}>${body(b)}</div>`;
     }
     const tag = `h${level(b)}`;
-    const headingHtml = b.heading ? `<${tag} class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}">${escapeHtml(b.heading)}</${tag}>` : "";
+    const headingText = b.frame?.titled ? `<span class="xtyle-panel__title-text" data-panel-title-text>${escapeHtml(b.heading ?? "")}</span>` : escapeHtml(b.heading ?? "");
+    const headingHtml = b.heading ? `<${tag} class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}"${frameTitle(b) ? ` style="${escapeAttr(frameTitle(b))}"` : ""}>${headingText}</${tag}>` : "";
     const header = hasHeader(b) ? `<header class="xtyle-panel__header" part="header">${headingHtml}<span class="xtyle-panel__spacer" part="spacer"></span>${ACTIONS_SLOT}</header>` : "";
-    return `${header}${body(b)}`;
+    const frame = b.frame ? `<span class="xtyle-panel__frame xtyle-frame__layer" part="frame" aria-hidden="true" data-panel-frame>${frameArtHtml(b.frame)}</span>` : "";
+    return `${frame}${header}${body(b)}`;
+  }
+  function frameTitle(b) {
+    return b.frame?.titled && b.frame.measured ? frameTitleStyle(b.frame.drawing?.title) : "";
+  }
+  function frameSurface(b) {
+    return isCollapsible(b) ? "" : wornPaddingStyle(b.frame, b.framePadding);
   }
   function applyName(bindings, ops) {
     const uid = bindings.titleId ?? "xtyle-panel";
@@ -161,12 +222,18 @@
   }
   hooks.fragment.mount("panel", (bindings, ops) => {
     ops.setAttr(".xtyle-panel", "class", panelClass(bindings));
+    ops.setAttr(".xtyle-panel", "style", frameSurface(bindings));
     applyName(bindings, ops);
     ops.replaceChildren("[data-panel]", inner(bindings));
   });
   hooks.fragment.update("panel", (bindings, ops) => {
     ops.setAttr(".xtyle-panel", "class", panelClass(bindings));
     applyName(bindings, ops);
+    if (bindings.frame && !isCollapsible(bindings)) {
+      ops.setAttr(".xtyle-panel", "style", frameSurface(bindings));
+      ops.replaceChildren(".xtyle-panel__frame", frameArtHtml(bindings.frame));
+      ops.setAttr(".xtyle-panel__title", "style", frameTitle(bindings));
+    }
     if (isCollapsible(bindings)) {
       const open = bindings.open === true;
       ops.setAttr(".xtyle-panel__toggle", "aria-expanded", String(open));

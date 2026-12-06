@@ -166,7 +166,7 @@ export const imageManifest: ComponentManifest = {
 		},
 		{
 			name: "lightbox",
-			description: "The full-image viewer: an `<xtyle-dialog>` restyled by the `.xtyle-lightbox` host class, so it inherits the dialog's scrim, close button, focus trap, Escape, and body-portal, and stays app-overridable.",
+			description: "The full-image viewer: an `<xtyle-dialog>` restyled by the `.xtyle-lightbox` host class, so it inherits the dialog's scrim, close button, focus trap, Escape, and top-layer placement, and stays app-overridable.",
 			selector: ".xtyle-lightbox",
 			tokens: ["--bg-1"],
 		},
@@ -313,6 +313,7 @@ export const imageManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--bg-1",
 		"--bg-2",
 		"--bg-3",

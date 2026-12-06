@@ -146,7 +146,23 @@ const TONE_GROUPS = [
 			</Stack>
 		</Card>
 	</div>
+	<Stack gap={3}>
+		<Text tone="subtle" size="sm">
+			A card wears a theme frame by name with <code>frame</code>, or the frame its theme targets at <code>card</code>: here a
+			<code>plate</code> cut at two corners, drawn for the card's own box in place of its fill and border.
+		</Text>
+		<Card frame="demo-plate">
+			<Heading slot="header" level={3} size="sm">Quartermaster</Heading>
+			<Text size="sm">Three crates of arrows, one of salt.</Text>
+		</Card>
+	</Stack>
 </Stack>
+
+<script>
+	import { installDemoFrames } from "../../data/demo-frames.ts";
+
+	installDemoFrames();
+</script>
 
 <style>
 	.demo-card :global(code) {

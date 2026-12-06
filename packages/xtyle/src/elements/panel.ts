@@ -4,6 +4,9 @@ import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/panel/source.generated.js";
 import { PANEL_VARIANTS, resolveIntegerIn, resolveVocab } from "../vocab.js";
 import { iconBody } from "../icon-registry.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
+import { FrameWear, readFramePadding, type FramePadding, type WornFrameBindings } from "./frame-wear.js";
+import type { FrameMeasureTargets } from "./frame-measure.js";
 
 type PanelVariant = (typeof PANEL_VARIANTS)[number];
 
@@ -13,14 +16,64 @@ export class XtylePanel extends XtyleElement {
 	private titleId = `xtyle-panel-title-${panelTitleSeq++}`;
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "panel", {
 		applyIntent: (intent, event) => this.applyIntent(intent, event),
+		afterApply: () => this.wear.watch(this.frameTargets()),
 	});
+	private wear = new FrameWear(this, {
+		target: "panel",
+		onChange: () => {
+			if (this.isConnected && this.root.firstChild) this.render();
+		},
+	});
+
+	override connectedCallback(): void {
+		this.wear.connect();
+		super.connectedCallback();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this.wear.disconnect();
+	}
+
+	/** A theme frame to wear, by name. A `slice` frame is drawn as `border-image` by the theme's skin; a procedural
+	 * kind (`titled`, `plate`, `brackets`, or one a mod added) is drawn for the panel's box, a `titled` frame setting
+	 * the heading in its tab. Left out, the panel wears whatever frame the theme targets at `panel`. */
+	get frame(): string {
+		return this.getAttribute("frame") ?? "";
+	}
+	set frame(value: string | null | undefined) {
+		this.reflectString("frame", value);
+	}
+
+	/** Whether a procedural frame pads the panel to clear it. `auto` (the default) holds the content clear of the
+	 * frame; `none` draws the frame and leaves the header, body and footer their own padding. Either way
+	 * `--xtyle-panel-frame-padding` replaces the frame's padding. */
+	get framePadding(): FramePadding {
+		return readFramePadding(this, "panel");
+	}
+	set framePadding(value: FramePadding) {
+		this.setAttribute("frame-padding", value);
+	}
+
+	private frameTargets(): FrameMeasureTargets {
+		return {
+			surface: this.root.querySelector<HTMLElement>(".xtyle-panel"),
+			title: this.root.querySelector<HTMLElement>("[data-panel-title-text]"),
+		};
+	}
+
+	private wornFrame: WornFrameBindings | null = null;
+
+	private worn(): WornFrameBindings | null {
+		return this.variant === "collapsible" ? null : this.wear.bindings(this.frameTargets(), this.heading !== "");
+	}
 
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
 
 	static get observedAttributes(): string[] {
-		return ["heading", "title", "level", "variant", "open", "scroll", "fill", "label", "marker-icon"];
+		return ["heading", "title", "level", "variant", "open", "scroll", "fill", "label", "marker-icon", "frame", "frame-padding"];
 	}
 
 	/** The visible heading. `title` is the HTML global attribute on every element and renders a
@@ -137,6 +190,8 @@ export class XtylePanel extends XtyleElement {
 			label: this.label || null,
 			markerIcon: this.markerIcon,
 			markerBody: iconBody(this.markerIcon) ?? null,
+			frame: this.wornFrame,
+			framePadding: this.framePadding,
 		};
 	}
 
@@ -144,10 +199,11 @@ export class XtylePanel extends XtyleElement {
 	 * header presence, and scrollable body wiring. A change here rebuilds; an `open` toggle on
 	 * a collapsible panel is a cheap patch (aria-expanded + region visibility). */
 	private shapeSignature(): string {
-		return `${this.variant}|${this.level}|${this.hasHeader}|${this.hasFooter}|${this.heading}|${this.scrollable}|${this.label}|${this.markerIcon}`;
+		return `${this.variant}|${this.level}|${this.hasHeader}|${this.hasFooter}|${this.heading}|${this.scrollable}|${this.label}|${this.markerIcon}|${this.wornFrame ? (this.wornFrame.titled ? "titled" : "framed") : ""}`;
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.hasName) {
 			console.warn(
 				"xtyle-panel: no heading, actions, or label — the panel has no accessible name. Provide a `heading` (visible) or `label` (name only) so the region is announced.",
@@ -168,6 +224,7 @@ export class XtylePanel extends XtyleElement {
 	protected override render(): void {
 		this.adoptComponentSheet();
 		this.fragment.ensureScaffold(panelHostCss);
+		this.wornFrame = this.worn();
 		this.fragment.reshapeIfChanged(this.shapeSignature());
 		this.fragment.update(this.bindings);
 		this.warnIfUnnamed();

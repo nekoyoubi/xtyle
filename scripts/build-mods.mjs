@@ -1,7 +1,7 @@
 import { build } from "esbuild";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { buildMod, discoverAlgorithms, modPlugin } from "./algorithms.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -32,18 +32,37 @@ writeFileSync(
 );
 console.log("bundled authoring prelude -> packages/xtyle/src/host/authoring-prelude.generated.ts");
 
-await build({
-	entryPoints: [join(core, "src/batteries.ts")],
-	outfile: join(core, "dist/batteries.js"),
-	bundle: true,
-	format: "esm",
-	platform: "neutral",
-	target: "es2020",
-	external: ["@xtyle/core", "@xtyle/core/*"],
-	legalComments: "none",
-	logLevel: "warning",
-});
-console.log("bundled batteries -> packages/xtyle/dist/batteries.js");
+const siblingDistModules = {
+	name: "sibling-dist-modules",
+	setup(pluginBuild) {
+		const src = join(core, "src");
+		pluginBuild.onResolve({ filter: /^\.\.?\/.*\.js$/ }, (args) => {
+			if (!args.importer.startsWith(src)) return undefined;
+			const target = resolve(dirname(args.importer), args.path);
+			return target.startsWith(src + sep) ? { path: args.path, external: true } : undefined;
+		});
+	},
+};
+
+const bakedEntries = readdirSync(join(core, "src/baked-algorithms"))
+	.filter((name) => name.endsWith(".ts"))
+	.map((name) => `baked-algorithms/${name.slice(0, -3)}`);
+
+for (const entry of [...bakedEntries, "derive", "batteries"]) {
+	await build({
+		entryPoints: [join(core, `src/${entry}.ts`)],
+		outfile: join(core, `dist/${entry}.js`),
+		bundle: true,
+		format: "esm",
+		platform: "neutral",
+		target: "es2020",
+		packages: "external",
+		plugins: [siblingDistModules],
+		legalComments: "none",
+		logLevel: "warning",
+	});
+	console.log(`bundled ${entry} -> packages/xtyle/dist/${entry}.js`);
+}
 
 const bundles = {};
 for (const mod of mods) {

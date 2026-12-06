@@ -17,7 +17,9 @@ const STATUS_WORD: Record<string, string> = {
 
 export class XtyleBadge extends XtyleElement {
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "badge", {
-		applyIntent: () => {},
+		applyIntent: (intent, event) => {
+			if (intent.emit) this.applying(event, () => this.emitOwn(intent.emit!.type, event, intent.emit!.detail));
+		},
 	});
 
 	protected override get styleMode(): StyleMode {

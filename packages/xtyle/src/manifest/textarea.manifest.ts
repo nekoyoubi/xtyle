@@ -253,6 +253,7 @@ export const textareaManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-disabled",
 		"--font-sans",
 		"--font-mono",
 		"--text-sm",

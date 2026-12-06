@@ -206,6 +206,15 @@ const DEFAULT_FONTS = {
 		'"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif',
 } as const;
 
+const CURSORS = {
+	action: "pointer",
+	disabled: "not-allowed",
+	text: "text",
+	grab: "grab",
+	grabbing: "grabbing",
+	default: "default",
+} as const;
+
 const TEXT_LIGHT: OklchColor = { l: 0.98, c: 0, h: 0, alpha: 1 };
 const TEXT_DARK: OklchColor = { l: 0.15, c: 0, h: 0, alpha: 1 };
 const TRUE_WHITE: OklchColor = { l: 1, c: 0, h: 0, alpha: 1 };
@@ -472,6 +481,7 @@ function buildProduces(): { produces: string[]; categories: TokenCategories } {
 
 	for (let i = 0; i <= 3; i++) add(`--fg-${i}`, "color");
 	add("--fg-disabled", "color");
+	add("--fg-heading", "color");
 	add("--placeholder", "color");
 
 	add("--line", "color");
@@ -526,6 +536,7 @@ function buildProduces(): { produces: string[]; categories: TokenCategories } {
 	add("--selection", "color");
 	add("--highlight", "color");
 	add("--selection-cue", "keyword");
+	for (const role of Object.keys(CURSORS)) add(`--cursor-${role}`, "keyword");
 	add("--shadow", "shadow");
 
 	for (const hue of Object.keys(PALETTE_HUES)) {
@@ -1470,6 +1481,7 @@ function buildGraphUncached(preset: PresetDefaults, opts: DeriveOptions): TokenN
 					floor,
 				);
 	lit("--fg-0", formatCss(fg0), refIfPinned("--bg-0", "--fg-0"));
+	lit("--fg-heading", formatCss(fg0), ["--fg-0"]);
 
 	const fgBg0Css = formatCss(bg0);
 	const fg0Contrast = emittedContrast(fg0, fgBg0Css);
@@ -2146,6 +2158,7 @@ function buildGraphUncached(preset: PresetDefaults, opts: DeriveOptions): TokenN
 	lit("--terminal-white", formatCss(terminalAchroma(0.85)), refIfPinned("--bg-0"));
 	lit("--terminal-bright-white", formatCss(terminalAchroma(0.97)), refIfPinned("--bg-0"));
 
+	for (const [role, cursor] of Object.entries(CURSORS)) lit(`--cursor-${role}`, cursor);
 	lit("--font-sans", fonts.sans);
 	lit("--font-mono", fonts.mono);
 	lit("--font-display", fonts.display);

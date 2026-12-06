@@ -380,6 +380,8 @@ export const fieldManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--font-mono",
 		"--text-sm",

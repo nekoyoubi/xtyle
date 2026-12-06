@@ -17,6 +17,7 @@ import {
 	PROGRESS_VALUE_POSITIONS,
 	resolveVocab,
 } from "../vocab.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 
 export type ProgressVariant = (typeof PROGRESS_VARIANTS)[number];
 export type ProgressSize = (typeof PROGRESS_SIZES)[number];
@@ -39,8 +40,17 @@ export class XtyleProgress extends XtyleElement {
 		applyIntent: () => {},
 	});
 
+	protected override get childAttributes(): readonly string[] {
+		return [...super.childAttributes, "below", "tone", "pulse"];
+	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		this.observeChildren();
+	}
+
 	static get observedAttributes(): string[] {
-		return ["variant", "tone", "size", "value", "min", "max", "indeterminate", "show-value", "value-format", "unit", "colorize-value", "value-position", "meter", "ramp", "ramp-mode", "reverse", "track", "thickness", "linecap", "orient", "label", "reading", "note", "aria-label"];
+		return ["variant", "tone", "size", "value", "min", "max", "indeterminate", "show-value", "value-format", "unit", "colorize-value", "value-position", "meter", "ramp", "ramp-mode", "reverse", "track", "thickness", "linecap", "orient", "label", "reading", "note", "aria-label", "aria-valuetext", "secondary", "secondary-tone"];
 	}
 
 	/** The visible caption above the bar. Distinct from `aria-label`, which names the control for a screen
@@ -115,6 +125,19 @@ export class XtyleProgress extends XtyleElement {
 	}
 	set max(value: number) {
 		this.setAttribute("max", String(value));
+	}
+
+	/** A second span, read on the same range as `value`: above it, a pending amount drawn on from the fill in a
+	 * quieter tone; below it, the part that would be lost, hatched, with the fill stopping at it. `null` draws none. */
+	get secondary(): number | null {
+		const raw = this.getAttribute("secondary");
+		if (raw === null || raw === "") return null;
+		const parsed = Number(raw);
+		return Number.isFinite(parsed) ? parsed : null;
+	}
+	set secondary(value: number | null | undefined) {
+		if (value === null || value === undefined) this.removeAttribute("secondary");
+		else this.setAttribute("secondary", String(value));
 	}
 
 	get value(): number {
@@ -352,6 +375,8 @@ export class XtyleProgress extends XtyleElement {
 			track: this.track,
 			thickness: this.thickness,
 			linecap: this.linecap,
+			secondary: this.secondary,
+			secondaryTone: resolveOptionalTone<string>(this.getAttribute("secondary-tone")),
 			orient: this.orient,
 			label: this.getAttribute("label"),
 			reading: this.getAttribute("reading"),
@@ -362,6 +387,7 @@ export class XtyleProgress extends XtyleElement {
 			role: this.ariaRole,
 			ariaLabel: this.accessibleName,
 			ariaLabelledby: this.accessibleName === null ? this.getAttribute("aria-labelledby") : null,
+			ariaValuetext: this.getAttribute("aria-valuetext") ?? (this.reading || null),
 			...(this.ramp ? this.rampBindings(this.ramp) : {}),
 		};
 	}
@@ -390,6 +416,7 @@ export class XtyleProgress extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (this.accessibleName === null && !this.getAttribute("aria-labelledby")) {
 			console.warn(
 				`xtyle-progress: a ${this.ariaRole} has no accessible name. Provide a \`label\` or an \`aria-label\` so it is announced.`,

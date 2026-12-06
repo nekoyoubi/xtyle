@@ -47,7 +47,7 @@ export const themeCardCss = `
 }
 .xtyle-theme-card--interactive {
 	appearance: none;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		border-color var(--duration-fast) var(--ease-standard),
 		background var(--duration-fast) var(--ease-standard);

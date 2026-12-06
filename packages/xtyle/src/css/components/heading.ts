@@ -26,7 +26,7 @@ export const headingCss = `
 	font-size: var(--text-body);
 	font-weight: var(--weight-bold);
 	line-height: var(--leading-tight);
-	color: var(--fg-0);
+	color: var(--fg-heading, var(--fg-0));
 	text-wrap: balance;
 }
 .xtyle-heading--xs {

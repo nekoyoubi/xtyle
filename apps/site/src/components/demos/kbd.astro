@@ -9,6 +9,39 @@ import Text from "@xtyle/astro/Text.astro";
 
 <Stack gap={6}>
 	<Card>
+		<Heading slot="header" level={3} size="sm">Gamepad glyphs</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				One <code>glyph</code> per action, by position; the <code>device</code> the player last touched decides the art.
+			</Text>
+			{
+				(["xbox", "playstation", "generic"] as const).map((device) => (
+					<Cluster gap={2} align="center">
+						<Text size="sm">{device}</Text>
+						{(
+							[
+								"face-south",
+								"face-east",
+								"face-west",
+								"face-north",
+								"bumper-left",
+								"trigger-right",
+								"dpad-up",
+								"stick-left",
+								"stick-right-left",
+								"start",
+								"select",
+							] as const
+						).map((glyph) => (
+							<Kbd device={device} glyph={glyph} size="lg" />
+						))}
+					</Cluster>
+				))
+			}
+		</Stack>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Chords</Heading>
 		<Stack gap={3}>
 			<Cluster gap={1}>

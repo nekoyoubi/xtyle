@@ -37,9 +37,9 @@ export const barCss = `
 .xtyle-bar__bar {
 	rx: 2;
 	transition: opacity var(--duration-fast) var(--ease-standard);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
-.xtyle-bar--selectable .xtyle-bar__bar { cursor: pointer; }
+.xtyle-bar--selectable .xtyle-bar__bar { cursor: var(--cursor-action, pointer); }
 .xtyle-bar__bar:focus-visible {
 	outline: var(--border-thick) solid var(--ring);
 	outline-offset: 1px;

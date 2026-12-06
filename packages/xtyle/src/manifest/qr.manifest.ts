@@ -267,6 +267,7 @@ export const qrManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
 		"--bg-0",
 		"--bg-1",
 		"--fg-0",

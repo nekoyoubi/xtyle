@@ -186,6 +186,23 @@ const TONE_GROUPS = [
 	</Card>
 
 	<Card compact>
+		<Heading slot="header" level={3} size="sm">A pending gain or loss (<code>secondary</code>)</Heading>
+		<Stack gap={4}>
+			<Text size="sm" tone="muted">
+				Above <code>value</code>, <code>secondary</code> draws what's about to be added in a quieter tone. Below it, the fill pulls
+				back and the part that would go is hatched.
+			</Text>
+			<Progress label="Carry weight" reading="34 → 41 kg if you buy the axe" value={34} secondary={41} max={60} class="demo-progress-bar" />
+			<Progress label="Carry weight" reading="34 → 22 kg if you sell the armor" value={34} secondary={22} max={60} class="demo-progress-bar" />
+			<Progress label="Downloaded" reading="Buffered ahead" value={42} secondary={68} tone="info" class="demo-progress-bar" />
+			<Cluster gap={4} align="center">
+				<Progress variant="circular" size="lg" value={55} secondary={75} aria-label="Skill points, 20 staged" />
+				<Progress variant="circular" size="lg" value={55} secondary={30} aria-label="Health, 25 would be lost" tone="success" />
+			</Cluster>
+		</Stack>
+	</Card>
+
+	<Card compact>
 		<Heading slot="header" level={3} size="sm">Value ramp (<code>ramp</code>)</Heading>
 		<Stack gap={5}>
 			<Stack gap={2}>

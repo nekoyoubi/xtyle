@@ -135,6 +135,7 @@ export const headingManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--fg-heading",
 		"--font-display",
 		"--text-xs",
 		"--text-sm",

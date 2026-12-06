@@ -113,7 +113,7 @@ figcaption.xtyle-qr__caption {
 	height: 1.75rem;
 	padding: 0;
 	border: 0;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	color: var(--fg-1);
 	background: transparent;
 	border-radius: var(--radius-md);

@@ -16,7 +16,14 @@ export function parseColor(input: string): OklchColor {
 	};
 }
 
+const toRgb = converter("rgb");
+const GAMUT_EPSILON = 1e-6;
+const withinGamut = (channel: number | undefined): boolean =>
+	channel !== undefined && channel >= -GAMUT_EPSILON && channel <= 1 + GAMUT_EPSILON;
+
 export function gamutClamp(color: OklchColor): OklchColor {
+	const rgb = toRgb({ mode: "oklch", l: color.l, c: color.c, h: color.h });
+	if (withinGamut(rgb.r) && withinGamut(rgb.g) && withinGamut(rgb.b)) return color;
 	const mapped = clampChroma(
 		{ mode: "oklch", l: color.l, c: color.c, h: color.h, alpha: color.alpha },
 		"oklch",

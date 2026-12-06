@@ -17,6 +17,10 @@
 		labelledby?: string;
 		name?: string;
 		placeholder?: string;
+		/** Stepping past `max` comes round to `min`, and past `min` to `max`. Needs both bounds. */
+		wrap?: boolean;
+		/** Text drawn after the number and read with it (`of 12`, `kg`). */
+		suffix?: string;
 		oninput?: (event: Event) => void;
 		onchange?: (event: Event) => void;
 		/** Any other attribute (`title`, `id`, `data-*`, `aria-*`, …) passes through to the element. */
@@ -37,6 +41,8 @@
 		labelledby,
 		name,
 		placeholder,
+		wrap,
+		suffix,
 		oninput,
 		onchange,
 		...rest
@@ -71,6 +77,8 @@
 	labelledby={labelledby || undefined}
 	{name}
 	{placeholder}
+	wrap={wrap || undefined}
+	{suffix}
 	oninput={handleInput}
 	onchange={handleChange}
 ></xtyle-number-input>

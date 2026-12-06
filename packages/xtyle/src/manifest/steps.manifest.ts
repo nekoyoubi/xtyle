@@ -79,6 +79,7 @@ export const stepsManifest: ComponentManifest = {
 			tokens: [],
 		},
 	],
+	partStates: { step: ["current", "done"], marker: ["current", "done"] },
 	props: [
 		{
 			name: "current",
@@ -86,6 +87,13 @@ export const stepsManifest: ComponentManifest = {
 			default: "0",
 			description:
 				"The zero-based index of the current step. Steps before it render as done (checked), the step at it as current (`aria-current=\"step\"`), and steps after it as upcoming.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "steps",
+			type: "(string | { label: string; description?: string })[]",
+			description:
+				"Builds the steps from data instead of an authored `<ol>`: a label, or that with a second line. A JSON attribute or the property; an authored list wins when both are present.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
