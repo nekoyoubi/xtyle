@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { relative } from "node:path";
 import { discoverAlgorithms, discoverPacks, packAlgorithmMods } from "./algorithms.mjs";
 
@@ -17,7 +17,10 @@ const committed = [
 ];
 
 // INFO: batteries.js is gitignored (tsconfig excludes src/batteries.ts from tsc), so its drift can't land in git; reported, never fatal.
-const buildOutputs = ["packages/xtyle/dist/batteries.js"];
+const bakedOutputs = readdirSync("packages/xtyle/src/baked-algorithms")
+	.filter((name) => name.endsWith(".ts"))
+	.map((name) => `packages/xtyle/dist/baked-algorithms/${name.replace(/\.ts$/, ".js")}`);
+const buildOutputs = [...bakedOutputs, "packages/xtyle/dist/derive.js", "packages/xtyle/dist/batteries.js"];
 
 const hashOne = (f) =>
 	existsSync(f) ? createHash("sha256").update(readFileSync(f)).digest("hex") : "absent";

@@ -105,7 +105,7 @@ export const spotlightCss = `
 	color: var(--accent-fg);
 	font: inherit;
 	font-weight: var(--weight-semibold);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: background var(--duration-fast) var(--ease-standard);
 }
 .xtyle-spotlight__close[hidden] {

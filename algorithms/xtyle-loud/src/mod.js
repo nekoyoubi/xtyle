@@ -293,6 +293,14 @@
     mono: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
     display: '"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif'
   };
+  var CURSORS = {
+    action: "pointer",
+    disabled: "not-allowed",
+    text: "text",
+    grab: "grab",
+    grabbing: "grabbing",
+    default: "default"
+  };
   var TEXT_LIGHT = { l: 0.98, c: 0, h: 0, alpha: 1 };
   var TEXT_DARK = { l: 0.15, c: 0, h: 0, alpha: 1 };
   var TRUE_WHITE = { l: 1, c: 0, h: 0, alpha: 1 };
@@ -444,6 +452,7 @@
     for (let i = 0; i <= 3; i++)
       add(`--fg-${i}`, "color");
     add("--fg-disabled", "color");
+    add("--fg-heading", "color");
     add("--placeholder", "color");
     add("--line", "color");
     add("--line-2", "color");
@@ -490,6 +499,8 @@
     add("--selection", "color");
     add("--highlight", "color");
     add("--selection-cue", "keyword");
+    for (const role of Object.keys(CURSORS))
+      add(`--cursor-${role}`, "keyword");
     add("--shadow", "shadow");
     for (const hue of Object.keys(PALETTE_HUES)) {
       add(`--color-${hue}`, "color");
@@ -1070,6 +1081,7 @@
     lit("--surface-overlay-border", formatCss(withAlpha(withLightness(bg0, scheme === "dark" ? bg0.l + 0.25 : bg0.l - 0.2), 0.6)), refIfPinned("--bg-0"));
     const fg0 = pinned["--fg-0"] ? toOklchColor(pinned["--fg-0"]) : extreme ? bestTruePole(formatCss(bg0)) : enforceContrastFloor(withLightness(fgAnchor, scheme === "dark" ? Math.max(fgAnchor.l, 0.9) : Math.min(fgAnchor.l, 0.2)), bg0, scheme, floor);
     lit("--fg-0", formatCss(fg0), refIfPinned("--bg-0", "--fg-0"));
+    lit("--fg-heading", formatCss(fg0), ["--fg-0"]);
     const fgBg0Css = formatCss(bg0);
     const fg0Contrast = emittedContrast(fg0, fgBg0Css);
     const panelRef = surfaceColors[PANEL_REF_INDEX];
@@ -1484,6 +1496,8 @@
     lit("--terminal-bright-black", formatCss(terminalAchroma(0.42)), refIfPinned("--bg-0"));
     lit("--terminal-white", formatCss(terminalAchroma(0.85)), refIfPinned("--bg-0"));
     lit("--terminal-bright-white", formatCss(terminalAchroma(0.97)), refIfPinned("--bg-0"));
+    for (const [role, cursor] of Object.entries(CURSORS))
+      lit(`--cursor-${role}`, cursor);
     lit("--font-sans", fonts.sans);
     lit("--font-mono", fonts.mono);
     lit("--font-display", fonts.display);

@@ -19,7 +19,7 @@ export const pieCss = `
 	stroke: var(--bg-1);
 	stroke-width: 1.5;
 	transition: opacity var(--duration-fast) var(--ease-standard);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 .xtyle-pie__slice:focus-visible {
 	outline: var(--border-thick) solid var(--ring);

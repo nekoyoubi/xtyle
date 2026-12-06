@@ -10,8 +10,8 @@ import { loadFill, loadedFillNames, XtyleBadge, type FillManifest } from "../src
  */
 const squareBadge: { manifest: FillManifest; fragmentSources: Record<string, string> } = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "public-api-badge-square",
 		version: "0.0.1",
 		title: "public-api-badge-square",

@@ -31,13 +31,16 @@ import Empty from "@xtyle/astro/Empty.astro";
 import Eyebrow from "@xtyle/astro/Eyebrow.astro";
 import Field from "@xtyle/astro/Field.astro";
 import FormGroup from "@xtyle/astro/FormGroup.astro";
+import Frame from "@xtyle/astro/Frame.astro";
 import Grid from "@xtyle/astro/Grid.astro";
 import Heading from "@xtyle/astro/Heading.astro";
 import Heatmap from "@xtyle/astro/Heatmap.astro";
 import Hero from "@xtyle/astro/Hero.astro";
+import HintBar from "@xtyle/astro/HintBar.astro";
 import Icon from "@xtyle/astro/Icon.astro";
 import Image from "@xtyle/astro/Image.astro";
 import Kbd from "@xtyle/astro/Kbd.astro";
+import Keyboard from "@xtyle/astro/Keyboard.astro";
 import Link from "@xtyle/astro/Link.astro";
 import List from "@xtyle/astro/List.astro";
 import Markdown from "@xtyle/astro/Markdown.astro";
@@ -126,13 +129,16 @@ export const astroRegistry: Record<string, unknown> = {
 	"eyebrow": Eyebrow,
 	"field": Field,
 	"form-group": FormGroup,
+	"frame": Frame,
 	"grid": Grid,
 	"heading": Heading,
 	"heatmap": Heatmap,
 	"hero": Hero,
+	"hint-bar": HintBar,
 	"icon": Icon,
 	"image": Image,
 	"kbd": Kbd,
+	"keyboard": Keyboard,
 	"link": Link,
 	"list": List,
 	"markdown": Markdown,

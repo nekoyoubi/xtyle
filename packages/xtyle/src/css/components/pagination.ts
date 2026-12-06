@@ -45,7 +45,7 @@ export const paginationCss = `
 	border-radius: var(--radius-sm);
 	font: inherit;
 	text-decoration: none;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		color var(--duration-fast) var(--ease-standard),
 		background var(--duration-fast) var(--ease-standard),
@@ -68,7 +68,7 @@ export const paginationCss = `
 	background: var(--accent);
 	color: var(--accent-fg);
 	font-weight: var(--weight-medium);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 @container style(--selection-cue: marker) {
 	.xtyle-pagination__page--current {
@@ -87,7 +87,7 @@ export const paginationCss = `
 ${toneRules}
 .xtyle-pagination__control[aria-disabled="true"] {
 	color: var(--fg-3);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 	pointer-events: none;
 }
 .xtyle-pagination__ellipsis {

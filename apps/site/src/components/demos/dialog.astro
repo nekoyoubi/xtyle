@@ -31,11 +31,22 @@ import Text from "@xtyle/astro/Text.astro";
 			<Button variant="outline" tone="accent" data-open="editor">
 				Open editor…
 			</Button>
+			<Button variant="outline" tone="accent" data-open="framed">
+				In a theme frame…
+			</Button>
 			<Button variant="ghost" tone="neutral" data-open="footerless">
 				No footer…
 			</Button>
 		</Cluster>
 	</Card>
+
+	<Dialog id="framed" heading="Expedition" size="sm" frame="demo-hud">
+		<Text size="sm">
+			This dialog wears a <code>titled</code> theme frame by name, so its heading sits in the tab and the frame is drawn for
+			its own box.
+		</Text>
+		<Button slot="footer" variant="solid" tone="accent" data-close>Set out</Button>
+	</Dialog>
 
 	<Dialog id="footerless" heading="Nothing to decide" size="sm">
 		<Text>
@@ -140,6 +151,9 @@ import Text from "@xtyle/astro/Text.astro";
 </style>
 
 <script>
+	import { installDemoFrames } from "../../data/demo-frames.ts";
+
+	installDemoFrames();
 	const root = document.querySelector<HTMLElement>("[data-dialog-demo]");
 	if (root) {
 		root.querySelectorAll<HTMLElement>("[data-open]").forEach((trigger) => {

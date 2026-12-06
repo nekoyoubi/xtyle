@@ -13,24 +13,11 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
-  // packages/xtyle/src/vocab.ts
-  var TONES = ["accent", "neutral", "danger", "success", "warn", "info"];
-  var ACCENT_VARIANTS = ["accent-2", "accent-3", "accent-4"];
-  var HUES = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-    "brown",
-    "pink",
-    "cyan",
-    "gray",
-    "white",
-    "black"
-  ];
-  var FULL_TONES = [...TONES, ...ACCENT_VARIANTS, ...HUES];
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
 
   // packages/xtyle/src/icons.ts
   var stroke = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -172,7 +159,7 @@
     let out = '<div class="xtyle-carousel__dots" part="dots" role="tablist" aria-label="Choose slide">';
     for (let i = 0; i < count(b); i++) {
       const isActive = i === active(b);
-      out += `<button type="button" class="${dotClass(isActive)}" part="dot" data-dot="${uid(b)}-${i}" data-index="${i}" role="tab" aria-selected="${isActive ? "true" : "false"}" aria-label="Go to slide ${i + 1}"></button>`;
+      out += `<button type="button" class="${dotClass(isActive)}" part="${partList("dot", { selected: isActive })}" data-dot="${uid(b)}-${i}" data-index="${i}" role="tab" aria-selected="${isActive ? "true" : "false"}" aria-label="Go to slide ${i + 1}"></button>`;
     }
     return `${out}</div>`;
   }
@@ -209,6 +196,7 @@
       const isActive = i === active(bindings);
       ops.setAttr(`[data-dot="${uid(bindings)}-${i}"]`, "class", dotClass(isActive));
       ops.setAttr(`[data-dot="${uid(bindings)}-${i}"]`, "aria-selected", isActive ? "true" : "false");
+      ops.setAttr(`.xtyle-carousel__dot[data-dot="${uid(bindings)}-${i}"]`, "part", partList("dot", { selected: isActive }));
     }
   });
   xript.exports.register("prevSlide", () => ({ nudge: -1 }));

@@ -138,10 +138,10 @@ export const sheetCss = `
 	align-items: center;
 	justify-content: center;
 	padding: var(--space-3) var(--space-4);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 	touch-action: none;
 }
-.xtyle-sheet[data-dragging] .xtyle-sheet__handle { cursor: grabbing; }
+.xtyle-sheet[data-dragging] .xtyle-sheet__handle { cursor: var(--cursor-grabbing, grabbing); }
 .xtyle-sheet--left .xtyle-sheet__handle,
 .xtyle-sheet--right .xtyle-sheet__handle {
 	padding: var(--space-4) var(--space-2);
@@ -206,7 +206,7 @@ export const sheetCss = `
 	background: transparent;
 	border: none;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	touch-action: auto;

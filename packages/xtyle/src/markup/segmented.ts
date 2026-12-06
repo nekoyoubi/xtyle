@@ -1,3 +1,5 @@
+import { resolveOptionalTone } from "../vocab.js";
+
 export interface Segment {
 	value: string;
 	label: string;
@@ -11,6 +13,8 @@ export interface Segment {
 	 * the rich-content mode where a segment holds an icon or other framework-owned markup. The element
 	 * sets it for `[slot="segment"]` children; the `options` shorthand never carries it. */
 	slot?: string;
+	/** A tone for this option's dot in the `cycle` variant, so a set of choices reads at a glance. */
+	tone?: string;
 }
 
 /** The host-layout rule for a segmented control: the one `:host` rule, shared by the element's scaffold and the SSR declarative shadow root. */
@@ -58,6 +62,8 @@ export function normalizeSegments(raw: unknown): Segment[] {
 			if (e.disabled) seg.disabled = true;
 			if (typeof e.badge === "string") seg.badge = e.badge;
 			if (typeof e.title === "string") seg.title = e.title;
+			const tone = resolveOptionalTone<string>(e.tone);
+			if (tone) seg.tone = tone;
 			out.push(seg);
 		}
 	}

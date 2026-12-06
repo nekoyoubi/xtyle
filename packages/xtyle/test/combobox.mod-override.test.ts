@@ -15,8 +15,8 @@ import { manifest as popoverManifest, fragmentSources as popoverSources } from "
  */
 const dotMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-combobox-dots",
 		version: "0.0.1",
 		title: "test-combobox-dots",

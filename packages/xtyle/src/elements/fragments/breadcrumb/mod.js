@@ -24,7 +24,7 @@
   }
   function crumbCell(item, isCurrent, label) {
     const title = item.title ? ` title="${escapeAttr(item.title)}"` : "";
-    if (isCurrent) return `<span class="xtyle-breadcrumb__current" part="item" aria-current="page"${title}>${label}</span>`;
+    if (isCurrent) return `<span class="xtyle-breadcrumb__current" part="item current" aria-current="page"${title}>${label}</span>`;
     if (item.href) return `<a class="xtyle-breadcrumb__link" part="item" href="${escapeAttr(item.href)}"${title}>${label}</a>`;
     if (item.value !== void 0)
       return `<button type="button" class="xtyle-breadcrumb__link" part="item" data-value="${escapeAttr(item.value)}"${title}>${label}</button>`;

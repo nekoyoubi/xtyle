@@ -20,6 +20,9 @@ interface Props {
 	disabled?: boolean;
 	loading?: boolean;
 	block?: boolean;
+	wrap?: boolean;
+	/** Milliseconds the button must be held before it fires; a fill sweeps across it while held, and letting go early cancels. */
+	hold?: number;
 	iconOnly?: boolean;
 	pressed?: boolean;
 	selected?: boolean;
@@ -27,9 +30,15 @@ interface Props {
 	focusable?: boolean;
 	/** Mark this as the one an app-owned keyboard cursor rests on: draws the focus ring without moving focus. */
 	cursor?: boolean;
+	/** Reachable but unusable: reads and looks disabled, stays in the tab order, never submits. */
+	unavailable?: boolean;
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
+	/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
+	frame?: string;
+	/** `none` draws a procedural frame without growing the padding to clear it; `auto` (the default) pads. */
+	framePadding?: "auto" | "none";
 	/** Any other attribute (`id`, `title`, `data-*`, `aria-*`, …) passes through to the element. */
 	[key: string]: unknown;
 }
@@ -44,13 +53,17 @@ const {
 	disabled = false,
 	loading = false,
 	block = false,
+	wrap = false,
+	hold,
 	iconOnly = false,
 	pressed,
 	selected,
 	focusable,
 	cursor = false,
+	unavailable = false,
 	static: isStatic = false,
 	class: extra,
+	framePadding,
 	...rest
 } = Astro.props;
 await checkAuthoring("button", Astro.props);
@@ -68,11 +81,14 @@ const bindings = {
 	disabled,
 	loading,
 	block,
+	wrap,
+	hold: hold ?? 0,
 	iconOnly,
 	pressed: pressed ?? null,
 	selected: selected ?? null,
 	focusable: focusable ?? true,
 	cursor,
+	unavailable: unavailable || (rest as Record<string, unknown>)["aria-disabled"] === "true",
 	ariaLabel: (rest as Record<string, unknown>)["aria-label"] ?? null,
 	ariaLabelledby: (rest as Record<string, unknown>)["aria-labelledby"] ?? null,
 };
@@ -96,11 +112,15 @@ const composed = chrome
 	disabled={disabled || undefined}
 	loading={loading || undefined}
 	block={block || undefined}
+	wrap={wrap || undefined}
+	hold={hold || undefined}
 	icon-only={iconOnly || undefined}
 	pressed={pressed === undefined ? undefined : String(pressed)}
 	selected={selected === undefined ? undefined : String(selected)}
 	focusable={focusable === false ? "false" : undefined}
 	cursor={cursor || undefined}
+	unavailable={unavailable || undefined}
+	frame-padding={framePadding}
 	class={extra}
 	set:html={composed}
 	{...rest}

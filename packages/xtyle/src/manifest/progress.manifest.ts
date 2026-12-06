@@ -191,7 +191,7 @@ export const progressManifest: ComponentManifest = {
 	keywords: ["meter", "gauge", "capacity", "threshold", "disk", "battery", "usage", "quota", "score"],
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["bar", "caption", "indicator", "label", "note", "progress", "reading", "track", "value"],
+	exposedParts: ["bar", "caption", "indicator", "label", "note", "progress", "reading", "secondary", "track", "value"],
 	anatomy: [
 		{
 			name: "progress",
@@ -240,6 +240,13 @@ export const progressManifest: ComponentManifest = {
 			description: "The filled portion, colored by tone: a bar segment or a stroked arc.",
 			selector: ".xtyle-progress__indicator",
 			tokens: ["--accent", "--duration-base", "--ease-emphasized"],
+		},
+		{
+			name: "secondary",
+			description:
+				"The second span under the fill, sized by `secondary`: a quieter pending gain past the fill, or a hatched loss the fill has pulled back from. Carries `.xtyle-progress--gain` or `.xtyle-progress--loss` on the root; its color is `--xtyle-progress-secondary`.",
+			selector: ".xtyle-progress__secondary",
+			tokens: ["--accent", "--danger", "--space-1", "--duration-base", "--ease-emphasized"],
 		},
 		{
 			name: "value",
@@ -397,6 +404,20 @@ export const progressManifest: ComponentManifest = {
 			options: ["butt", "round"],
 		},
 		{
+			name: "secondary",
+			type: "number",
+			description:
+				"A second span on the same `min`/`max` range as `value`. Above `value`, it previews a pending amount: points staged but not spent, bytes buffered but not played, drawn on from the fill in a quieter form of `tone`. Below `value`, it previews a loss: the fill stops at `secondary` and the part that would go is hatched in `danger`. Linear and circular alike. The readout and the ARIA value keep reporting `value`; say what's pending in `reading`.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "secondaryTone",
+			type: "string",
+			description: "The second span's color (`secondary-tone`). Defaults to `tone` at 40% for a gain and `danger` for a loss.",
+			bindings: ["html", "svelte", "astro"],
+			options: [...FULL_TONES],
+		},
+		{
 			name: "label",
 			type: "string",
 			description: "The visible caption above the bar. Distinct from `ariaLabel`, which names the meter for a screen reader and renders nothing: two bars stacked in a panel are told apart by AT and not by eye unless one of them says what it is. Setting `label` alone also names the meter, so the string is written once; an explicit `ariaLabel` still wins.",
@@ -405,7 +426,7 @@ export const progressManifest: ComponentManifest = {
 		{
 			name: "reading",
 			type: "string",
-			description: "A free-form reading on the caption line, opposite the label. Independent of `valueFormat`, because a meter's most useful reading is often not a number the component could have computed (`8/20`, `even`, `yours`, `46 left`). The built-in `showValue` readout is a different thing in a different place: it sits on the bar and speaks the number.",
+			description: "A free-form reading on the caption line, opposite the label. Independent of `valueFormat`, because a meter's most useful reading is often not a number the component could have computed (`8/20`, `even`, `yours`, `46 left`). The built-in `showValue` readout is a different thing in a different place: it sits on the bar and speaks the number. A `reading` is also what assistive tech hears as the value (`aria-valuetext`), unless the host sets its own `aria-valuetext`, so `8/20` is announced as `8/20` rather than `40`.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -534,6 +555,7 @@ export const progressManifest: ComponentManifest = {
 		"Exposes `role=\"progressbar\"` (or `role=\"meter\"` with the `meter` attribute) carrying `aria-valuemin`, `aria-valuemax`, and `aria-valuenow` so assistive tech announces the current amount; pick `meter` for a capacity reading and `progressbar` for a task in motion.",
 		"Threshold recoloring and the `pulse` animation are presentational; the value the screen reader announces is the same `aria-valuenow` either way, so a critical level never rides on color or motion alone (pair it with a `danger` tone word or a label if the level itself must be announced).",
 		"`indeterminate` drops `aria-valuenow` (the value is unknown) while keeping the min/max bounds.",
+		"The value is spoken as `aria-valuetext` when there is one: the host's own `aria-valuetext` first, then the `reading`. A meter whose value isn't a percentage (`8/20`, `3 left`) is announced the way it reads.",
 		"Requires an accessible name via `aria-label`; the binding warns at runtime when one is missing.",
 		"The visual fill is presentational; progress state lives in the ARIA value attributes, not the geometry.",
 		"Focus is shown with a token ring and a transparent outline that the forced-colors base rule promotes to a real system outline.",

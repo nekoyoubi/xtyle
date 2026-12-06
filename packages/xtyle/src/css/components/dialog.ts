@@ -84,7 +84,7 @@ export const dialogCss = `
 	border: none;
 	border-radius: var(--radius-sm);
 	box-shadow: inset 0 0 0 var(--border-thin) var(--line);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition:
@@ -113,5 +113,54 @@ export const dialogCss = `
 .xtyle-dialog__close svg {
 	width: 1em;
 	height: 1em;
+}
+.xtyle-dialog--framed {
+	isolation: isolate;
+	background: none;
+	border-color: transparent;
+	border-radius: 0;
+	box-shadow: none;
+	overflow: visible;
+	--_frame-top: 0px;
+	--_frame-right: 0px;
+	--_frame-bottom: 0px;
+	--_frame-left: 0px;
+	padding: var(--xtyle-dialog-frame-padding, var(--_frame-top) var(--_frame-right) var(--_frame-bottom) var(--_frame-left));
+}
+.xtyle-dialog--framed > .xtyle-dialog__frame {
+	z-index: -1;
+}
+.xtyle-dialog--framed > .xtyle-dialog__header,
+.xtyle-dialog--framed > .xtyle-dialog__footer {
+	border: none;
+}
+.xtyle-dialog--framed:not(.xtyle-dialog--frame-unpadded) > .xtyle-dialog__header,
+.xtyle-dialog--framed:not(.xtyle-dialog--frame-unpadded) > .xtyle-dialog__footer,
+.xtyle-dialog--framed:not(.xtyle-dialog--frame-unpadded) > .xtyle-dialog__body {
+	padding: 0;
+}
+.xtyle-dialog--framed:not(.xtyle-dialog--frame-unpadded) > .xtyle-dialog__header {
+	padding-bottom: var(--space-2);
+}
+.xtyle-dialog--framed:not(.xtyle-dialog--frame-unpadded) > .xtyle-dialog__footer {
+	padding-top: var(--space-2);
+}
+.xtyle-dialog--frame-titled .xtyle-dialog__title {
+	position: absolute;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	font-size: var(--text-xs);
+	line-height: var(--leading-tight);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.xtyle-dialog--frame-titled > .xtyle-dialog__header {
+	justify-content: flex-end;
+}
+.xtyle-dialog--frame-titled .xtyle-dialog__title-text {
+	display: inline-block;
 }
 `.trim();

@@ -18,6 +18,7 @@ interface NumberInputBindings {
 	elementId?: string;
 	canDec?: boolean;
 	canInc?: boolean;
+	suffix?: string | null;
 }
 
 interface EventPayload {
@@ -49,6 +50,14 @@ function numberClass(b: NumberInputBindings): string {
 		.join(" ");
 }
 
+function suffix(b: NumberInputBindings): string {
+	return b.suffix ? `<span class="xtyle-number__suffix" part="suffix" aria-hidden="true">${escapeHtml(b.suffix)}</span>` : "";
+}
+
+function valueText(b: NumberInputBindings): string {
+	return b.suffix ? ` aria-valuetext="${escapeAttr(`${b.value ?? ""} ${b.suffix}`)}"` : "";
+}
+
 function inner(b: NumberInputBindings): string {
 	const value = b.value ?? "";
 	const labelText = b.label ?? null;
@@ -74,7 +83,8 @@ function inner(b: NumberInputBindings): string {
 	return (
 		`${label}<div class="xtyle-number__control" part="control">` +
 		`<button class="xtyle-number__step xtyle-number__step--dec" part="step-down" type="button" tabindex="-1" aria-label="Decrease"${decDisabled}>&#8722;</button>` +
-		`<input class="xtyle-number__input" part="input" type="text" inputmode="decimal" role="spinbutton" autocomplete="off" spellcheck="false" value="${escapeAttr(value)}"${placeholderAttr}${nameAttr}${minAttr}${maxAttr} aria-valuenow="${escapeAttr(value)}"${disabledAttr} />` +
+		`<input class="xtyle-number__input" part="input" type="text" inputmode="decimal" role="spinbutton" autocomplete="off" spellcheck="false" value="${escapeAttr(value)}"${placeholderAttr}${nameAttr}${minAttr}${maxAttr} aria-valuenow="${escapeAttr(value)}"${valueText(b)}${disabledAttr} />` +
+		suffix(b) +
 		`<button class="xtyle-number__step xtyle-number__step--inc" part="step-up" type="button" tabindex="-1" aria-label="Increase"${incDisabled}>&#43;</button></div>`
 	);
 }
@@ -89,6 +99,10 @@ hooks.fragment.update("number-input", (bindings, ops) => {
 	const value = bindings.value ?? "";
 	ops.setAttr(".xtyle-number__input", "value", value);
 	ops.setAttr(".xtyle-number__input", "aria-valuenow", value);
+	if (bindings.suffix) {
+		ops.setAttr(".xtyle-number__input", "aria-valuetext", `${value} ${bindings.suffix}`);
+		ops.setText(".xtyle-number__suffix", bindings.suffix);
+	}
 });
 
 xript.exports.register("dec", (payload: unknown): Intent => {

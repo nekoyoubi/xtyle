@@ -28,7 +28,7 @@ export const dropzoneCss = `
 	gap: var(--space-2);
 	padding: var(--space-7) var(--space-4);
 	text-align: center;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	color: var(--fg-2);
 	background: var(--bg-1);
 	border: var(--border-thick) dashed var(--line-2);
@@ -55,11 +55,11 @@ export const dropzoneCss = `
 	border-color: var(--danger);
 	background: var(--danger-bg);
 	color: var(--danger-text);
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 .xtyle-dropzone__surface--disabled,
 .xtyle-dropzone__surface--disabled:hover {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
 	border-color: var(--line);
@@ -163,7 +163,7 @@ export const dropzoneCss = `
 	background: none;
 	border: 0;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-dropzone__remove:hover {
 	color: var(--fg-0);
@@ -214,7 +214,7 @@ export const dropzoneCss = `
 	background: none;
 	border: var(--border-thin) solid var(--line);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-dropzone__clear:hover {
 	background: var(--state-hover);

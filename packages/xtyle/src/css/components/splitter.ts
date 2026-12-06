@@ -81,7 +81,7 @@ export const splitterCss = `
 	border-radius: var(--radius-sm);
 }
 .xtyle-splitter--disabled {
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 .xtyle-splitter--disabled .xtyle-splitter__grip {
 	opacity: 0.4;

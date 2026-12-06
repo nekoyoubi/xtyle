@@ -50,7 +50,7 @@ export const numberInputCss = `
 	color: var(--fg-1);
 	font-size: var(--text-body);
 	line-height: 1;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	user-select: none;
 	transition: background-color var(--duration-fast) var(--ease-standard);
 }
@@ -61,9 +61,16 @@ export const numberInputCss = `
 	background: var(--state-press);
 }
 .xtyle-number__step:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
+}
+.xtyle-number__suffix {
+	align-self: center;
+	padding-inline-end: var(--space-2);
+	color: var(--fg-2);
+	font-size: var(--text-sm);
+	white-space: nowrap;
 }
 .xtyle-number--sm .xtyle-number__input {
 	padding: var(--space-1);

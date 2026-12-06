@@ -60,6 +60,21 @@ registerCondition({ name: "dragging", selector: "[data-dragging]" });
 // `sparkle@dragging` now works, and so does `glow@dragging`
 ```
 
+A theme that swaps at runtime registers under an **owner**. An owned registration sits on top of what it
+replaced instead of erasing it, so taking the owner back restores the library as it was:
+
+```ts
+import { registerEffect, unregisterEffects, unregisterEffect } from "@xtyle/core";
+
+registerEffect({ name: "glow", active: "outline:1px solid var(--fx-color)" }, { owner: "pixel-theme" });
+registerEffect({ name: "sparkle", active: "outline:1px dashed var(--fx-color)" }, { owner: "pixel-theme" });
+unregisterEffects("pixel-theme"); // the built-in glow is back; sparkle is gone
+unregisterEffect("sparkle");      // or drop a name outright, whoever registered it
+```
+
+`@xtyle/core/install` rewrites its effect sheet whenever the library changes, and `applyTheme` from
+`@xtyle/core/dom` registers a theme's `effects` under the theme's owner for you.
+
 ## The shipped set
 
 | effect | what it does |
@@ -67,7 +82,9 @@ registerCondition({ name: "dragging", selector: "[data-dragging]" });
 | `glow` | a halo, the accent bloom |
 | `throb` | a slow pulse that drifts between `--fx-color` and `--fx-color-alt` |
 | `glare` | an animated sheen that sweeps across the box, once or on a repeat |
-| `holo` | an iridescent foil that drifts through the named hues |
+| `holo` | an iridescent foil that drifts through the named hues, or a palette of its own |
+| `glimmer` | points of light twinkling in and out across the box |
+| `fade` | fades in while its condition holds and back out, from wherever it had got to |
 | `lift` | a small rise with a shadow under it |
 | `tint` | a color wash over the surface |
 | `frost` | a backdrop blur and saturation bump |
@@ -175,7 +192,9 @@ spec anyone has already written.
 | `glow` | `spread` (px), `color` |
 | `throb` | `rate` (s), `color`, `color-alt`, `colors` (list), `spread` (px) |
 | `glare` | `angle` (deg), `rate` (ms), `color`, `amount` (% wash), `width` (%), `repeat` (a count, or `infinite`), `rest` (a unitless multiple of the sweep spent off the box between passes) |
-| `holo` | `amount` (%), `angle` (deg), `rate` (s) |
+| `holo` | `amount` (%), `angle` (deg), `rate` (s), `colors` (a list, cycled through the foil's seven stops) |
+| `glimmer` | `size` (px), `rate` (s), `color`, `amount` (%), `seed` (deg, so two cards side by side twinkle out of step) |
+| `fade` | `rate` (s) |
 | `lift` | `distance` (px), `color` |
 | `tint` | `amount` (%), `color` |
 | `frost` | `blur` (px), `saturation` (%) |
@@ -194,7 +213,7 @@ than adding a delay, so it needs no time arithmetic and every engine runs it the
 **Two overlays can share an element.** An effect paints over its target on `::after` (`baseAfter` /
 `activeAfter`), and one meant to sit under another takes `::before` instead (`baseBefore` /
 `activeBefore`). `holo` uses `::before`, so `data-fx="holo glare"` runs both, the glint passing over
-the foil. Two effects on the same pseudo-element still collide; the second channel is the escape, not
+the foil. `glimmer` shares `::before` with `holo` rather than taking it: the surface composes both layers and both animations, so `data-fx="holo glimmer glare"` runs all three. Any other two effects on the same pseudo-element still collide; the second channel is the escape, not
 a stack.
 
 A **bracketed list** fans out to a related group, so a pair that is nearly always set together can be
@@ -277,10 +296,11 @@ straight into that silence.
 `@xtyle/core/fx` is the optional runtime that pairs the two halves:
 
 ```ts
-import { applyEffect, applyEffects, fireEffect, armInView } from "@xtyle/core/fx";
+import { applyEffect, applyEffects, watchEffects, fireEffect, armInView } from "@xtyle/core/fx";
 
 applyEffect(el, "glow@hover?spread:20,color:danger");  // spec + its properties, together
 applyEffects(document);                                 // the same, for markup that already carries one
+const unwatch = watchEffects(document);                 // keep pairing them as data-fx appears or changes
 await fireEffect(toast, "pop@fired");                   // fire a transient and wait for it to land
 const stop = armInView(document.body);                  // arm every `reveal`, disarm each as it arrives
 ```

@@ -29,6 +29,7 @@ function parseJson(raw: string | null): Record<string, unknown> | undefined {
  * `interactive` makes it a real button that emits `select`, which is what a picker listens to.
  */
 export class XtyleThemeCard extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	private applied: TokenRegister | null = null;
 	private resolvedScheme: Scheme | null = null;
 	private failure: string | null = null;

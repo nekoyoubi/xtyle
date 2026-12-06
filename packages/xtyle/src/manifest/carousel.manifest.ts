@@ -119,6 +119,7 @@ export const carouselManifest: ComponentManifest = {
 			tokens: ["--bg-3", "--fg-2", "--fg-3", "--accent", "--selection-cue", "--space-2", "--duration-fast", "--ease-standard"],
 		},
 	],
+	partStates: { dot: ["selected"] },
 	props: [
 		{
 			name: "label",
@@ -205,6 +206,8 @@ export const carouselManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
 		"--bg-1",
 		"--bg-2",
 		"--bg-3",

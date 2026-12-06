@@ -23,6 +23,10 @@ interface Props {
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
+	/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
+	frame?: string;
+	/** `none` draws a procedural frame and keeps the panel's own padding; `auto` (the default) pads clear of it. */
+	framePadding?: "auto" | "none";
 	/** Any other attribute (`id`, `data-*`, `aria-*`, …) passes through to the element. */
 	[key: string]: unknown;
 }
@@ -39,6 +43,7 @@ const {
 	fill = false,
 	static: isStatic = false,
 	class: extra,
+	framePadding,
 	...rest
 } = Astro.props;
 await checkAuthoring("panel", Astro.props);
@@ -83,6 +88,7 @@ const composed = chrome
 	open={open || undefined}
 	scroll={scroll || undefined}
 	fill={fill || undefined}
+	frame-padding={framePadding}
 	class={extra}
 	set:html={composed}
 	{...rest}

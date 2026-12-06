@@ -39,6 +39,7 @@ export const paginationManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["control", "ellipsis", "item-wrap", "list", "page", "pagination"],
+	partStates: { page: ["current"] },
 	anatomy: [
 		{
 			name: "pagination",
@@ -196,6 +197,8 @@ export const paginationManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
 		"--bg-2",
 		"--border-normal",
 		"--border-thick",

@@ -43,6 +43,7 @@ import { radioManifest } from "./radio.manifest.js";
 import { selectManifest } from "./select.manifest.js";
 import { textareaManifest } from "./textarea.manifest.js";
 import { formGroupManifest } from "./form-group.manifest.js";
+import { frameManifest } from "./frame.manifest.js";
 import { headingManifest } from "./heading.manifest.js";
 import { textManifest } from "./text.manifest.js";
 import { separatorManifest } from "./separator.manifest.js";
@@ -84,6 +85,8 @@ import { eyebrowManifest } from "./eyebrow.manifest.js";
 import { cardLinkManifest } from "./card-link.manifest.js";
 import { tocManifest } from "./toc.manifest.js";
 import { kbdManifest } from "./kbd.manifest.js";
+import { hintBarManifest } from "./hint-bar.manifest.js";
+import { keyboardManifest } from "./keyboard.manifest.js";
 import { numberFormatManifest } from "./number-format.manifest.js";
 import { iconManifest } from "./icon.manifest.js";
 import { imageManifest } from "./image.manifest.js";
@@ -138,6 +141,7 @@ export const components: ComponentRegistry = {
 	select: selectManifest,
 	textarea: textareaManifest,
 	"form-group": formGroupManifest,
+	frame: frameManifest,
 	heading: headingManifest,
 	text: textManifest,
 	separator: separatorManifest,
@@ -179,6 +183,8 @@ export const components: ComponentRegistry = {
 	"card-link": cardLinkManifest,
 	toc: tocManifest,
 	kbd: kbdManifest,
+	"hint-bar": hintBarManifest,
+	keyboard: keyboardManifest,
 	"number-format": numberFormatManifest,
 	icon: iconManifest,
 	image: imageManifest,

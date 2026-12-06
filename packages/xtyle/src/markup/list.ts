@@ -17,14 +17,27 @@ export interface ListBadge {
 	tone?: FullTone;
 }
 
+/** One trailing field with its own ink, for a row whose fields mean different things. */
+export interface ListTrail {
+	text: string;
+	/** Paints this field alone in a tone's ink, over the row's `trailTone`. */
+	tone?: FullTone;
+}
+
 export interface ListItem {
 	value: string;
 	label: string;
 	disabled?: boolean;
-	/** A leading icon name (rendered through `<xtyle-icon>`). */
-	lead?: string;
-	/** Trailing text: a shortcut or count. A list gives several fields, each its own `trail-N` part so a column lines up across rows. */
-	trail?: string | string[];
+	/** A leading icon name (rendered through `<xtyle-icon>`), or a `ListLead` naming the palette a colorful mark draws from. */
+	lead?: string | ListLead;
+	/** How many steps to inset the row under the one before it, for a tree of rows read depth-first. Visual only; cursor order, selection, and roles don't change. */
+	indent?: number;
+	/** Draws the row dimmed and announces it unavailable (`aria-disabled`), but keeps it in the cursor's path so it can be focused and read. Pressing it selects and activates nothing. `disabled` is the one the cursor skips. */
+	unavailable?: boolean;
+	/** A row of units after the trailing fields: rank pips, hearts, a charge meter. Drawn by a read-only `<xtyle-rating>` and announced with the row. */
+	rating?: ListRating;
+	/** Trailing text: a shortcut or count. A list gives several fields, each its own `trail-N` part so a column lines up across rows; a field written as a `ListTrail` carries its own tone. */
+	trail?: string | ListTrail | Array<string | ListTrail>;
 	/** A second line under the label, announced through `aria-describedby`. */
 	description?: string;
 	/** A chip beside the label ("new", "equipped", "locked"): a string, a toned `ListBadge`, or a list of them. Announced with the row. */
@@ -47,6 +60,28 @@ export interface ListItem {
 	accelerator?: string;
 	/** Makes the item a break between rows with no text of its own. Never focused, selected, or activated. */
 	separator?: boolean;
+}
+
+/** A list row's leading mark with the palette it draws from. */
+export interface ListLead {
+	name: string;
+	colors?: string;
+}
+
+/** The units a list row draws after its trailing fields. Each key is the matching `<xtyle-rating>` attribute. */
+export interface ListRating {
+	value: number;
+	max: number;
+	open?: number;
+	locked?: number;
+	pending?: number;
+	icon?: string;
+	emptyIcon?: string;
+	openIcon?: string;
+	lockedIcon?: string;
+	tone?: string;
+	tones?: string;
+	gap?: string | number;
 }
 
 export type ListItemVariant = (typeof LIST_ITEM_VARIANTS)[number];
@@ -86,7 +121,8 @@ function structuredItem(item: ListItem): ListItem {
 	else copy.tone = tone;
 	if (copy.badge === undefined || copy.badge === null) delete copy.badge;
 	else copy.badge = listBadges(copy.badge);
-	if (Array.isArray(copy.trail)) copy.trail = copy.trail.filter((text) => typeof text === "string" && text !== "");
+	if (copy.trail === undefined || copy.trail === null) delete copy.trail;
+	else if (typeof copy.trail !== "string") copy.trail = listTrails(copy.trail);
 	if (typeof copy.description !== "string" || copy.description === "") delete copy.description;
 	if (copy.separator !== true) delete copy.separator;
 	const trailTone = resolveOptionalTone<FullTone>(copy.trailTone);
@@ -96,7 +132,26 @@ function structuredItem(item: ListItem): ListItem {
 	if (variant === null) delete copy.variant;
 	else copy.variant = variant;
 	if (typeof copy.accelerator !== "string" || copy.accelerator === "") delete copy.accelerator;
+	const indent = Math.floor(Number(copy.indent));
+	if (Number.isFinite(indent) && indent > 0) copy.indent = Math.min(indent, 8);
+	else delete copy.indent;
+	if (copy.unavailable !== true) delete copy.unavailable;
+	if (typeof copy.lead === "object" && copy.lead !== null) {
+		if (typeof copy.lead.name !== "string" || copy.lead.name === "") delete copy.lead;
+		else if (typeof copy.lead.colors !== "string" || copy.lead.colors === "") copy.lead = copy.lead.name;
+	} else if (typeof copy.lead !== "string" || copy.lead === "") delete copy.lead;
+	if (!copy.rating || typeof copy.rating !== "object" || !(Number(copy.rating.max) > 0)) delete copy.rating;
 	return copy;
+}
+
+function listTrails(trail: ListTrail | Array<string | ListTrail>): Array<string | ListTrail> {
+	const list = Array.isArray(trail) ? trail : [trail];
+	return list.flatMap((entry) => {
+		if (typeof entry === "string") return entry === "" ? [] : [entry];
+		if (!entry || typeof entry.text !== "string" || entry.text === "") return [];
+		const tone = resolveOptionalTone<FullTone>(entry.tone);
+		return [tone === null ? entry.text : { text: entry.text, tone }];
+	});
 }
 
 function listBadges(badge: NonNullable<ListItem["badge"]>): ListBadge[] {

@@ -8,6 +8,7 @@ import * as tabsFill from "../src/elements/fragments/tabs/source.generated.js";
 import * as treeFill from "../src/elements/fragments/tree/source.generated.js";
 import * as listFill from "../src/elements/fragments/list/source.generated.js";
 import * as breadcrumbFill from "../src/elements/fragments/breadcrumb/source.generated.js";
+import { settle } from "./settle.js";
 
 type Case = {
 	tag: string;
@@ -50,8 +51,6 @@ const CASES: Case[] = [
 beforeAll(async () => {
 	for (const c of CASES) await loadFill(c.fill.manifest as never, c.fill.fragmentSources);
 });
-
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const painted = (el: HTMLElement): string =>
 	`${el.shadowRoot?.textContent ?? ""} ${el.textContent ?? ""}`;

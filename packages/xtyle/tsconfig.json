@@ -6,5 +6,5 @@
 		"noEmitOnError": true
 	},
 	"include": ["src"],
-	"exclude": ["src/batteries.ts", "src/elements/fragments/**/mod.ts"]
+	"exclude": ["src/batteries.ts", "src/derive.ts", "src/baked-algorithms/**", "src/elements/fragments/**/mod.ts"]
 }

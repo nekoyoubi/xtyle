@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 
 import { renderIcon } from "../../../icons";
 
@@ -112,8 +113,8 @@ function items(bindings: AccordionBindings): string {
 				: "";
 			return (
 				`<div class="xtyle-accordion__section" part="section" data-key="${key}">` +
-				`<details class="xtyle-accordion__item" part="item" data-key="${key}"${group}${isOpen ? " open" : ""}>` +
-				`<summary class="xtyle-accordion__trigger" part="trigger" id="${triggerId}" ` +
+				`<details class="xtyle-accordion__item" part="${partList("item", { expanded: isOpen, disabled: section.disabled })}" data-key="${key}"${group}${isOpen ? " open" : ""}>` +
+				`<summary class="xtyle-accordion__trigger" part="${partList("trigger", { expanded: isOpen, disabled: section.disabled })}" id="${triggerId}" ` +
 				`data-key="${key}" aria-controls="${panelId}"${disabledAttr}>` +
 				`<h${level} class="xtyle-accordion__heading" part="heading">` +
 				`<span class="xtyle-accordion__label"${labelRegion}>${label}</span></h${level}>${chev}</summary>` +
@@ -137,6 +138,9 @@ hooks.fragment.update("accordion", (bindings, ops) => {
 	(bindings.sections ?? []).forEach((section, i) => {
 		const key = section.value ?? String(i);
 		ops.setAttr(`.xtyle-accordion__item[data-key="${key}"]`, "open", open.has(key) ? "open" : "");
+		const states = { expanded: open.has(key), disabled: section.disabled };
+		ops.setAttr(`.xtyle-accordion__item[data-key="${key}"]`, "part", partList("item", states));
+		ops.setAttr(`.xtyle-accordion__trigger[data-key="${key}"]`, "part", partList("trigger", states));
 	});
 });
 

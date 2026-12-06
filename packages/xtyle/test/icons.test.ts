@@ -88,13 +88,6 @@ describe("icons", () => {
 	});
 });
 
-/**
- * A generated mark's own label is derived from its *name*, and a name is a spec string picked to
- * identify the mark rather than to describe it. So `label` has to outrank it — and has to reach the
- * `<title>` as well as the attribute, because a `<title>` is what the browser puts in the tooltip:
- * a mark nested in a link was hovering as its own identifier and hiding the link's title behind it.
- * It shipped silent, since the prop was accepted, type-checked, and did nothing.
- */
 describe("a generated mark takes the label it was given", () => {
 	const MARK = "cratesio--hex-c3--hex-p1-x-14-y10-s75-ko---ps-skittles";
 
@@ -104,8 +97,11 @@ describe("a generated mark takes the label it was given", () => {
 		return composeIconThemed(parsed!.composition, { label });
 	};
 
-	it("names itself from the mark when nothing overrides it", () => {
-		expect(compose()).toContain("<title>cratesio</title>");
+	it("is decorative when nothing names it, the way an unlabelled glyph is", () => {
+		const svg = compose();
+		expect(svg).toContain('aria-hidden="true"');
+		expect(svg).not.toContain("<title>");
+		expect(svg).not.toContain('role="img"');
 	});
 
 	it("takes an override into both the accessible name and the title", () => {

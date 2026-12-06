@@ -18,8 +18,7 @@ with the active theme for free; the native win over a hashed-identicon library.
    `chevron-right`, …) → render that glyph.
 2. **Baked artifact:** a build/SSR/cache lookup finds a materialized SVG for the
    name → serve it.
-3. **Generate:** parse the name as a spec and compose the SVG live, labeling it from
-   the name's label segment.
+3. **Generate:** parse the name as a spec and compose the SVG live.
 
 Steps 1–2 are lookups; step 3 is the generator. A name that is *only* a label with no
 spec and no baked artifact renders the missing-primitive placeholder, so a typo shows
@@ -38,12 +37,11 @@ on screen rather than vanishing.
 
 ### label
 
-The human handle. It is the icon's **accessible name** (humanized: `dice-3` → "dice 3")
-and a readable prefix so an author greps the string without dissecting it. It is **not**
-part of the cache identity; the store keys on the canonicalized spec, so `dice-3--{spec}`
-and `star--{spec}` with identical specs generate one shared artifact but announce
-differently. Optional; when omitted the mark is decorative (`aria-hidden`) and keyed by a
-hash of its spec.
+The human handle: a readable prefix so an author greps the string without dissecting it. It
+is an id, not a name. Assistive tech never hears it, and it never becomes a `<title>` tooltip;
+the `label` attribute is what names a mark. It is **not** part of the cache identity either; the
+store keys on the canonicalized spec, so `dice-3--{spec}` and `star--{spec}` with identical specs
+generate one shared artifact. Optional; when omitted the mark is keyed by a hash of its spec.
 
 ### object
 
@@ -408,6 +406,6 @@ the only one the engine can host.
 
 ## Accessibility
 
-The label is the accessible name. A named icon is `role="img"` with the humanized label; an
-unlabeled generated mark is decorative and `aria-hidden`, so an adjacent text label carries the
-meaning and nothing announces the raw spec.
+The `label` attribute is the accessible name. A labelled icon is `role="img"` with a `<title>`; an
+unlabelled one is decorative and `aria-hidden`, a generated mark exactly like a built-in glyph, so an
+adjacent text label carries the meaning and nothing announces the name's head or the raw spec.

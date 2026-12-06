@@ -1,4 +1,5 @@
 import { escapeAttr } from "../escape.js";
+import { partList } from "../part-states.js";
 
 interface OpsBuilder {
 	replaceChildren(selector: string, html: string): void;
@@ -49,7 +50,7 @@ function separatorMarkup(separator: string): string {
 
 function crumbCell(item: BreadcrumbItem, isCurrent: boolean, label: string): string {
 	const title = item.title ? ` title="${escapeAttr(item.title)}"` : "";
-	if (isCurrent) return `<span class="xtyle-breadcrumb__current" part="item" aria-current="page"${title}>${label}</span>`;
+	if (isCurrent) return `<span class="xtyle-breadcrumb__current" part="item current" aria-current="page"${title}>${label}</span>`;
 	if (item.href) return `<a class="xtyle-breadcrumb__link" part="item" href="${escapeAttr(item.href)}"${title}>${label}</a>`;
 	if (item.value !== undefined)
 		return `<button type="button" class="xtyle-breadcrumb__link" part="item" data-value="${escapeAttr(item.value)}"${title}>${label}</button>`;

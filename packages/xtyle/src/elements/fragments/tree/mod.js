@@ -13,6 +13,12 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
+
   // packages/xtyle/src/elements/fragments/selector-escape.ts
   var BACKSLASH = /\\/g;
   var DQUOTE2 = /"/g;
@@ -159,7 +165,7 @@
       const staticData = isStatic ? ` data-static="true"` : "";
       const rowClass = isStatic ? "xtyle-tree__row xtyle-tree__row--static" : "xtyle-tree__row";
       const titleAttr = node.title ? ` title="${escapeAttr(node.title)}"` : "";
-      const rowOpen = isLink ? `<a class="xtyle-tree__row" part="row" href="${escapeAttr(node.href)}" tabindex="-1" data-value="${escapeAttr(value)}"${disabledData}${titleAttr} style="--tree-level: ${level}">` : `<div class="${rowClass}" part="row" data-value="${escapeAttr(value)}"${disabledData}${staticData}${titleAttr} style="--tree-level: ${level}">`;
+      const rowOpen = isLink ? `<a class="xtyle-tree__row" part="${partList("row", { selected, expanded: hasChildren && open, disabled })}" href="${escapeAttr(node.href)}" tabindex="-1" data-value="${escapeAttr(value)}"${disabledData}${titleAttr} style="--tree-level: ${level}">` : `<div class="${rowClass}" part="${partList("row", { selected, expanded: hasChildren && open, disabled })}" data-value="${escapeAttr(value)}"${disabledData}${staticData}${titleAttr} style="--tree-level: ${level}">`;
       const rowClose = isLink ? "</a>" : "</div>";
       const trailing = treeTrailing(node, value, isLink);
       const group = hasChildren ? `<ul class="xtyle-tree__group" role="group"${open ? "" : " hidden"}>${buildNodes(node.children, level + 1, selectedValue, expanded, roving)}</ul>` : "";
@@ -196,6 +202,8 @@
         const sel = `[role="treeitem"][data-value="${escapeSelectorValue(value)}"]`;
         ops.setAttr(sel, "aria-selected", String(value === selected));
         ops.setAttr(sel, "tabindex", value === roving ? "0" : "-1");
+        const rowOpen = hasChildren && isExpanded(node, hasChildren, expanded);
+        ops.setAttr(`.xtyle-tree__row[data-value="${escapeSelectorValue(value)}"]`, "part", partList("row", { selected: value === selected, expanded: rowOpen, disabled: node.disabled ?? false }));
         if (hasChildren) {
           const open = isExpanded(node, hasChildren, expanded);
           const locked = (node.locked ?? false) && hasChildren;

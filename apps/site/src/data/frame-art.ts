@@ -1,0 +1,3 @@
+export const CUT_PANEL = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path fill="#000" fill-opacity="0.18" d="M12 3h24l9 9v24l-9 9H12l-9-9V12z"/><path fill="none" stroke="#000" stroke-width="2" d="M12 3h24l9 9v24l-9 9H12l-9-9V12z"/><path fill="#000" d="M3 12 12 3h6L3 18zM45 36l-9 9h-6l15-15z"/></svg>`;
+
+export const CUT_PANEL_HOVER = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path fill="#000" fill-opacity="0.32" d="M12 3h24l9 9v24l-9 9H12l-9-9V12z"/><path fill="none" stroke="#000" stroke-width="3" d="M12 3h24l9 9v24l-9 9H12l-9-9V12z"/><path fill="#000" d="M3 12 12 3h8L3 20zM45 36l-9 9h-8l17-17z"/></svg>`;

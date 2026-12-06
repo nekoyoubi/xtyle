@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/progress.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/progress/source.generated.js";
+import { settle } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(manifest, fragmentSources);
@@ -57,6 +58,32 @@ describe("xtyle-progress thresholds", () => {
 	it("falls through to the flat tone above every ceiling, rather than banding on the last one", () => {
 		expect(banded(95, BANDS).effectiveTone).toBe("accent");
 		expect(banded(100, BANDS, "danger").effectiveTone).toBe("danger");
+	});
+
+	it("re-reads its bands when a threshold is added, edited, or removed, with no value change", async () => {
+		const bar = banded(60, "", "danger");
+		const root = (bar as Element).shadowRoot ?? bar;
+		const tones = (): string => root.querySelector(".xtyle-progress")?.className ?? "";
+		expect(tones()).toContain("xtyle-progress--danger");
+
+		const poison = document.createElement("threshold");
+		poison.setAttribute("below", "101");
+		poison.setAttribute("tone", "purple");
+		poison.setAttribute("pulse", "slow");
+		bar.append(poison);
+		await settle();
+		expect(bar.effectiveTone).toBe("purple");
+		expect(tones()).toContain("xtyle-progress--purple");
+
+		poison.setAttribute("tone", "green");
+		await settle();
+		expect(tones()).toContain("xtyle-progress--green");
+
+		poison.remove();
+		await settle();
+		expect(bar.effectiveTone).toBe("danger");
+		expect(tones()).toContain("xtyle-progress--danger");
+		expect(tones()).not.toContain("green");
 	});
 
 	it("still lets a band omit `below` to act as the deliberate catch-all", () => {
@@ -169,5 +196,38 @@ describe("xtyle-progress circular ends", () => {
 		expect(style(ring(`value="0" max="15"`))).toContain("stroke-opacity:0");
 		expect(style(ring(`value="1" max="15"`))).not.toContain("stroke-opacity");
 		expect(style(ring(`indeterminate`))).not.toContain("stroke-opacity");
+	});
+});
+
+describe("xtyle-progress secondary", () => {
+	const part = (el: Element, name: string): HTMLElement =>
+		(el.shadowRoot ?? el).querySelector(`[part="${name}"]`) as HTMLElement;
+	const bar = (attrs: string): Element => {
+		document.body.innerHTML = `<xtyle-progress aria-label="Carry" max="100" ${attrs}></xtyle-progress>`;
+		return document.body.firstElementChild as Element;
+	};
+
+	it("draws a pending gain on from the fill", () => {
+		const el = bar('value="30" secondary="50"');
+		expect(part(el, "indicator").style.width).toBe("30%");
+		expect(part(el, "secondary").style.width).toBe("50%");
+		expect(part(el, "progress").classList.contains("xtyle-progress--gain")).toBe(true);
+	});
+
+	it("pulls the fill back for a loss and hatches what would go", () => {
+		const el = bar('value="60" secondary="20"');
+		expect(part(el, "indicator").style.width).toBe("20%");
+		expect(part(el, "secondary").style.width).toBe("60%");
+		expect(part(el, "progress").classList.contains("xtyle-progress--loss")).toBe(true);
+	});
+
+	it("keeps reporting the held value", () => {
+		const el = bar('value="60" secondary="20"');
+		expect(part(el, "bar").getAttribute("aria-valuenow")).toBe("60");
+	});
+
+	it("draws nothing extra without a secondary", () => {
+		const el = bar('value="40"');
+		expect(part(el, "secondary").style.width).toBe("0%");
 	});
 });

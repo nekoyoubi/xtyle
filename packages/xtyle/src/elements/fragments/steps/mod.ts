@@ -1,4 +1,5 @@
 import { escapeAttr } from "../escape.js";
+import { partList } from "../part-states.js";
 
 interface OpsBuilder {
 	replaceChildren(selector: string, html: string): void;
@@ -48,6 +49,12 @@ function authoredAttrs(step: Step): string {
 	return out;
 }
 
+function stepPart(name: "step" | "marker", step: Step): string {
+	const current = step.state === "current";
+	const done = step.state === "done";
+	return name === "step" ? partList("step", { current, done }) : partList("marker", { current, done });
+}
+
 function stepHtml(step: Step): string {
 	const current = step.state === "current" ? ' aria-current="step"' : "";
 	const connector =
@@ -55,9 +62,9 @@ function stepHtml(step: Step): string {
 			? ""
 			: `<span class="xtyle-steps__connector" part="connector" data-connector="${step.index}" aria-hidden="true"></span>`;
 	return (
-		`<li class="${stepClass(step)}" part="step" data-step="${step.index}"${current}${authoredAttrs(step)}>` +
+		`<li class="${stepClass(step)}" part="${stepPart("step", step)}" data-step="${step.index}"${current}${authoredAttrs(step)}>` +
 		connector +
-		`<span class="xtyle-steps__marker" part="marker" data-marker="${step.index}" aria-hidden="true">${escapeAttr(markerText(step))}</span>` +
+		`<span class="xtyle-steps__marker" part="${stepPart("marker", step)}" data-marker="${step.index}" aria-hidden="true">${escapeAttr(markerText(step))}</span>` +
 		`<span class="xtyle-steps__label" part="label" data-slot="step-${step.index}"></span>` +
 		`</li>`
 	);
@@ -76,5 +83,7 @@ hooks.fragment.update("steps", (bindings, ops) => {
 		ops.setAttr(selector, "class", stepClass(step));
 		ops.setAttr(selector, "aria-current", step.state === "current" ? "step" : "");
 		ops.setText(`[data-marker="${step.index}"]`, markerText(step));
+		ops.setAttr(`.xtyle-steps__step[data-step="${step.index}"]`, "part", stepPart("step", step));
+		ops.setAttr(`.xtyle-steps__marker[data-marker="${step.index}"]`, "part", stepPart("marker", step));
 	}
 });

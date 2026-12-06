@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/checkbox.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/checkbox/source.generated.js";
+import { settle } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(manifest, fragmentSources);
@@ -42,7 +43,7 @@ describe("checkbox label", () => {
 	it("drops `label` once a framework slots text after connect", async () => {
 		const el = checkbox({ label: "Fallback" });
 		el.append("Late text");
-		await new Promise((r) => setTimeout(r, 0));
+		await settle();
 		expect((el.shadowRoot ?? el).querySelector(".xtyle-checkbox__label")?.innerHTML).not.toContain("Fallback");
 	});
 });

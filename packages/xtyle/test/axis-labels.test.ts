@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { axisLabel, fitSideLabels, layoutAxisLabels } from "../src/elements/fragments/axis-labels.js";
+import { resolveFormatProfile, sanitizeFragment } from "@xriptjs/sanitize";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { axisLabel, fitSideLabels, labelContent, layoutAxisLabels } from "../src/elements/fragments/axis-labels.js";
 import { parseLabelAngle } from "../src/markup/axis.js";
 
 const REGIONS = ["North America", "South America", "Western Europe", "Eastern Europe", "Middle East", "Southeast Asia", "Oceania"];
@@ -37,6 +41,26 @@ describe("axis label layout", () => {
 		expect(axisLabel(`class="t"`, 100, 200, "North America", -45)).toBe(
 			`<text class="t" x="100.0" y="210.0" dy="0.32em" text-anchor="end" transform="rotate(-45 100.0 210.0)">North America</text>`,
 		);
+	});
+
+	it("gives a shortened label its full text as an svg title", () => {
+		expect(axisLabel(`class="t"`, 100, 200, "North Am…", -45, "North America")).toContain(
+			">North Am…<title>North America</title></text>",
+		);
+		expect(axisLabel(`class="t"`, 100, 200, "Q1", 0, "Q1")).not.toContain("<title>");
+		expect(labelContent("a&b…", "a&b <c>")).toBe("a&amp;b…<title>a&amp;b &lt;c&gt;</title>");
+	});
+
+	it("keeps that title through the fill sanitizer", () => {
+		const here = dirname(fileURLToPath(import.meta.url));
+		const host = JSON.parse(readFileSync(resolve(here, "../src/elements/fragments/component-host.json"), "utf8"));
+		const profile = resolveFormatProfile("application/x-xtyle+html", host.formats, host.vocabularies);
+		const label = axisLabel(`class="xtyle-bar__xtick"`, 100, 200, "North Am…", -45, "North America");
+		const result = sanitizeFragment(`<svg viewBox="0 0 10 10">${label}</svg>`, profile!);
+		expect(JSON.stringify(result.tree)).toContain(
+			'{"kind":"element","name":"title","props":{},"children":[{"kind":"text","value":"North America"}]}',
+		);
+		expect(result.strippedElements).toEqual([]);
 	});
 
 	it("widens a side gutter to fit long labels, within its cap", () => {

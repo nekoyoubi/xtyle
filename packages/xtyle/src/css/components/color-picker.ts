@@ -33,7 +33,7 @@ export const colorPickerCss = `
 	border-radius: var(--radius-full);
 	border: var(--border-thick) solid var(--bg-0);
 	box-shadow: var(--elevation-1);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 }
 .xtyle-color-picker__sv-handle:focus-visible,
 .xtyle-color-picker__hue-handle:focus-visible,
@@ -76,7 +76,7 @@ export const colorPickerCss = `
 	border-radius: var(--radius-full);
 	border: var(--border-thick) solid var(--bg-0);
 	box-shadow: var(--elevation-1);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 	pointer-events: none;
 }
 .xtyle-color-picker__plane-handle:focus-visible {
@@ -120,7 +120,7 @@ export const colorPickerCss = `
 	height: var(--space-2);
 	border-radius: var(--radius-full);
 	border: var(--border-thin) solid var(--line-2);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	touch-action: none;
 	background-image: linear-gradient(
 		to right,
@@ -137,7 +137,7 @@ export const colorPickerCss = `
 	border-radius: var(--radius-full);
 	border: var(--border-thick) solid var(--bg-0);
 	box-shadow: var(--elevation-1);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 }
 .xtyle-color-picker__alpha {
 	--cp-color: #5b8cff;
@@ -145,7 +145,7 @@ export const colorPickerCss = `
 	height: var(--space-2);
 	border-radius: var(--radius-full);
 	border: var(--border-thin) solid var(--line-2);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	touch-action: none;
 	background-color: #fff;
 	background-image:
@@ -167,7 +167,7 @@ export const colorPickerCss = `
 	border-radius: var(--radius-full);
 	border: var(--border-thick) solid var(--bg-0);
 	box-shadow: var(--elevation-1);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 }
 .xtyle-color-picker__field {
 	display: flex;
@@ -185,7 +185,7 @@ export const colorPickerCss = `
 	border: var(--border-thin) solid var(--line-2);
 	border-radius: var(--radius-sm);
 	padding: var(--space-1) var(--space-2);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		color var(--duration-fast) var(--ease-standard),
 		background-color var(--duration-fast) var(--ease-standard);
@@ -224,7 +224,7 @@ export const colorPickerCss = `
 	background: var(--bg-2);
 	border: var(--border-thin) solid var(--line-2);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		color var(--duration-fast) var(--ease-standard),
 		background-color var(--duration-fast) var(--ease-standard);
@@ -267,7 +267,7 @@ export const colorPickerCss = `
 	width: 100%;
 	min-width: 0;
 	accent-color: var(--accent);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-color-picker__channel-input:focus-visible {
 	outline: var(--border-normal) solid transparent;
@@ -287,7 +287,7 @@ export const colorPickerCss = `
 	border: var(--border-thin) solid var(--line-2);
 	border-radius: var(--radius-sm);
 	padding: var(--space-1) var(--space-2);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		color var(--duration-fast) var(--ease-standard),
 		background-color var(--duration-fast) var(--ease-standard);
@@ -313,7 +313,7 @@ export const colorPickerCss = `
 	padding: 0;
 	border: var(--border-thin) solid var(--line-2);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	background-color: #fff;
 	background-image:
 		linear-gradient(var(--cp-chip), var(--cp-chip)),
@@ -375,7 +375,7 @@ export const colorPickerCss = `
 .xtyle-color-picker__trigger {
 	position: relative;
 	padding: 0;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: box-shadow var(--duration-fast) var(--ease-standard);
 }
 .xtyle-color-picker__trigger:hover {

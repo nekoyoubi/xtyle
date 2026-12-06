@@ -1,6 +1,9 @@
 import { XtyleElement, define, type StyleMode } from "./base.js";
 import { FragmentHost } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/timeline/source.generated.js";
+import { readListData, timelineListHtml, type TimelineEntry } from "../markup/data-lists.js";
+import { parseList } from "./parse-list.js";
+
 
 function attributesOf(el: Element): Record<string, string> {
 	const out: Record<string, string> = {};
@@ -72,10 +75,44 @@ export class XtyleTimeline extends XtyleElement {
 		const found = Array.from(this.children).find(
 			(child) => (child.tagName === "OL" || child.tagName === "UL") && !child.hasAttribute("data-root"),
 		);
-		if (!found || found === this.list) return;
-		this.list = found;
-		found.remove();
+		if (found && found !== this.list) {
+			this.list = found;
+			this.listFromData = "";
+			found.remove();
+			this.fragment.remount();
+			return;
+		}
+		if (found || (this.list && !this.listFromData)) return;
+		const entries = this.events;
+		const source = JSON.stringify(entries);
+		if (source === this.listFromData) return;
+		this.listFromData = entries.length ? source : "";
+		this.list = entries.length
+			? parseList(timelineListHtml(entries))
+			: null;
 		this.fragment.remount();
+	}
+
+	private listFromData = "";
+	private eventsProp: TimelineEntry[] | null = null;
+	private rendered = false;
+
+	static get observedAttributes(): string[] {
+		return ["events"];
+	}
+
+	attributeChangedCallback(): void {
+		if (this.rendered) this.render();
+	}
+
+	/** The events, when built from data rather than an authored `<ol>`: a title, or `{ title, time?, text?, tone? }`.
+	 * An authored list wins when both are present. */
+	get events(): TimelineEntry[] {
+		return readListData(this.eventsProp, this.getAttribute("events"));
+	}
+	set events(value: TimelineEntry[] | null | undefined) {
+		this.eventsProp = value ?? null;
+		if (this.rendered) this.render();
 	}
 
 	/** Each authored event and the nodes it contributes. Once relocated into the fill's content region
@@ -143,6 +180,7 @@ export class XtyleTimeline extends XtyleElement {
 
 	protected override render(): void {
 		this.observer?.disconnect();
+		this.rendered = true;
 		this.classList.add("xtyle-timeline");
 		this.syncList();
 		this.adoptComponentSheet();

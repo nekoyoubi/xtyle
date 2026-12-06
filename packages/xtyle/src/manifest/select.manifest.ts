@@ -298,6 +298,8 @@ export const selectManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-sm",
 		"--text-lg",

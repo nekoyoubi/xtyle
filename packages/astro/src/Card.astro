@@ -16,11 +16,15 @@ interface Props {
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
+	/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
+	frame?: string;
+	/** `none` draws a procedural frame and keeps the card's own padding; `auto` (the default) pads clear of it. */
+	framePadding?: "auto" | "none";
 	/** Any other attribute (`id`, `title`, `data-*`, `aria-*`, …) passes through to the element. */
 	[key: string]: unknown;
 }
 
-const { overlay = false, interactive = false, action = false, compact = false, tone: toneInput, depthStrength, static: isStatic = false, class: extra, ...rest } =
+const { overlay = false, interactive = false, action = false, compact = false, tone: toneInput, depthStrength, framePadding, static: isStatic = false, class: extra, ...rest } =
 	Astro.props;
 await checkAuthoring("card", Astro.props);
 const tone = resolveOptionalTone(toneInput);
@@ -54,6 +58,7 @@ const composed = chrome
 	compact={compact || undefined}
 	tone={tone}
 	depth-strength={depthStrength}
+	frame-padding={framePadding}
 	class={extra}
 	set:html={composed}
 	{...rest}

@@ -11,7 +11,7 @@ Monorepo managed via npm workspaces. TypeScript throughout.
 ```
 xtyle/
 ├── packages/
-│   ├── xtyle/         # the engine + raw custom elements, published as `@xtyle/core` (CLI `xtyle`, browser API, `@xtyle/core/elements`, `@xtyle/core/fx`, `@xtyle/core/install`, `@xtyle/core/vite`, `@xtyle/core/esbuild`)
+│   ├── xtyle/         # the engine + raw custom elements, published as `@xtyle/core` (CLI `xtyle`, browser API, `@xtyle/core/derive`, `@xtyle/core/elements`, `@xtyle/core/fx`, `@xtyle/core/install`, `@xtyle/core/esbuild`)
 │   ├── svelte/       # @xtyle/svelte: thin Svelte wrapper
 │   └── astro/        # @xtyle/astro: Astro components (the site's binding)
 ├── algorithms/       # the built-in blessed set, each its own xript plugin
@@ -19,7 +19,7 @@ xtyle/
 ├── packs/            # worked example packs, built + staged into the site's `public/` (npm run build:packs)
 ├── apps/
 │   └── site/         # xtyle.dev: Astro (docs, examples, marketplace, generator)
-├── docs/             # design record (derivation-model, dimensional-contract, collection-substrate, component-fragments, code-component, icon-name-grammar, effects, repo-layout, roadmap, open-questions)
+├── docs/             # design record (derivation-model, dimensional-contract, collection-substrate, component-fragments, code-component, icon-name-grammar, effects, frames, godot, repo-layout, roadmap, open-questions)
 ├── tests/visual/     # the cross-algorithm visual regression baseline (Playwright)
 └── scripts/          # version:bump · release · stats:snapshot · the build/check helpers
 ```
@@ -48,7 +48,7 @@ npm run build --workspace=packages/xtyle   # build just the engine
 npm test --workspace=packages/xtyle        # test just the engine
 
 # the unified CLI (after build)
-npx xtyle derive --bg <c> --accent <c> --format css   # derive a theme + emit (css/json/theme/prism/monaco/terminal)
+npx xtyle derive --bg <c> --accent <c> --format css   # derive a theme + emit (css/json/theme/prism/monaco/terminal/godot)
 npx xtyle derive --knob accentStrategy=duo             # turn one of the algorithm's own dials (repeatable; alias -k)
 npx xtyle knobs [-a <algorithm>]                        # what dials an algorithm has, and what each one accepts
 npx xtyle gauntlet -a all --depth quick                # fast baked spot-check across all algorithms (default mode: baked)
@@ -64,6 +64,7 @@ npx xtyle search [<query>|@handle|@scope/]             # query the npm-derived p
 npx xtyle add <pack>[#<entry>] [--dev] [--dry-run]     # install a pack and report what it declares
 npx xtyle packs                                        # what this project declares, per pack
 npx xtyle derive --theme <name>                        # re-derive a theme an installed pack declares
+npx xtyle derive --theme <file> --format godot          # a theme file to a Godot theme, its fonts and frames inline (or --res-root res://dir/)
 ```
 
 ## ⛔ NO AGENT-WRITTEN CODE COMMENTS — EVER, WITHOUT AN EXPLICIT REQUEST
@@ -221,5 +222,6 @@ Pre-alpha. The architecture is settled and recorded in `docs/`. The engine (`pac
   library is **last-wins on the name**, so an addon replaces one effect or adds a new one without
   restating the rest. Reduced-motion suppression is the library's job, decided once. Do not hand-roll a
   hover glow, a pulse, or a sweep in a component's own CSS — see [`docs/effects.md`](docs/effects.md).
+- **Frames are a registry of kinds.** A theme's `frames` are keyed by name, each a kind (`slice`, `titled`, `plate`, `brackets`, or one registered with `registerFrameKind` or through a mod's `xtyle.frame-kinds` fill) and its declared parameters, worn by the components its `targets` name, by name on `Button` / `Panel` / `Card` / `Dialog` / `Frame`, and in Godot through its `skins`. Kinds are last-wins on the name like effects, and a new shape is built from the shared primitives in `@xtyle/core/frames`, never as a switch over kind names or a one-off in a component's CSS — see [`docs/frames.md`](docs/frames.md).
 - **The collection substrate.** The components that rope off items and move a cursor across them (`menu`, `tree`, `combobox`, `command-palette`, `tabs`, `segmented`, plus `<xtyle-list>` as the reference skin) share one keyboard reducer, roving tab stop, and selection model rather than each hand-rolling arrow wrapping, `Home`/`End`, typeahead, and the selection-cue contract. `table` consumes the selection core but keeps its own 2-D column identity; `pagination` stays out on purpose, because a page cursor is not a selection. Do not add a bespoke roving-tabindex handler to a new component — see [`docs/collection-substrate.md`](docs/collection-substrate.md).
 - **The gesture core.** Every component that drags (`slider`, `splitter`, `sheet`, `reveal`, `rating`, `redact`, `color-picker`, `dock-zone`, `app-shell`) sits on one pointer-drag core, `packages/xtyle/src/elements/gesture.ts`: `startDrag` owns axis lock, signed travel, and the velocity read a flick needs, and `settle` animates a release off the theme's own motion tokens rather than a hardcoded duration. The core is what makes the edge cases uniform — hand-rolled draggers listened for `pointerup` but not `pointercancel`, so a cancelled pointer left a live drag behind. Do not write a bespoke `pointerdown`/`pointermove` handler for a new component; extend the core.

@@ -287,8 +287,9 @@ function chartHtml(b: ChartBindings): string {
 	const x0 = padLeft;
 	const x1 = IW - padRight;
 	const xTickStops = Array.from({ length: xTickCount + 1 }, (_, i) => i / xTickCount);
+	const xTickLabels = xTickStops.map((t) => formatX(toDomain(t), b.xScale, domainSpan));
 	const xLabelLayout = layoutAxisLabels(
-		xTickStops.map((t) => formatX(toDomain(t), b.xScale, domainSpan)),
+		xTickLabels,
 		(x1 - x0) / xTickCount,
 		b.labelAngle,
 		height * 0.4,
@@ -312,7 +313,7 @@ function chartHtml(b: ChartBindings): string {
 	const xTickMarks = xTickStops
 		.map((t, i) => {
 			const x = f(xOf(t));
-			return `<line class="xtyle-chart__grid xtyle-chart__grid--x" part="grid" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"></line>${axisLabel(`class="xtyle-chart__xtick" part="xtick"`, xOf(t), y1, xLabelLayout.labels[i] ?? "", xLabelLayout.angle)}`;
+			return `<line class="xtyle-chart__grid xtyle-chart__grid--x" part="grid" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"></line>${axisLabel(`class="xtyle-chart__xtick" part="xtick"`, xOf(t), y1, xLabelLayout.labels[i] ?? "", xLabelLayout.angle, xTickLabels[i] ?? "")}`;
 		})
 		.join("");
 

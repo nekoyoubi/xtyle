@@ -159,6 +159,9 @@ const TONE_GROUPS = [
 				</Button>
 			</Cluster>
 			<Button block tone="accent">Block button — fills its container</Button>
+			<div class="button-demo__narrow">
+				<Button wrap disabled variant="outline" tone="neutral">You already hold one of these and can't take another</Button>
+			</div>
 		</Stack>
 	</Card>
 
@@ -217,6 +220,39 @@ const TONE_GROUPS = [
 	</Card>
 
 	<Card>
+		<Heading slot="header" level={2} size="sm">Reachable, but not yet</Heading>
+		<Stack gap={3}>
+			<Text size="sm" tone="muted">
+				<code>disabled</code> takes a button out of the tab order, which is right when there is nothing
+				to say. <code>unavailable</code> looks and reads disabled but stays reachable, so a keyboard or
+				screen-reader user can land on it and hear why. A description on the host reaches the control
+				too. Tab to the middle button: it's announced as unavailable, with its reason.
+			</Text>
+			<Cluster gap={2} align="center">
+				<Button variant="outline" tone="neutral">Footwork</Button>
+				<Button variant="outline" tone="neutral" unavailable aria-describedby="button-demo-locked">Riposte</Button>
+				<Button variant="outline" tone="neutral" disabled>Feint</Button>
+			</Cluster>
+			<Text size="sm" tone="muted" id="button-demo-locked">Riposte unlocks after three duels.</Text>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={2} size="sm">Hold to confirm</Heading>
+		<Stack gap={3}>
+			<Text size="sm" tone="muted">
+				<code>hold</code> makes a press wait: hold the button (pointer, Enter, or Space) and it fills in its own color, then fires.
+				Let go early and nothing happens. Under reduced motion it counts down instead.
+			</Text>
+			<Cluster gap={2} align="center">
+				<Button tone="danger" hold={800} id="button-demo-hold">Sell the heirloom</Button>
+				<Button variant="outline" tone="neutral" hold={1500}>Delete save</Button>
+				<Text size="sm" tone="muted" id="button-demo-hold-result">Not sold.</Text>
+			</Cluster>
+		</Stack>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={2} size="sm">Outside its form</Heading>
 		<Stack gap={3}>
 			<Text size="sm" tone="muted">
@@ -254,10 +290,61 @@ const TONE_GROUPS = [
 			</Cluster>
 		</Stack>
 	</Card>
+	<Card>
+		<Heading slot="header" level={3} size="sm">Wearing a theme frame</Heading>
+		<Stack gap={3}>
+			<Text tone="subtle" size="sm">
+				A button wears a theme frame by name with <code>frame</code>, on any variant, or the frame its theme targets at
+				<code>button</code>. Each state the frame names draws in its place: hover and press these.
+			</Text>
+			<Cluster gap={3}>
+				<Button frame="demo-key" variant="ghost">Drawn for its box</Button>
+				<Button frame="demo-slice" variant="ghost">Sliced art</Button>
+			</Cluster>
+		</Stack>
+	</Card>
+	<Card>
+		<Heading slot="header" level={3} size="sm">Padded for its frame</Heading>
+		<Stack gap={3}>
+			<Text tone="subtle" size="sm">
+				A procedural frame pads the button clear of its line and glow. A light frame leaves it the size of a plain
+				button; a heavy one grows it. <code>frame-padding="none"</code> draws the frame and adds nothing, and
+				<code>--xtyle-button-frame-padding</code> replaces the padding when the default reads wrong.
+			</Text>
+			<Cluster gap={4} align="center">
+				<Button variant="outline" tone="neutral">Plain</Button>
+				<Button frame="demo-key" variant="ghost">Light frame</Button>
+				<Button frame="demo-heavy" variant="ghost">Heavy frame</Button>
+				<Button frame="demo-heavy" variant="ghost" framePadding="none">Unpadded</Button>
+				<Button frame="demo-heavy" variant="ghost" style="--xtyle-button-frame-padding: var(--space-2) var(--space-7)">Corrected</Button>
+			</Cluster>
+			<Cluster gap={4} align="center">
+				{sizes.map((size) => (
+					<Button size={size} variant="outline" tone="neutral">{size.toUpperCase()}</Button>
+				))}
+				{sizes.map((size) => (
+					<Button size={size} frame="demo-key" variant="ghost">{size.toUpperCase()}</Button>
+				))}
+			</Cluster>
+		</Stack>
+	</Card>
 </Stack>
 
 <script>
+	import { installDemoFrames } from "../../data/demo-frames.ts";
+
+	installDemoFrames();
+
 	type Row = HTMLElement & { cursor: boolean };
+
+	const heirloom = document.querySelector<HTMLElement>("#button-demo-hold");
+	const heirloomResult = document.querySelector<HTMLElement>("#button-demo-hold-result");
+	heirloom?.addEventListener("click", () => {
+		if (heirloomResult) heirloomResult.textContent = "Sold.";
+	});
+	heirloom?.addEventListener("holdcancel", () => {
+		if (heirloomResult) heirloomResult.textContent = "Kept it.";
+	});
 
 	const profile = document.querySelector<HTMLFormElement>("#button-demo-profile");
 	const status = document.querySelector<HTMLElement>(".button-demo__form-status");
@@ -285,6 +372,9 @@ const TONE_GROUPS = [
 </script>
 
 <style>
+	.button-demo__narrow {
+		max-inline-size: calc(var(--space-8) * 7);
+	}
 	.button-demo__split {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

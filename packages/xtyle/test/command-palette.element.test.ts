@@ -263,14 +263,14 @@ describe("<xtyle-command-palette> the modal posture", () => {
 		expect(reasons).toEqual(["dismiss"]);
 	});
 
-	it("mounts on the body while open and goes home again on close", () => {
+	it("opens where it was declared, so the scope around it still reaches it", () => {
 		const host = document.createElement("div");
 		document.body.appendChild(host);
 		const el = document.createElement("xtyle-command-palette") as PaletteEl;
 		host.appendChild(el);
 		el.items = COMMANDS;
 		el.show();
-		expect(el.parentElement).toBe(document.body);
+		expect(el.parentElement).toBe(host);
 		el.close();
 		expect(el.parentElement).toBe(host);
 	});

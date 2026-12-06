@@ -1,8 +1,11 @@
 ---
 import { checkAuthoring } from "./internal/diagnose.js";
 import { renderFragmentLight, listItems, fillRegion } from "@xtyle/core/elements/ssr";
+import { timelineListHtml, type TimelineEntry } from "@xtyle/core/markup";
 
 interface Props {
+	/** The events, to build from data rather than an authored `<ol>`: a title, or `{ title, time?, text?, tone? }`. */
+	events?: TimelineEntry[];
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
@@ -10,11 +13,13 @@ interface Props {
 	[key: string]: unknown;
 }
 
-const { static: isStatic = false, class: extra, ...rest } = Astro.props;
+const { events: eventData, static: isStatic = false, class: extra, ...rest } = Astro.props;
 await checkAuthoring("timeline", Astro.props);
 
 // INFO: SSR renders the same fill markup so the element adopts the composed `[data-root]` on upgrade instead of rebuilding it (avoids tearing out the SSR markup).
-const authored = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const slotted = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const fromData = slotted.trim() === "" && (eventData?.length ?? 0) > 0;
+const authored = fromData ? timelineListHtml(eventData ?? []) : slotted;
 const events = listItems(authored);
 const light = await renderFragmentLight("timeline", {
 	events: events.map((event, index) => ({ index, last: index === events.length - 1, attrs: event.attrs })),
@@ -22,6 +27,6 @@ const light = await renderFragmentLight("timeline", {
 const composed = events.reduce((html, event, index) => fillRegion(html, `event-${index}`, event.html), light);
 ---
 
-<xtyle-timeline class:list={["xtyle-timeline", extra]} set:html={composed} {...rest} />
+<xtyle-timeline events={fromData ? JSON.stringify(eventData) : undefined} class:list={["xtyle-timeline", extra]} set:html={composed} {...rest} />
 
 {!isStatic && <script>import "@xtyle/core/elements";</script>}

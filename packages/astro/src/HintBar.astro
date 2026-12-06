@@ -1,0 +1,77 @@
+---
+import { checkAuthoring } from "./internal/diagnose.js";
+import { parseAttrs, renderFragmentLight } from "@xtyle/core/elements/ssr";
+import { resolveHints } from "@xtyle/core/markup";
+import { resolveOptionalTone, resolveVocab, HINT_BAR_JUSTIFIES, KBD_DEVICES, SIZES } from "@xtyle/core";
+import type { FullTone, HintBarHint, HintBarJustify, Size } from "@xtyle/core";
+
+interface Props {
+	hints?: HintBarHint[];
+	/** The device every hint's glyph is drawn for unless a hint names its own. */
+	device?: "keyboard" | "xbox" | "playstation" | "generic";
+	size?: Size;
+	tone?: FullTone;
+	justify?: HintBarJustify;
+	/** Makes each entry a button that raises `hint`. */
+	interactive?: boolean;
+	/** The accessible name of the bar. */
+	label?: string;
+	/** The word announced after an unavailable entry's label. */
+	unavailableLabel?: string;
+	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
+	static?: boolean;
+	class?: string;
+	/** Any other attribute (`id`, `title`, `data-*`, `aria-*`, …) passes through to the element. */
+	[key: string]: unknown;
+}
+
+const {
+	hints = [],
+	device: deviceInput,
+	size: sizeInput,
+	tone: toneInput,
+	justify: justifyInput,
+	interactive = false,
+	label = "Controls",
+	unavailableLabel = "unavailable",
+	static: isStatic = false,
+	class: extra,
+	...rest
+} = Astro.props;
+await checkAuthoring("hint-bar", Astro.props);
+
+const device = resolveVocab(deviceInput, KBD_DEVICES, "keyboard", "hint-bar device");
+const size = resolveVocab(sizeInput, SIZES, "md", "hint-bar size");
+const tone = resolveOptionalTone<FullTone>(toneInput);
+const justify = resolveVocab(justifyInput, HINT_BAR_JUSTIFIES, "start", "hint-bar justify");
+
+const bindings = { hints: resolveHints(hints, device), size, tone, justify, interactive, label, unavailableLabel };
+const chrome = await renderFragmentLight("hint-bar", bindings);
+
+const KBD = /<xtyle-kbd([^>]*)>([\s\S]*?)<\/xtyle-kbd>/g;
+const caps = await Promise.all(
+	Array.from(chrome.matchAll(KBD), async ([, attrs = "", text = ""]) => {
+		const props = parseAttrs(attrs);
+		const cap = await renderFragmentLight("kbd", { size: props.size ?? "md", tone: props.tone ?? null, device: props.device ?? "keyboard", glyph: props.glyph ?? null });
+		return `<xtyle-kbd${attrs}>${cap.replace("<slot></slot>", () => text)}</xtyle-kbd>`;
+	}),
+);
+let next = 0;
+const composed = chrome.replace(KBD, () => caps[next++] ?? "");
+---
+
+<xtyle-hint-bar
+	hints={JSON.stringify(hints)}
+	device={deviceInput ? device : undefined}
+	size={sizeInput ? size : undefined}
+	tone={tone || undefined}
+	justify={justifyInput ? justify : undefined}
+	interactive={interactive || undefined}
+	label={label}
+	unavailable-label={unavailableLabel === "unavailable" ? undefined : unavailableLabel}
+	class={extra}
+	set:html={composed}
+	{...rest}
+/>
+
+{!isStatic && <script>import "@xtyle/core/elements";</script>}

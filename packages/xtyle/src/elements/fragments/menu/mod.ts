@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 import { linearNav } from "../../collection/nav-reducer.js";
 
 interface OpsBuilder {
@@ -66,7 +67,7 @@ function action(item: MenuItem): string {
 		? `<span class="xtyle-menu__item-hint" part="item-hint" aria-hidden="true">${escapeHtml(item.hint)}</span>`
 		: "";
 	return (
-		`<button type="button" class="xtyle-menu__item" part="item" role="menuitem" tabindex="-1"${disabledAttr}${intentAttr} ` +
+		`<button type="button" class="xtyle-menu__item" part="${partList("item", { disabled: item.disabled })}" role="menuitem" tabindex="-1"${disabledAttr}${intentAttr} ` +
 		`data-value="${escapeAttr(value)}" data-label="${escapeAttr(label)}">` +
 		`<span class="xtyle-menu__item-label">${escapeHtml(label)}</span>${hint}</button>`
 	);

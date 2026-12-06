@@ -5,6 +5,7 @@ import "../src/elements/toc.js";
 import { hostData, loadFill } from "../src/elements/fragment-host.js";
 import * as progress from "../src/elements/fragments/progress/source.generated.js";
 import * as toc from "../src/elements/fragments/toc/source.generated.js";
+import { settle as tick } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(progress.manifest, progress.fragmentSources);
@@ -14,8 +15,6 @@ beforeAll(async () => {
 afterEach(() => {
 	document.body.innerHTML = "";
 });
-
-const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function mount(markup: string): HTMLElement {
 	document.body.innerHTML = markup;

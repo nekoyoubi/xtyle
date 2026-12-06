@@ -204,6 +204,7 @@ export const statusbarManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--space-1",
 		"--space-2",
 		"--space-4",

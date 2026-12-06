@@ -1,12 +1,12 @@
 import { XtyleElement, define, type StyleMode } from "./base.js";
-import { composeIcon, composeIconThemed, iconComposition, type IconComposition } from "../icon-builder.js";
+import { ratingGap, ratingGlyphs, ratingUnits, ratingValueText, type RatingGlyphs, type RatingLayout, type RatingUnit } from "../markup/rating.js";
 import { readLiveRegister } from "./live-register.js";
 import { PALETTE_TOKENS, resolvePaletteName, type Palette } from "../series.js";
 import { FragmentHost } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/rating/source.generated.js";
 import { startDrag } from "./gesture.js";
 import { flowKey } from "./flow-key.js";
-import { SIZES, resolveVocab } from "../vocab.js";
+import { RATING_LAYOUTS, SIZES, resolveOptionalTone, resolveVocab } from "../vocab.js";
 
 /** The neutral track/surface color (the `e` "empty" nibble, shared with the Progress groove); also every
  * register token the icon marks read, so a browser-only consumer can reconstruct the minimal register the
@@ -18,9 +18,10 @@ function clamp(min: number, max: number, v: number): number {
 }
 
 /**
- * A rating control. The row of glyphs is the fill's: it draws `max` icons and overlays a colored copy
- * clipped to `value / max`, so a fractional value shows an exact partial icon — a mod filling
- * `component.rating` can swap the glyph, restructure the row, or clip the fill some other way. The
+ * A rating control, and the rank pips games draw. The element works out a state for each of the `max`
+ * units (`filled`, `partial`, `empty`, `open`, `locked`, `gain`, `loss`) and the fill draws each one with
+ * the icon for its state, so a fractional value shows an exact partial icon and a mod filling
+ * `component.rating` can redraw any state, restructure the row, or clip a partial unit some other way. The
  * element keeps the behavior: pointer and keyboard input, the hover preview, the committed value, the
  * ARIA it carries as the host, and the hidden input that posts the value in a `<form>`. Read-only by
  * opt-in (`readonly`) it is a display; interactive (the default) it is a real slider — focusable,
@@ -46,7 +47,32 @@ export class XtyleRating extends XtyleElement {
 	});
 
 	static get observedAttributes(): string[] {
-		return ["value", "max", "size", "icon", "colors", "tone", "readonly", "allow-half", "allowhalf", "name", "label"];
+		return [
+			"value",
+			"max",
+			"size",
+			"icon",
+			"empty-icon",
+			"open-icon",
+			"locked-icon",
+			"gain-icon",
+			"loss-icon",
+			"open",
+			"locked",
+			"pending",
+			"open-mark",
+			"tones",
+			"open-tone",
+			"gap",
+			"layout",
+			"colors",
+			"tone",
+			"readonly",
+			"allow-half",
+			"allowhalf",
+			"name",
+			"label",
+		];
 	}
 
 	protected template(): string {
@@ -56,7 +82,7 @@ export class XtyleRating extends XtyleElement {
 	private captured = false;
 	private painted = false;
 	private fallbackLabel = "";
-	private filledRow: HTMLElement | null = null;
+	private unitNodes: HTMLElement[] = [];
 	private hiddenInput: HTMLInputElement | null = null;
 	private dragging = false;
 	private bound = false;
@@ -91,6 +117,54 @@ export class XtyleRating extends XtyleElement {
 	}
 	private get step(): number {
 		return this.allowHalf ? 0.5 : 1;
+	}
+
+	private count(name: string): number {
+		const parsed = Number.parseInt(this.getAttribute(name) ?? "0", 10);
+		return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+	}
+
+	/** How many units after the filled ones are available to take now; they draw as `open`. */
+	get open(): number {
+		return this.count("open");
+	}
+	set open(value: number) {
+		this.setAttribute("open", String(value));
+	}
+
+	/** How many units at the end can't be reached yet; they draw as `locked`. */
+	get locked(): number {
+		return this.count("locked");
+	}
+	set locked(value: number) {
+		this.setAttribute("locked", String(value));
+	}
+
+	/** A previewed change to `value`: positive marks the units it would fill as `gain`, negative marks the
+	 * filled units it would take away as `loss`. The value itself doesn't move. */
+	get pending(): number {
+		const parsed = Number.parseFloat(this.getAttribute("pending") ?? "0");
+		return Number.isFinite(parsed) ? parsed : 0;
+	}
+	set pending(value: number) {
+		this.setAttribute("pending", String(value));
+	}
+
+	private get layout(): RatingLayout {
+		return resolveVocab(this.getAttribute("layout"), RATING_LAYOUTS, "row", "rating layout");
+	}
+
+	private get unitTones(): Array<string | null> {
+		const raw = this.getAttribute("tones");
+		if (!raw) return [];
+		return raw.split(",").map((entry) => {
+			const name = entry.trim();
+			return name ? resolveOptionalTone<string>(name) : null;
+		});
+	}
+
+	private units(value: number): RatingUnit[] {
+		return ratingUnits({ value, max: this.max, open: this.open, locked: this.locked, pending: this.pending, tones: this.unitTones });
 	}
 
 	connectedCallback(): void {
@@ -132,27 +206,29 @@ export class XtyleRating extends XtyleElement {
 	}
 
 	private label(value: number): string {
-		return this.getAttribute("label") || this.fallbackLabel || `${value} out of ${this.max} stars`;
+		return this.getAttribute("label") || this.fallbackLabel || this.valueText(value);
 	}
 
-	/** The two glyphs the fill repeats across the row. A colorful mark silhouettes to the neutral track
-	 * surface (`--neutral-bg`, the same tone the Progress groove uses, the `e` "empty" chrome nibble);
-	 * a monochrome glyph keeps `currentColor` and takes that same track color from the row's CSS. */
-	private glyphs(): { empty: string; filled: string } {
-		const register = this.register();
-		const comp = iconComposition(this.icon);
-		const emptyComp: IconComposition = { ...comp, palette: { "*": "--neutral-bg" } };
-		return {
-			empty: composeIcon(emptyComp, { register, scheme: this.palette }),
-			filled: composeIconThemed(comp, { register, scheme: this.palette }),
-		};
+	private valueText(value: number): string {
+		return ratingValueText(value, this.max, this.open);
 	}
 
-	/** Re-resolve the overlay row after every fill apply: a mount rebuilds the row (and the first one
-	 * lands asynchronously, once the sandbox is warm), so the node the hover preview writes to is only
-	 * knowable here. A fill that restructures the row keeps the preview by keeping the `fill` part. */
+	private glyphs(): RatingGlyphs {
+		return ratingGlyphs(
+			{
+				icon: this.icon,
+				emptyIcon: this.getAttribute("empty-icon"),
+				openIcon: this.getAttribute("open-icon"),
+				lockedIcon: this.getAttribute("locked-icon"),
+				gainIcon: this.getAttribute("gain-icon"),
+				lossIcon: this.getAttribute("loss-icon"),
+			},
+			{ register: this.register(), scheme: this.palette },
+		);
+	}
+
 	private adoptFill(): void {
-		this.filledRow = this.querySelector('[part="fill"]');
+		this.unitNodes = [...this.querySelectorAll<HTMLElement>("[data-unit]")];
 	}
 
 	protected override render(): void {
@@ -163,29 +239,30 @@ export class XtyleRating extends XtyleElement {
 		this.classList.add("xtyle-rating");
 		this.classList.toggle("xtyle-rating--sm", size === "sm");
 		this.classList.toggle("xtyle-rating--lg", size === "lg");
+		this.classList.toggle("xtyle-rating--wrap", this.layout === "wrap");
+		this.classList.toggle("xtyle-rating--ring", this.layout === "ring");
 		this.classList.toggle("xtyle-rating--interactive", !this.readonly);
-		const tone = this.getAttribute("tone");
+		const tone = resolveOptionalTone<string>(this.getAttribute("tone"));
 		this.style.setProperty("--rating-fill", tone ? `var(--${tone})` : "");
+		const openTone = resolveOptionalTone<string>(this.getAttribute("open-tone"));
+		this.style.setProperty("--rating-open", openTone ? `var(--${openTone})` : "");
+		const gap = ratingGap(this.getAttribute("gap"), this.icon);
+		this.style.setProperty("--xtyle-rating-gap", gap);
 
 		// INFO: SSR bakes glyphs against the default register, so an adopted SSR scaffold must rebuild once
 		// against the live cascade or a dark theme keeps the wrong (light) `--neutral-bg` track color
 		const adoptedSsr = !this.painted && this.querySelector("[data-root]") !== null;
 		this.painted = true;
 
-		const { empty, filled } = this.glyphs();
+		const glyphs = this.glyphs();
 		this.adoptComponentSheet();
 		this.fragment.ensureScaffold("");
 		if (adoptedSsr) this.fragment.remount();
-		// INFO: a changed glyph count or glyph is structural (rebuild the row); a value change only moves the clip
-		this.fragment.reshapeIfChanged(`${max}|${empty}|${filled}`);
 		this.fragment.update({
-			max,
-			value,
-			icon: this.icon,
-			emptyIcon: empty,
-			filledIcon: filled,
-			readonly: this.readonly,
-			allowHalf: this.allowHalf,
+			units: this.units(value),
+			glyphs,
+			openMark: this.getAttribute("open-mark") ?? "+",
+			layout: this.layout,
 			size,
 		});
 
@@ -210,7 +287,7 @@ export class XtyleRating extends XtyleElement {
 			this.setAttribute("aria-valuemin", "0");
 			this.setAttribute("aria-valuemax", String(this.max));
 			this.setAttribute("aria-valuenow", String(value));
-			this.setAttribute("aria-valuetext", `${value} out of ${this.max}`);
+			this.setAttribute("aria-valuetext", this.valueText(value));
 			this.setAttribute("aria-label", this.label(value));
 		}
 	}
@@ -237,11 +314,16 @@ export class XtyleRating extends XtyleElement {
 		this.watchFormReset(this.hiddenInput.form);
 	}
 
-	/** Set the filled overlay to a preview fraction without committing the value. */
 	private preview(value: number | null): void {
-		if (!this.filledRow) return;
-		const shown = value ?? clamp(0, this.max, this.value);
-		this.filledRow.style.width = `${this.max > 0 ? (shown / this.max) * 100 : 0}%`;
+		const current = clamp(0, this.max, this.value);
+		for (const node of this.unitNodes) {
+			const index = Number(node.dataset.index);
+			const at = index + 1;
+			const state =
+				value === null ? null : at <= value && at > current ? "gain" : at > value && at <= Math.ceil(current) ? "loss" : null;
+			if (state) node.setAttribute("data-preview", state);
+			else node.removeAttribute("data-preview");
+		}
 	}
 
 	/** Snap a raw position up to the unit it lands in: anywhere on the Nth icon rates N (a half step
@@ -258,21 +340,31 @@ export class XtyleRating extends XtyleElement {
 		if (changed) this.dispatchEvent(new CustomEvent("change", { detail: { value }, bubbles: true }));
 	}
 
-	/** The value a pointer x maps to, off the icon row's box. */
-	private valueAt(clientX: number): number {
+	private valueAt(clientX: number, clientY: number): number {
+		const unit = this.unitAt(clientX, clientY);
+		if (unit) {
+			const rect = unit.getBoundingClientRect();
+			const within = rect.width > 0 ? clamp(0, 1, (clientX - rect.left) / rect.width) : 1;
+			return Number(unit.dataset.index) + within;
+		}
 		const rect = this.getBoundingClientRect();
 		if (rect.width === 0) return 0;
-		const ratio = clamp(0, 1, (clientX - rect.left) / rect.width);
-		return ratio * this.max;
+		return clamp(0, 1, (clientX - rect.left) / rect.width) * this.max;
+	}
+
+	private unitAt(clientX: number, clientY: number): HTMLElement | null {
+		const hit = typeof document.elementFromPoint === "function" ? document.elementFromPoint(clientX, clientY) : null;
+		const unit = hit?.closest<HTMLElement>("[data-unit]");
+		return unit && this.contains(unit) ? unit : null;
 	}
 
 	private onPointerDown = (e: PointerEvent): void => {
 		if (this.readonly) return;
 		this.dragging = true;
-		this.commit(this.valueAt(e.clientX), true);
+		this.commit(this.valueAt(e.clientX, e.clientY), true);
 		startDrag(e, {
 			axes: "x",
-			onMove: (_, moved) => this.commit(this.valueAt(moved.clientX), false),
+			onMove: (_, moved) => this.commit(this.valueAt(moved.clientX, moved.clientY), false),
 			onEnd: () => {
 				this.dragging = false;
 				this.dispatchEvent(new CustomEvent("change", { detail: { value: this.value }, bubbles: true }));
@@ -281,7 +373,7 @@ export class XtyleRating extends XtyleElement {
 	};
 	private onPointerMove = (e: PointerEvent): void => {
 		if (this.readonly || this.dragging) return;
-		this.preview(this.snap(this.valueAt(e.clientX)));
+		this.preview(this.snap(this.valueAt(e.clientX, e.clientY)));
 	};
 	private onPointerLeave = (): void => {
 		if (!this.dragging) this.preview(null);

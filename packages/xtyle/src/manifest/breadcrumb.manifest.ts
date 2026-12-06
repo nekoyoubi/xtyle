@@ -134,6 +134,7 @@ export const breadcrumbManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["breadcrumb", "item", "item-wrap", "list", "separator"],
+	partStates: { item: ["current"] },
 	anatomy: [
 		{
 			name: "breadcrumb",
@@ -242,6 +243,7 @@ export const breadcrumbManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--font-sans",
 		"--text-sm",
 		"--text-xs",

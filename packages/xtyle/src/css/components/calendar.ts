@@ -46,7 +46,7 @@ export const calendarCss = `
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-sm);
 	font: inherit;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		background var(--duration-fast) var(--ease-standard),
 		color var(--duration-fast) var(--ease-standard);
@@ -64,7 +64,7 @@ export const calendarCss = `
 }
 .xtyle-calendar__nav[aria-disabled="true"] {
 	color: var(--fg-disabled);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 	pointer-events: none;
 }
 .xtyle-calendar__grid {
@@ -105,7 +105,7 @@ export const calendarCss = `
 	padding-block: var(--space-0);
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		background var(--duration-fast) var(--ease-standard),
 		color var(--duration-fast) var(--ease-standard);
@@ -151,7 +151,7 @@ export const calendarCss = `
 }
 .xtyle-calendar__cell[aria-disabled="true"] .xtyle-calendar__day {
 	color: var(--fg-disabled);
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 .xtyle-calendar__marks {
 	display: flex;

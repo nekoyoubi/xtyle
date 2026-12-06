@@ -74,6 +74,7 @@ export const checkboxManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["box", "checkbox", "control", "indicator", "label"],
+	partStates: { box: ["checked", "indeterminate", "disabled"], indicator: ["checked", "indeterminate", "disabled"] },
 	anatomy: [
 		{
 			name: "checkbox",
@@ -214,6 +215,8 @@ export const checkboxManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-body",
 		"--text-sm",

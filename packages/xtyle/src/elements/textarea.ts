@@ -2,7 +2,7 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size } from "../index.js";
 import { textareaHostCss, type TextareaResize } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/textarea/source.generated.js";
 import { NATIVE_INPUT_ATTRS, forwardNativeInputAttrs } from "./native-input-attrs.js";
 import { resolveVocab, TEXTAREA_RESIZES, SIZES } from "../vocab.js";
@@ -12,6 +12,7 @@ export type { TextareaResize };
 let textareaCounter = 0;
 
 export class XtyleTextarea extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -197,6 +198,7 @@ export class XtyleTextarea extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if ((this.getAttribute("label") ?? "").length > 0 || hasHostName(this)) return;
 		console.warn(
 			"xtyle-textarea: a textarea with no `label` has no accessible name. Provide a `label` or `aria-label` so it is announced.",

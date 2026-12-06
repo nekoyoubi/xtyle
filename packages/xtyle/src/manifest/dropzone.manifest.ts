@@ -368,6 +368,8 @@ export const dropzoneManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--accent",
 		"--accent-bg",
 		"--accent-text",

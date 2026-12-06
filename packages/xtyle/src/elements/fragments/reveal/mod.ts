@@ -166,7 +166,13 @@ const ARROW_DIRECTION: { [key: string]: string } = {
 	ArrowUp: "bottom",
 };
 
-xript.exports.register("keydown", (...args: unknown[]): Intent => {
+const openingSide = (live: string[]): string | undefined => {
+	if (live.indexOf("start") !== -1) return "start";
+	if (live.indexOf("top") !== -1) return "top";
+	return live[0];
+};
+
+xript.exports.register("keydown",(...args: unknown[]): Intent => {
 	const payload = (args[0] ?? {}) as EventPayload;
 	const context = (args[1] ?? {}) as RevealContext;
 	const live = context.directions ?? [];
@@ -176,7 +182,8 @@ xript.exports.register("keydown", (...args: unknown[]): Intent => {
 	if (payload.key === "Enter" || payload.key === " " || payload.key === "Spacebar") {
 		const target = context.open ?? (live.length === 1 ? live[0] : undefined);
 		if (target) return { commit: target, preventDefault: true };
-		return {};
+		const opening = openingSide(live);
+		return opening ? { reveal: opening, preventDefault: true } : {};
 	}
 
 	const wanted = payload.key ? ARROW_DIRECTION[payload.key] : undefined;

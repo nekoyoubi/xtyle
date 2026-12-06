@@ -15,6 +15,11 @@ const settleFocusOn = async (page: Page, target: Locator) => {
 		.toBe(true);
 };
 
+const drawn = (host: Locator) =>
+	expect(host, "the component never drew, so its keyboard handling was never wired").toHaveAttribute("data-xtyle-drawn", "", {
+		timeout: 10_000,
+	});
+
 const complaints = new WeakMap<Page, string[]>();
 
 test.beforeEach(({ page }) => {
@@ -84,6 +89,7 @@ test.describe("a tab strip moves on the arrows", () => {
 		await open(page, "tabs");
 
 		const strip = page.locator("xtyle-tabs").first();
+		await drawn(strip);
 		const stops = await strip.evaluate((el) =>
 			[...(el.shadowRoot ?? el).querySelectorAll('[role="tab"]')].map((tab) => tab.getAttribute("tabindex")),
 		);
@@ -112,6 +118,7 @@ test.describe("a switch answers the keyboard", () => {
 		await open(page, "switch");
 
 		const host = page.locator("xtyle-switch").first();
+		await drawn(host);
 		const control = host.locator('[role="switch"], input[type="checkbox"], button').first();
 		const state = () =>
 			control.evaluate((el) =>
@@ -140,6 +147,7 @@ test.describe("the collection substrate rovers on one tab stop", () => {
 
 			const host = page.locator(skin.host).first();
 			await expect(host).toBeVisible();
+			await drawn(host);
 
 			const stops = await host.evaluate(
 				(el, selector) =>
@@ -170,6 +178,7 @@ test.describe("a menu opens on the keyboard and hands focus back", () => {
 		await open(page, "menu");
 
 		const host = page.locator("xtyle-menu").first();
+		await drawn(host);
 		const trigger = host.locator("[data-trigger]").first();
 		await settleFocusOn(page, trigger);
 		await page.keyboard.press("ArrowDown");
@@ -245,9 +254,7 @@ test.describe("closing an overlay hands focus back into a shadow-rendered trigge
 			pop.setAttribute("label", "Return");
 			pop.innerHTML = `<button id="return-inside">Inside</button>`;
 			document.body.append(trigger, pop);
-			for (let tries = 0; tries < 60 && !trigger.shadowRoot?.querySelector("button"); tries++) {
-				await new Promise((resolve) => setTimeout(resolve, 50));
-			}
+			await (trigger as HTMLElement & { whenDrawn(): Promise<void> }).whenDrawn();
 			trigger.shadowRoot!.querySelector("button")!.focus();
 			(pop as HTMLElement & { openFrom(el: HTMLElement): void }).openFrom(trigger);
 		});
@@ -267,12 +274,87 @@ test.describe("closing an overlay hands focus back into a shadow-rendered trigge
 	});
 });
 
+const DELEGATES = [
+	{ tag: "xtyle-field", markup: `<xtyle-field label="Name"></xtyle-field>`, lands: "input" },
+	{ tag: "xtyle-textarea", markup: `<xtyle-textarea label="Notes"></xtyle-textarea>`, lands: "textarea" },
+	{ tag: "xtyle-number-input", markup: `<xtyle-number-input label="Count"></xtyle-number-input>`, lands: "input" },
+	{ tag: "xtyle-select", markup: `<xtyle-select label="Size"><option>S</option><option>M</option></xtyle-select>`, lands: "select" },
+	{ tag: "xtyle-checkbox", markup: `<xtyle-checkbox label="Agree"></xtyle-checkbox>`, lands: "input" },
+	{ tag: "xtyle-radio", markup: `<xtyle-radio label="One"></xtyle-radio>`, lands: "input" },
+	{ tag: "xtyle-switch", markup: `<xtyle-switch label="Wi-Fi"></xtyle-switch>`, lands: '[role="switch"]' },
+	{ tag: "xtyle-slider", markup: `<xtyle-slider label="Volume" value="40"></xtyle-slider>`, lands: '[role="slider"]' },
+	{ tag: "xtyle-button", markup: `<xtyle-button>Save</xtyle-button>`, lands: "button" },
+	{ tag: "xtyle-link", markup: `<xtyle-link href="#x">Docs</xtyle-link>`, lands: "a" },
+	{ tag: "xtyle-segmented", markup: `<xtyle-segmented label="View" options="Day,Week,Month" value="Week"></xtyle-segmented>`, lands: '[role="radio"][data-value="Week"]' },
+];
+
+test.describe("a control's host hands focus to its control", () => {
+	for (const control of DELEGATES) {
+		test(`${control.tag}.focus() lands on ${control.lands}`, async ({ page, context }) => {
+			await context.addInitScript((env: string) => localStorage.setItem("xtyle.themes.v1", env), themeEnvelope("xtyle-default"));
+			await open(page, "field");
+			const landed = await page.evaluate(async ({ tag, markup, lands }) => {
+				const holder = document.createElement("div");
+				holder.innerHTML = markup;
+				document.body.prepend(holder);
+				const host = holder.querySelector(tag) as HTMLElement & { whenDrawn(): Promise<void> };
+				await host.whenDrawn();
+				host.focus();
+				const inner = host.shadowRoot?.activeElement ?? null;
+				return {
+					delegates: host.shadowRoot?.delegatesFocus ?? false,
+					lands: Boolean(inner?.matches(lands)),
+					hostFocus: host.matches(":focus"),
+					hostRing: host.matches(":focus-visible"),
+				};
+			}, control);
+			expect(landed).toEqual({ delegates: true, lands: true, hostFocus: true, hostRing: false });
+		});
+	}
+
+	test("a button kept out of the tab order still takes focus when asked, and Tab passes it", async ({ page, context }) => {
+		await context.addInitScript((env: string) => localStorage.setItem("xtyle.themes.v1", env), themeEnvelope("xtyle-default"));
+		await open(page, "field");
+		await page.evaluate(async () => {
+			const holder = document.createElement("div");
+			holder.innerHTML = `<button id="df-before">before</button><xtyle-button id="df-quiet" focusable="false">Quiet</xtyle-button><button id="df-after">after</button>`;
+			document.body.prepend(holder);
+			await (holder.querySelector("xtyle-button") as HTMLElement & { whenDrawn(): Promise<void> }).whenDrawn();
+		});
+		await page.locator("#df-before").focus();
+		await page.keyboard.press("Tab");
+		await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("df-after");
+		const asked = await page.evaluate(() => {
+			const host = document.getElementById("df-quiet")!;
+			host.focus();
+			return host.shadowRoot?.activeElement?.localName ?? null;
+		});
+		expect(asked).toBe("button");
+	});
+
+	test("a server-rendered radio group delegates the same way a bare one does", async ({ page, context }) => {
+		await context.addInitScript((env: string) => localStorage.setItem("xtyle.themes.v1", env), themeEnvelope("xtyle-default"));
+		await open(page, "radio");
+		const group = page.locator("xtyle-radio-group").first();
+		await expect(group).toBeVisible();
+		const landed = await group.evaluate(async (host) => {
+			await (host as HTMLElement & { whenDrawn(): Promise<void> }).whenDrawn?.();
+			host.focus();
+			let leaf = document.activeElement;
+			while (leaf?.shadowRoot?.activeElement) leaf = leaf.shadowRoot.activeElement;
+			return { delegates: host.shadowRoot?.delegatesFocus ?? false, inside: host.contains(document.activeElement), leaf: leaf?.localName ?? null };
+		});
+		expect(landed).toEqual({ delegates: true, inside: true, leaf: "input" });
+	});
+});
+
 test.describe("a reveal fires from the keyboard", () => {
 	test("Enter commits a control reveal, an arrow opens a container one, and Escape closes it", async ({ page, context }) => {
 		await context.addInitScript((env: string) => localStorage.setItem("xtyle.themes.v1", env), themeEnvelope("xtyle-default"));
 		await open(page, "reveal");
 
 		const travel = page.locator('xtyle-reveal[label="Travel to the abbey"]').first();
+		await drawn(travel);
 		const commits = await travel.evaluateHandle((host) => {
 			const seen: string[] = [];
 			host.addEventListener("xtyle:reveal-commit", (event) => seen.push((event as CustomEvent).detail.direction));
@@ -284,11 +366,31 @@ test.describe("a reveal fires from the keyboard", () => {
 		await expect.poll(() => commits.evaluate((seen) => seen.join(","))).toBe("end");
 
 		const message = page.locator('xtyle-reveal[label="Message from Ada"]').first();
+		await drawn(message);
 		await settleFocusOn(page, message.locator('[part="lid"]'));
 		await page.keyboard.press("ArrowLeft");
 		await expect.poll(() => message.getAttribute("open")).toBe("end");
 		await page.keyboard.press("Escape");
 		await expect.poll(() => message.getAttribute("open")).toBeNull();
+	});
+
+	test("Enter on a two-way reveal opens the start side first, and the next Enter takes it", async ({ page, context }) => {
+		await context.addInitScript((env: string) => localStorage.setItem("xtyle.themes.v1", env), themeEnvelope("xtyle-default"));
+		await open(page, "reveal");
+
+		const call = page.locator('xtyle-reveal[label="Incoming call from Katherine Johnson"]').first();
+		await drawn(call);
+		const commits = await call.evaluateHandle((host) => {
+			const seen: string[] = [];
+			host.addEventListener("xtyle:reveal-commit", (event) => seen.push((event as CustomEvent).detail.direction));
+			return seen;
+		});
+		await settleFocusOn(page, call.locator('[part="lid"]'));
+		await page.keyboard.press("Enter");
+		await expect.poll(() => call.getAttribute("open")).toBe("start");
+		expect(await commits.evaluate((seen) => seen.length), "the first Enter only shows the side").toBe(0);
+		await page.keyboard.press("Enter");
+		await expect.poll(() => commits.evaluate((seen) => seen.join(","))).toBe("start");
 	});
 });
 
@@ -303,6 +405,7 @@ test.describe("a virtual cursor moves without taking focus", () => {
 			await context.addInitScript((env: string) => localStorage.setItem("xtyle.themes.v1", env), themeEnvelope("xtyle-default"));
 			await open(page, skin.id);
 
+			await drawn(page.locator(skin.host).first());
 			if (skin.launch) await page.locator(skin.launch).first().click();
 			else await settleFocusOn(page, page.locator(skin.host).first().locator("input").first());
 
@@ -339,6 +442,7 @@ test.describe("a date picker hands focus to its grid", () => {
 		await open(page, "date-picker");
 
 		const host = page.locator("xtyle-date-picker").first();
+		await drawn(host);
 		const trigger = host.locator(".xtyle-datepicker__trigger").first();
 		await settleFocusOn(page, trigger);
 		await trigger.press("Enter");

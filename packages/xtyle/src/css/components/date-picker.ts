@@ -65,7 +65,7 @@ export const datePickerCss = `
 	border: none;
 	background: transparent;
 	color: var(--fg-1);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .xtyle-datepicker__trigger {
@@ -87,7 +87,7 @@ export const datePickerCss = `
 }
 .xtyle-datepicker__clear:disabled,
 .xtyle-datepicker__trigger:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
 }
@@ -166,7 +166,7 @@ export const datePickerCss = `
 	font-size: var(--text-sm);
 	text-align: start;
 	padding: var(--space-1) var(--space-2);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	white-space: nowrap;
 	transition: background-color var(--duration-fast) var(--ease-standard);
 }
@@ -183,7 +183,7 @@ export const datePickerCss = `
 	color: var(--accent-fg);
 }
 .xtyle-datepicker__time-option:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-datepicker__announcer {

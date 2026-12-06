@@ -1,44 +1,8 @@
-import { makeXtyleAlgorithm, makeXtylePipelineAlgorithm, toPreset } from "@xtyle/core/authoring";
+import { getAlgorithm } from "./derive.js";
 import type { Algorithm } from "./types.js";
 
-export { derive, deriveTraced, emit, emitCss, emitJson } from "@xtyle/core";
-import { spec as xtyleDefaultSpec } from "../../../algorithms/xtyle-default/src/preset.js";
-import { spec as xtyleHcSpec } from "../../../algorithms/xtyle-hc/src/preset.js";
-import { spec as xtyleQuietSpec } from "../../../algorithms/xtyle-quiet/src/preset.js";
-import { spec as xtyleLoudSpec } from "../../../algorithms/xtyle-loud/src/preset.js";
-import { spec as nxiNiteSpec } from "../../../algorithms/nxi-nite/src/preset.js";
-import { nxiNitePasses } from "../../../algorithms/nxi-nite/src/passes.js";
-
-export const xtyleDefault: Algorithm = makeXtyleAlgorithm(toPreset(xtyleDefaultSpec));
-export const xtyleHc: Algorithm = makeXtyleAlgorithm(toPreset(xtyleHcSpec));
-export const xtyleQuiet: Algorithm = makeXtyleAlgorithm(toPreset(xtyleQuietSpec));
-export const xtyleLoud: Algorithm = makeXtyleAlgorithm(toPreset(xtyleLoudSpec));
-export const nxiNite: Algorithm = makeXtylePipelineAlgorithm(toPreset(nxiNiteSpec), nxiNitePasses);
-
-/**
- * The baked oracle: the blessed algorithms compiled natively, keyed by id. Not the set of algorithms
- * that *exist* — that is whatever is installed, and the host discovers it by scanning. This is the
- * subset that ships a native twin of its mod, kept byte-identical to it, so a caller can derive
- * synchronously and the suite has something to prove the sandboxed mod against.
- */
-export const bakedAlgorithms: Record<string, Algorithm> = {
-	[xtyleDefault.id]: xtyleDefault,
-	[xtyleHc.id]: xtyleHc,
-	[xtyleQuiet.id]: xtyleQuiet,
-	[xtyleLoud.id]: xtyleLoud,
-	[nxiNite.id]: nxiNite,
-};
-
-/** The baked twin of an algorithm. Throws for any algorithm that has none — most do not; see {@link bakedAlgorithms}. */
-export function getAlgorithm(id: string): Algorithm {
-	const algorithm = bakedAlgorithms[id];
-	if (!algorithm) {
-		throw new Error(
-			`xtyle: no baked algorithm "${id}" (baked: ${Object.keys(bakedAlgorithms).join(", ")})`,
-		);
-	}
-	return algorithm;
-}
+export { derive, deriveTraced, xtyleDefault, xtyleHc, xtyleQuiet, xtyleLoud, nxiNite, bakedAlgorithms, getAlgorithm } from "./derive.js";
+export { emit, emitCss, emitJson } from "@xtyle/core";
 
 import { resolveBundledAlgorithm, snapshotBundledAlgorithm } from "@xtyle/core/host/bundle";
 

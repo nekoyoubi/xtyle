@@ -14,8 +14,8 @@ import { manifest as sliderManifest } from "../src/elements/fragments/slider/sou
 function modFill(name: string, capability: string, fragmentId: string, scaffold: string, source: string) {
 	return {
 		manifest: {
-			$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-			xript: "0.8",
+			$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+			xript: "0.11",
 			name,
 			version: "0.0.1",
 			title: name,

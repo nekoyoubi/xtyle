@@ -164,6 +164,7 @@ export const switchManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["label", "state", "switch", "thumb", "track"],
+	partStates: { track: ["checked", "disabled"], thumb: ["checked", "disabled"] },
 	anatomy: [
 		{
 			name: "switch",
@@ -395,6 +396,8 @@ export const switchManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-body",
 		"--text-sm",

@@ -67,7 +67,7 @@
   }
   function pageItem(n, current, link) {
     if (n === current) {
-      return `<li class="xtyle-pagination__item" part="item-wrap"><span class="xtyle-pagination__page xtyle-pagination__page--current" part="page" aria-current="page">${n}</span></li>`;
+      return `<li class="xtyle-pagination__item" part="item-wrap"><span class="xtyle-pagination__page xtyle-pagination__page--current" part="page current" aria-current="page">${n}</span></li>`;
     }
     const label = `Go to page ${n}`;
     const cell = link !== void 0 ? `<a class="xtyle-pagination__page" part="page" href="${escapeAttr(href(link, n))}" aria-label="${escapeAttr(label)}" data-page="${n}">${n}</a>` : `<button type="button" class="xtyle-pagination__page" part="page" aria-label="${escapeAttr(label)}" data-page="${n}">${n}</button>`;

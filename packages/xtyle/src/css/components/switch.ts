@@ -28,7 +28,7 @@ export const switchCss = `
 	border: var(--border-thin) solid var(--line-strong);
 	border-radius: var(--radius-full);
 	background: var(--neutral-bg);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition:
@@ -82,7 +82,7 @@ export const switchCss = `
 .xtyle-switch__label {
 	display: inline-flex;
 	align-items: center;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-switch__state {
 	color: var(--fg-2);
@@ -93,7 +93,7 @@ export const switchCss = `
 }
 .xtyle-switch__track:disabled,
 .xtyle-switch__track[aria-disabled="true"] {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	background: var(--state-disabled);
 	border-color: transparent;
 }
@@ -106,7 +106,7 @@ export const switchCss = `
 .xtyle-switch__track[aria-disabled="true"]::after { background: transparent; }
 .xtyle-switch--disabled .xtyle-switch__label,
 .xtyle-switch--disabled .xtyle-switch__state {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 .xtyle-switch--label-end {
 	flex-direction: row-reverse;

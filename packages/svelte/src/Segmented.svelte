@@ -13,6 +13,14 @@
 		focusable?: boolean;
 		/** Mark this as the one an app-owned keyboard cursor rests on: draws the focus ring without moving focus. */
 		cursor?: boolean;
+		/** `row` (default) shows every option; `cycle` shows the chosen one between prev/next steps with a dot per option. */
+		variant?: "row" | "cycle";
+		/** In the `cycle` variant, the pad whose art the steps draw their glyphs in. */
+		device?: string;
+		/** The pad control that steps back, drawn on the prev step (`bumper-left`). */
+		prevGlyph?: string;
+		/** The pad control that steps on, drawn on the next step (`bumper-right`). */
+		nextGlyph?: string;
 		size?: Size;
 		tone?: Tone;
 		label?: string;
@@ -32,6 +40,10 @@
 		disabled = false,
 		focusable,
 		cursor = false,
+		variant,
+		device,
+		prevGlyph,
+		nextGlyph,
 		size = "md",
 		tone = "accent",
 		label,
@@ -63,6 +75,10 @@
 	disabled={disabled || undefined}
 	focusable={focusable === false ? "false" : undefined}
 	cursor={cursor || undefined}
+	{variant}
+	{device}
+	prev-glyph={prevGlyph}
+	next-glyph={nextGlyph}
 	{size}
 	{tone}
 	{label}

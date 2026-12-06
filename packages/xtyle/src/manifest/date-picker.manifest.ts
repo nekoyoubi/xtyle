@@ -242,6 +242,8 @@ export const datePickerManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--accent",
 		"--accent-fg",
 		"--bg-0",

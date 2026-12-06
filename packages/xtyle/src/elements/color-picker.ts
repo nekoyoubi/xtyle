@@ -13,7 +13,7 @@ import {
 	type Hsv,
 } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/color-picker/source.generated.js";
 import { startDrag } from "./gesture.js";
 import { resolveOptionalVocab, resolveVocab } from "../vocab.js";
@@ -27,6 +27,7 @@ function hexOpaque(hsv: Hsv): string {
 }
 
 export class XtyleColorPicker extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -667,6 +668,7 @@ export class XtyleColorPicker extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby") && !hasHostName(this)) {
 			console.warn(
 				"xtyle-color-picker: no accessible name. Provide a `label` or `labelledby` so the picker is announced.",

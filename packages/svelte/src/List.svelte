@@ -12,7 +12,7 @@
 		label: string;
 		disabled?: boolean;
 		lead?: string;
-		trail?: string | string[];
+		trail?: string | { text: string; tone?: string } | Array<string | { text: string; tone?: string }>;
 		description?: string;
 		badge?: string | { text: string; tone?: string } | Array<string | { text: string; tone?: string }>;
 		selected?: boolean;
@@ -38,7 +38,9 @@
 		checkedLabel?: string;
 		/** Announced after an unchecked row's label in place of `not checked`. */
 		uncheckedLabel?: string;
-		/** Fires on a selection change (selectable). `event.detail` carries `{ value, selected }`. */
+		/** Announced after an unavailable row's label in place of `unavailable`. */
+		unavailableLabel?: string;
+		/** Fires on a selection change (selectable). `event.detail` carries `{ value, values }`. */
 		onchange?: (event: Event) => void;
 		/** Fires when an item's trailing action button is activated. `event.detail` carries `{ value, action }`. */
 		onlistaction?: (event: Event) => void;
@@ -58,6 +60,7 @@
 		labelledby,
 		checkedLabel,
 		uncheckedLabel,
+		unavailableLabel,
 		onchange,
 		onlistaction,
 		onselect,
@@ -84,6 +87,7 @@
 	labelledby={labelledby || undefined}
 	checked-label={checkedLabel || undefined}
 	unchecked-label={uncheckedLabel || undefined}
+	unavailable-label={unavailableLabel || undefined}
 	onchange={onchange}
 	onlistaction={onlistaction}
 	onselect={onselect}

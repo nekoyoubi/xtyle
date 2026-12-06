@@ -1,0 +1,101 @@
+---
+import HintBar from "@xtyle/astro/HintBar.astro";
+import List from "@xtyle/astro/List.astro";
+import Segmented from "@xtyle/astro/Segmented.astro";
+import Card from "@xtyle/astro/Card.astro";
+import Stack from "@xtyle/astro/Stack.astro";
+import Heading from "@xtyle/astro/Heading.astro";
+import Text from "@xtyle/astro/Text.astro";
+import type { HintBarHint } from "@xtyle/core";
+
+const crafting: HintBarHint[] = [
+	{ id: "make", label: "Make", glyph: "face-south", keys: "Enter" },
+	{ id: "make-all", label: "Make all", glyph: "face-west", keys: "Shift", available: false },
+	{ id: "details", label: "Details", glyph: "face-north", keys: "Tab" },
+	{ id: "back", label: "Back", glyph: "face-east", keys: "Esc" },
+];
+
+const recipes = [
+	{ value: "bread", label: "Bread", trail: "×3" },
+	{ value: "stew", label: "Hearty stew", trail: "×1" },
+	{ value: "tonic", label: "Tonic", trail: "×0" },
+];
+
+const browsing: HintBarHint[] = [
+	{ label: "Choose", keys: ["↑", "↓"] },
+	{ label: "Page", keys: ["Q", "E"] },
+	{ label: "Confirm", keys: "Enter" },
+	{ label: "Close", keys: "Esc" },
+];
+---
+
+<Stack gap={6}>
+	<Card>
+		<Heading slot="header" level={3} size="sm">A game screen</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				Each hint carries a pad <code>glyph</code> and a keyboard <code>key</code>; the bar's <code>device</code> picks
+				which one draws, so switching the input swaps every prompt at once. <em>Make all</em> can't be taken for this
+				recipe, so it dims in place rather than leaving a gap.
+			</Text>
+			<Segmented id="hint-bar-device" size="sm" label="Device" options="Xbox:xbox,PlayStation:playstation,Keyboard:keyboard" value="xbox" />
+			<Card>
+				<List items={recipes} interaction="static" label="Recipes" />
+				<HintBar slot="footer" id="hint-bar-game" device="xbox" justify="end" hints={crafting} label="Crafting controls" />
+			</Card>
+			<script is:inline>
+				const picker = document.getElementById("hint-bar-device");
+				const gameBar = document.getElementById("hint-bar-game");
+				picker?.addEventListener("change", (e) => {
+					gameBar.device = e.detail.value;
+				});
+			</script>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">The same hints on a keyboard</Heading>
+		<Card>
+			<List items={recipes} interaction="static" label="Recipes" />
+			<HintBar slot="footer" justify="end" hints={crafting} label="Crafting controls" />
+		</Card>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Several keys under one label</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">An array of <code>keys</code> draws a cap per key, and <code>justify</code> spreads the strip edge to edge.</Text>
+			<HintBar justify="between" hints={browsing} />
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Sizes and tone</Heading>
+		<Stack gap={4}>
+			<HintBar size="sm" device="playstation" hints={crafting} />
+			<HintBar device="playstation" hints={crafting} />
+			<HintBar size="lg" device="playstation" hints={crafting} />
+			<HintBar tone="accent" hints={browsing} />
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Clickable prompts</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				By default the bar is a legend the game's own input drives. With <code>interactive</code>, each entry is a
+				button that raises <code>hint</code> with <code>{"{ id, index, label }"}</code>; the unavailable one stays
+				focusable and raises nothing.
+			</Text>
+			<HintBar id="hint-bar-clickable" interactive device="xbox" hints={crafting} />
+			<Text size="sm" tone="muted">Raised: <Text as="span" mono size="xs" id="hint-bar-readout">(click a prompt)</Text></Text>
+			<script is:inline>
+				const clickable = document.getElementById("hint-bar-clickable");
+				const readout = document.getElementById("hint-bar-readout");
+				clickable?.addEventListener("hint", (e) => {
+					readout.textContent = `id="${e.detail.id}", index=${e.detail.index}, label="${e.detail.label}"`;
+				});
+			</script>
+		</Stack>
+	</Card>
+</Stack>

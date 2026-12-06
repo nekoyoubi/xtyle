@@ -15,7 +15,7 @@
 		count?: string | number;
 		removable?: boolean;
 		removeLabel?: string;
-		onremove?: (event: MouseEvent) => void;
+		onremove?: (event: Event) => void;
 		children?: Snippet;
 		/** Any other attribute (`title`, `id`, `data-*`, `aria-*`, …) passes through to the element. */
 		[key: string]: unknown;
@@ -46,12 +46,7 @@
 	count={count !== undefined && count !== null && count !== "" ? String(count) : undefined}
 	removable={removable || undefined}
 	remove-label={removeLabel}
-	onclick={onremove
-		? (event: MouseEvent) => {
-				const target = event.target as HTMLElement;
-				if (target.closest(".xtyle-badge__remove")) onremove(event);
-			}
-		: undefined}
+	{onremove}
 >
 	{@render children?.()}
 </xtyle-badge>

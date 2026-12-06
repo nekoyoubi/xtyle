@@ -13,24 +13,11 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
-  // packages/xtyle/src/vocab.ts
-  var TONES = ["accent", "neutral", "danger", "success", "warn", "info"];
-  var ACCENT_VARIANTS = ["accent-2", "accent-3", "accent-4"];
-  var HUES = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-    "brown",
-    "pink",
-    "cyan",
-    "gray",
-    "white",
-    "black"
-  ];
-  var FULL_TONES = [...TONES, ...ACCENT_VARIANTS, ...HUES];
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
 
   // packages/xtyle/src/icons.ts
   var stroke = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -142,7 +129,7 @@
       const labelRegion = section.headerSlot ? ` data-slot="${escapeAttr(section.headerSlot)}"` : "";
       const group = bindings.multiple ? "" : ` name="${escapeAttr(uid)}-group"`;
       const actions = section.actionsSlot ? `<div class="xtyle-accordion__actions" part="actions" data-slot="${escapeAttr(section.actionsSlot)}"><slot name="${escapeAttr(section.actionsSlot)}"></slot></div>` : "";
-      return `<div class="xtyle-accordion__section" part="section" data-key="${key}"><details class="xtyle-accordion__item" part="item" data-key="${key}"${group}${isOpen ? " open" : ""}><summary class="xtyle-accordion__trigger" part="trigger" id="${triggerId}" data-key="${key}" aria-controls="${panelId}"${disabledAttr}><h${level} class="xtyle-accordion__heading" part="heading"><span class="xtyle-accordion__label"${labelRegion}>${label}</span></h${level}>${chev}</summary><div class="xtyle-accordion__panel" part="panel" id="${panelId}" data-key="${key}" role="region" aria-labelledby="${triggerId}"><div class="xtyle-accordion__content"${bodyRegion}>${body}</div></div></details>` + actions + `</div>`;
+      return `<div class="xtyle-accordion__section" part="section" data-key="${key}"><details class="xtyle-accordion__item" part="${partList("item", { expanded: isOpen, disabled: section.disabled })}" data-key="${key}"${group}${isOpen ? " open" : ""}><summary class="xtyle-accordion__trigger" part="${partList("trigger", { expanded: isOpen, disabled: section.disabled })}" id="${triggerId}" data-key="${key}" aria-controls="${panelId}"${disabledAttr}><h${level} class="xtyle-accordion__heading" part="heading"><span class="xtyle-accordion__label"${labelRegion}>${label}</span></h${level}>${chev}</summary><div class="xtyle-accordion__panel" part="panel" id="${panelId}" data-key="${key}" role="region" aria-labelledby="${triggerId}"><div class="xtyle-accordion__content"${bodyRegion}>${body}</div></div></details>` + actions + `</div>`;
     }).join("");
   }
   hooks.fragment.mount("accordion", (bindings, ops) => {
@@ -154,6 +141,9 @@
     (bindings.sections ?? []).forEach((section, i) => {
       const key = section.value ?? String(i);
       ops.setAttr(`.xtyle-accordion__item[data-key="${key}"]`, "open", open.has(key) ? "open" : "");
+      const states = { expanded: open.has(key), disabled: section.disabled };
+      ops.setAttr(`.xtyle-accordion__item[data-key="${key}"]`, "part", partList("item", states));
+      ops.setAttr(`.xtyle-accordion__trigger[data-key="${key}"]`, "part", partList("trigger", states));
     });
   });
   xript.exports.register("guardDisabled", (payload) => {

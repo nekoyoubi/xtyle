@@ -51,8 +51,8 @@ function fillsUnderTest(): Skinnable[] {
 function skinMod(id: string, slot: string) {
 	return {
 		manifest: {
-			$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-			xript: "0.8",
+			$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+			xript: "0.11",
 			name: `test-skin-${id}`,
 			version: "0.0.1",
 			title: `test-skin-${id}`,
@@ -83,8 +83,8 @@ function skinMod(id: string, slot: string) {
 function staticSkinMod(id: string, slot: string, marker: string) {
 	return {
 		manifest: {
-			$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-			xript: "0.8",
+			$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+			xript: "0.11",
 			name: `test-static-skin-${id}`,
 			version: "0.0.1",
 			title: `test-static-skin-${id}`,

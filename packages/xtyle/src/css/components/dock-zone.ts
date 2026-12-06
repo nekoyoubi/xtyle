@@ -75,7 +75,7 @@ xtyle-dock-zone {
 	height: var(--space-6);
 	padding: 0 var(--space-1);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-dock-zone__action:hover { color: var(--fg-0); background: var(--state-hover); }
 .xtyle-dock-zone__action:focus-visible {
@@ -96,7 +96,7 @@ xtyle-dock-zone {
 	font-size: var(--text-sm);
 	padding: var(--space-1) var(--space-3);
 	border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 	white-space: nowrap;
 	touch-action: none;
 }
@@ -152,7 +152,7 @@ xtyle-dock-zone {
 	align-items: center;
 	gap: var(--space-2);
 	padding: var(--space-1) var(--space-2);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 	text-align: start;
 	touch-action: none;
 }
@@ -232,11 +232,11 @@ xtyle-dock-zone [data-dock-panel-host] { display: block; }
 	padding-block: var(--space-1);
 	background: var(--bg-2);
 	border-bottom: var(--border-thin) solid var(--line);
-	cursor: grab;
+	cursor: var(--cursor-grab, grab);
 	touch-action: none;
 	user-select: none;
 }
-.xtyle-dock-zone__float-head:active { cursor: grabbing; }
+.xtyle-dock-zone__float-head:active { cursor: var(--cursor-grabbing, grabbing); }
 .xtyle-dock-zone__float-title {
 	flex: 1;
 	min-width: 0;

@@ -13,6 +13,21 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
+  // packages/xtyle/src/elements/fragments/selector-escape.ts
+  var BACKSLASH = /\\/g;
+  var DQUOTE2 = /"/g;
+  var NEWLINE = /\n/g;
+  var CR = /\r/g;
+  function escapeSelectorValue(value) {
+    return value.replace(BACKSLASH, "\\\\").replace(DQUOTE2, '\\"').replace(NEWLINE, "\\A ").replace(CR, "\\D ");
+  }
+
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
+
   // packages/xtyle/src/elements/collection/roving.ts
   function focusableAt(items, index) {
     const item = items[index];
@@ -118,7 +133,7 @@
       const controls = bindings.tablist ? "" : ` aria-controls="${escapeAttr(uid)}-panel-${i}"`;
       const label = tab.labelSlot ? `<slot name="${escapeAttr(tab.labelSlot)}"></slot>` : escapeHtml(tab.label);
       const labelRegion = tab.labelSlot ? ` data-slot="${escapeAttr(tab.labelSlot)}"` : "";
-      return `<button class="xtyle-tabs__tab" part="tab" type="button" role="tab" id="${escapeAttr(uid)}-tab-${i}" data-key="${escapeAttr(key)}" aria-selected="${String(isSelected)}"${controls} tabindex="${tabindex}"${disabledAttr}${labelRegion}>${label}</button>`;
+      return `<button class="xtyle-tabs__tab" part="${partList("tab", { selected: isSelected, disabled: tab.disabled })}" type="button" role="tab" id="${escapeAttr(uid)}-tab-${i}" data-key="${escapeAttr(key)}" aria-selected="${String(isSelected)}"${controls} tabindex="${tabindex}"${disabledAttr}${labelRegion}>${label}</button>`;
     }).join("");
   }
   function panels(bindings, selected) {
@@ -130,7 +145,7 @@
       const hidden = isSelected ? "" : " hidden";
       const body = tab.panelSlot ? `<slot name="${escapeAttr(tab.panelSlot)}"></slot>` : tab.panel ?? "";
       const bodyRegion = tab.panelSlot ? ` data-slot="${escapeAttr(tab.panelSlot)}"` : "";
-      return `<div class="xtyle-tabs__panel" part="panel" role="tabpanel" id="${escapeAttr(uid)}-panel-${i}" data-key="${escapeAttr(key)}" aria-labelledby="${escapeAttr(uid)}-tab-${i}" tabindex="0"${hidden}${bodyRegion}>${body}</div>`;
+      return `<div class="xtyle-tabs__panel" part="${partList("panel", { selected: isSelected })}" role="tabpanel" id="${escapeAttr(uid)}-panel-${i}" data-key="${escapeAttr(key)}" aria-labelledby="${escapeAttr(uid)}-tab-${i}" tabindex="0"${hidden}${bodyRegion}>${body}</div>`;
     }).join("");
   }
   hooks.fragment.mount("tabs", (bindings, ops) => {
@@ -149,9 +164,12 @@
     tabs.forEach((tab, i) => {
       const key = tab.key ?? String(i);
       const isSelected = key === selected;
-      ops.setAttr(`[role="tab"][data-key="${escapeAttr(key)}"]`, "aria-selected", String(isSelected));
-      ops.setAttr(`[role="tab"][data-key="${escapeAttr(key)}"]`, "tabindex", isSelected && !tab.disabled ? "0" : "-1");
-      ops.toggle(`[role="tabpanel"][data-key="${escapeAttr(key)}"]`, isSelected);
+      const tabSel = `[role="tab"][data-key="${escapeSelectorValue(key)}"]`;
+      ops.setAttr(tabSel, "aria-selected", String(isSelected));
+      ops.setAttr(`.xtyle-tabs__tab[data-key="${escapeSelectorValue(key)}"]`, "part", partList("tab", { selected: isSelected, disabled: tab.disabled }));
+      ops.setAttr(`.xtyle-tabs__panel[data-key="${escapeSelectorValue(key)}"]`, "part", partList("panel", { selected: isSelected }));
+      ops.setAttr(tabSel, "tabindex", isSelected && !tab.disabled ? "0" : "-1");
+      ops.toggle(`[role="tabpanel"][data-key="${escapeSelectorValue(key)}"]`, isSelected);
     });
   });
   xript.exports.register("selectTab", (payload) => {

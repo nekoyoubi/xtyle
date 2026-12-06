@@ -9,6 +9,18 @@ import Text from "@xtyle/astro/Text.astro";
 
 <Stack gap={6}>
 	<Card>
+		<Heading slot="header" level={3} size="sm">From data, toned per event</Heading>
+		<Timeline
+			events={[
+				{ title: "Found the map", time: "Day 1", text: "Under the loose floorboard.", tone: "success" },
+				{ title: "Ambushed at the bridge", time: "Day 3", tone: "danger" },
+				{ title: "Reached the coast", time: "Day 6", tone: "info" },
+				"Set sail",
+			]}
+		/>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Release activity</Heading>
 		<Timeline>
 			<ol>

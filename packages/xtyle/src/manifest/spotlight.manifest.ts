@@ -265,6 +265,7 @@ export const spotlightManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--layer-veil",
 		"--accent",
 		"--accent-fg",

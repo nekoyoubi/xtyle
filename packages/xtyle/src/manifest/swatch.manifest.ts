@@ -59,6 +59,7 @@ export const swatchManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["detail-model", "detail-value", "details", "dot", "label", "swatch", "value"],
+	partStates: { swatch: ["pressed"] },
 	anatomy: [
 		{
 			name: "swatch",
@@ -182,6 +183,7 @@ export const swatchManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
 		"--border-thin",
 		"--line-2",
 		"--radius-sm",

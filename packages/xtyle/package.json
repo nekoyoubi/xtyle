@@ -1,6 +1,6 @@
 {
 	"name": "@xtyle/core",
-	"version": "0.13.0",
+	"version": "0.14.0",
 	"description": "A themable-derivation engine: an algorithm plus a few anchors derive a full register of CSS-ready tokens.",
 	"type": "module",
 	"license": "MIT",
@@ -9,6 +9,10 @@
 	},
 	"exports": {
 		".": "./dist/index.js",
+		"./derive": {
+			"types": "./derive.d.ts",
+			"default": "./dist/derive.js"
+		},
 		"./elements": "./dist/elements/index.js",
 		"./elements/ssr": "./dist/elements/fragment-ssr.js",
 		"./elements/code-highlight": "./dist/elements/code-highlight.js",
@@ -19,11 +23,13 @@
 		},
 		"./authoring": "./dist/authoring.js",
 		"./concepts": "./dist/concepts.js",
+		"./icons": "./dist/icon-entry.js",
+		"./qr": "./dist/qr.js",
 		"./dom": "./dist/dom.js",
 		"./install": "./dist/install.js",
 		"./api-since.json": "./api-since.json",
 		"./fx": "./dist/fx.js",
-		"./vite": "./dist/vite.js",
+		"./frames": "./dist/frames/index.js",
 		"./esbuild": "./dist/esbuild.js",
 		"./css": "./dist/css/index.js",
 		"./markup": "./dist/markup/index.js",
@@ -33,10 +39,18 @@
 		"./host/remote": "./dist/host/remote.js"
 	},
 	"types": "./dist/index.d.ts",
+	"sideEffects": [
+		"./dist/cli.js",
+		"./dist/elements/*.js",
+		"./dist/frames/kinds.js",
+		"./dist/markup/bbcode-tags.js",
+		"./dist/host/authoring-prelude-entry.js"
+	],
 	"files": [
 		"dist",
 		"concepts",
 		"algorithms.d.ts",
+		"derive.d.ts",
 		"manifest.json",
 		"api-since.json",
 		"README.md"
@@ -47,8 +61,8 @@
 	},
 	"dependencies": {
 		"@modelcontextprotocol/sdk": "^1.12.0",
-		"@xriptjs/runtime": "^0.8.1",
-		"@xriptjs/sanitize": "^0.8.1",
+		"@xriptjs/runtime": "^0.11.0",
+		"@xriptjs/sanitize": "^0.11.0",
 		"culori": "^4.0.2",
 		"marked": "^18.0.6",
 		"prism-svelte": "^0.5.0",

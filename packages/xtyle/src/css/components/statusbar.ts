@@ -53,7 +53,7 @@ xtyle-statusbar[separated] .xtyle-statusbar__item[data-rule-start]::before {
 	flex: 0 0 auto;
 }
 .xtyle-statusbar__overflow-trigger {
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	border: var(--border-thin) solid var(--surface-overlay-border);
 	border-radius: var(--radius-sm);
 	background: var(--bg-2);

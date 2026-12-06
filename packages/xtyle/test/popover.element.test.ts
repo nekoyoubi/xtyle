@@ -331,6 +331,39 @@ describe("<xtyle-popover> focus", () => {
 		expect(document.activeElement).toBe(host);
 	});
 
+	it("hands focus back when Escape lands before the queued open toggle has fired", () => {
+		const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+		const showPopover = proto.showPopover;
+		proto.showPopover = function queuedShow(this: HTMLElement): void {
+			this.setAttribute(OPEN_FLAG, "");
+		};
+		try {
+			const host = document.createElement("button");
+			document.body.appendChild(host);
+			host.focus();
+			const el = bare();
+			const reasons = closeReasons(el);
+			el.openFrom(host);
+			expect(document.activeElement).toBe(el.querySelector("#act"));
+			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+			panel(el).hidePopover();
+			expect(document.activeElement).toBe(host);
+			expect(el.open).toBe(false);
+			expect(reasons).toEqual(["escape"]);
+		} finally {
+			proto.showPopover = showPopover;
+		}
+	});
+
+	it("ignores a stale closed toggle that arrives after the panel is back up", () => {
+		const el = make();
+		const reasons = closeReasons(el);
+		el.show();
+		panel(el).dispatchEvent(Object.assign(new Event("toggle"), { newState: "closed" }));
+		expect(el.open).toBe(true);
+		expect(reasons).toEqual([]);
+	});
+
 	it("never moves focus when the panel is opened through the `open` attribute", () => {
 		const host = document.createElement("button");
 		document.body.appendChild(host);

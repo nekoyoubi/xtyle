@@ -1,4 +1,5 @@
 import type { ComponentManifest } from "./types.js";
+import { FULL_TONES } from "../vocab.js";
 
 const htmlExample = `<xtyle-timeline>
 	<ol>
@@ -104,6 +105,13 @@ export const timelineManifest: ComponentManifest = {
 	],
 	props: [
 		{
+			name: "events",
+			type: "(string | { title: string; time?: string; text?: string; tone?: string })[]",
+			description:
+				"Builds the feed from data instead of an authored `<ol>`: a title, or that with a `time`, a line of `text`, and a `tone` for the event's dot. A JSON attribute or the property; an authored list wins when both are present. An authored `<li>` takes the same dot tone through `data-tone`.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
 			name: "static",
 			type: "boolean",
 			default: "false",
@@ -124,6 +132,7 @@ export const timelineManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		...FULL_TONES.filter((t) => t !== "accent").map((t) => `--${t}`),
 		"--font-sans",
 		"--space-1",
 		"--space-4",

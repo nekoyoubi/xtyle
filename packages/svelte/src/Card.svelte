@@ -14,14 +14,18 @@
 		header?: Snippet;
 		footer?: Snippet;
 		children?: Snippet;
+		/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
+		frame?: string;
+		/** `none` draws a procedural frame and keeps the card's own padding; `auto` (the default) pads clear of it. */
+		framePadding?: "auto" | "none";
 		/** Any other attribute (`title`, `id`, `data-*`, `aria-*`, …) passes through to the element. */
 		[key: string]: unknown;
 	}
 
-	let { overlay = false, interactive = false, action = false, compact = false, tone, depthStrength, header, footer, children, ...rest }: Props = $props();
+	let { overlay = false, interactive = false, action = false, compact = false, tone, depthStrength, framePadding, header, footer, children, ...rest }: Props = $props();
 </script>
 
-<xtyle-card {...rest} overlay={overlay || undefined} interactive={interactive || undefined} action={action || undefined} compact={compact || undefined} {tone} depth-strength={depthStrength}>
+<xtyle-card {...rest} overlay={overlay || undefined} interactive={interactive || undefined} action={action || undefined} compact={compact || undefined} {tone} depth-strength={depthStrength} frame-padding={framePadding}>
 	{#if header}<span slot="header">{@render header()}</span>{/if}
 	{@render children?.()}
 	{#if footer}<span slot="footer">{@render footer()}</span>{/if}

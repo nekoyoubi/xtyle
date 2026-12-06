@@ -16,8 +16,8 @@ import { manifest } from "../src/elements/fragments/command-palette/source.gener
  */
 const listMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-command-palette-list",
 		version: "0.0.1",
 		title: "test-command-palette-list",

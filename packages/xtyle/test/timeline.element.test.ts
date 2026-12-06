@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/timeline.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/timeline/source.generated.js";
+import { settle } from "./settle.js";
 
 /** Warm the shared fill so every element render below applies its ops synchronously. */
 beforeAll(async () => {
@@ -40,11 +41,6 @@ function items(el: HTMLElement): HTMLElement[] {
 
 function contentText(el: HTMLElement, index: number): string {
 	return el.querySelector(`[data-slot="event-${index}"]`)?.textContent ?? "";
-}
-
-/** Let the MutationObserver's microtask deliver and the re-render run. */
-function settle(): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 describe("timeline: the fill owns the furniture", () => {

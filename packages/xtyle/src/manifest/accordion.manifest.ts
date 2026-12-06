@@ -164,6 +164,7 @@ export const accordionManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["accordion", "actions", "chevron", "heading", "item", "panel", "section", "trigger"],
+	partStates: { item: ["expanded", "disabled"], trigger: ["expanded", "disabled"] },
 	anatomy: [
 		{
 			name: "accordion",
@@ -307,6 +308,8 @@ export const accordionManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-disabled",
 		"--font-sans",
 		"--fg-0",
 		"--fg-1",

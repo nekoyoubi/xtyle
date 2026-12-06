@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,27 @@ const CORE = join(ROOT, "packages", "xtyle");
 
 const scratch = mkdtempSync(join(tmpdir(), "xtyle-packaged-"));
 let failed = false;
+
+function tarField(block, start, length) {
+	const raw = block.subarray(start, start + length);
+	const end = raw.indexOf(0);
+	return raw.subarray(0, end === -1 ? length : end).toString("utf8");
+}
+
+function linkEntries(tgz) {
+	const tar = gunzipSync(readFileSync(tgz));
+	const links = [];
+	for (let offset = 0; offset + 512 <= tar.length; ) {
+		const header = tar.subarray(offset, offset + 512);
+		if (header.every((byte) => byte === 0)) break;
+		const name = [tarField(header, 345, 155), tarField(header, 0, 100)].filter(Boolean).join("/");
+		const type = String.fromCharCode(header[156]);
+		if (type === "1" || type === "2") links.push(`${name} -> ${tarField(header, 157, 100)}`);
+		const size = parseInt(tarField(header, 124, 12).trim() || "0", 8);
+		offset += 512 + Math.ceil(size / 512) * 512;
+	}
+	return links;
+}
 
 function run(cmd, args, cwd) {
 	return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" });
@@ -24,6 +46,14 @@ try {
 	run("npm", ["pack", "--pack-destination", scratch], CORE);
 	const tarball = readdirSync(scratch).find((f) => f.endsWith(".tgz"));
 	if (!tarball) throw new Error("npm pack produced no tarball");
+
+	const links = linkEntries(join(scratch, tarball));
+	if (links.length) {
+		throw new Error(
+			`the tarball carries ${links.length} link entries, which pnpm extracts as empty files:\n  ${links.slice(0, 8).join("\n  ")}\n` +
+				"something hardlinked packages/xtyle/dist (a pnpm `file:` or `link:` install of it does); delete dist and rebuild",
+		);
+	}
 
 	// INFO: npm pack --dry-run, not tar: tar on Windows reads a `C:\…` path as a remote host
 	const [{ files = [] } = {}] = JSON.parse(run("npm", ["pack", "--dry-run", "--json"], CORE));
@@ -43,6 +73,15 @@ try {
 		`
 import { derive, resolveIconMark, composeIconThemed, seriesPalette } from "@xtyle/core";
 import { resolveAlgorithm } from "@xtyle/core/algorithms";
+import { derive as leanDerive, getAlgorithm, cssToHex, schemeOf, migratedTarget } from "@xtyle/core/derive";
+import { resolveIconMark as iconsEntryMark } from "@xtyle/core/icons";
+import { encodeQr } from "@xtyle/core/qr";
+
+if (cssToHex("#0000ff") !== "#0000ff" || schemeOf("#101418") !== "dark" || typeof migratedTarget !== "function") {
+  throw new Error("@xtyle/core/derive did not carry its theme helpers");
+}
+if (!iconsEntryMark("demo--letter-a")) throw new Error("@xtyle/core/icons did not resolve a generated mark");
+if (!encodeQr("xtyle").size) throw new Error("@xtyle/core/qr did not encode");
 import { bundledAlgorithms } from "@xtyle/core/host/bundle";
 import { resolveInstalledAlgorithm, resolveAlgorithm as deprecatedAlias } from "@xtyle/core/host";
 import { PACK_CDN, fetchPack, packBaseUrl } from "@xtyle/core/host/remote";
@@ -56,6 +95,11 @@ if (ids.length < 5) throw new Error("bundledAlgorithms() reported only " + ids.j
 
 const register = derive(await resolveAlgorithm("xtyle-default"), {});
 if (!Object.keys(register).length) throw new Error("derive produced an empty register");
+
+const leanRegister = leanDerive(getAlgorithm("xtyle-default"), {});
+if (JSON.stringify(leanRegister) !== JSON.stringify(register)) {
+  throw new Error("@xtyle/core/derive derived a different register than the main entry");
+}
 
 const parsed = resolveIconMark("demo--letter-a-x-20-y-6-s85-c5-o2cb---f0-Sigmar");
 if (!parsed) throw new Error("resolveIconMark returned null for the generated mark");

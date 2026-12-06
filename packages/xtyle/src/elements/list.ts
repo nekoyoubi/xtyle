@@ -14,8 +14,9 @@ import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
 import { resolveRoving, SelectionModel } from "./collection/index.js";
 import { manifest, fragmentSources } from "./fragments/list/source.generated.js";
 import { resolveVocab, LIST_INTERACTIONS, LIST_SELECTIONS, ORIENTATIONS, SIZES } from "../vocab.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 
-export type { ListItem, ListAction, ListBadge, ListInput } from "../markup/index.js";
+export type { ListItem, ListAction, ListBadge, ListTrail, ListInput } from "../markup/index.js";
 
 interface ListNavContext {
 	navItems: Array<{ key: string; skip?: boolean }>;
@@ -43,7 +44,7 @@ export class XtyleList extends XtyleElement {
 	});
 
 	static get observedAttributes(): string[] {
-		return ["items", "options", "interaction", "selection", "orientation", "size", "label", "labelledby", "aria-label", "checked-label", "unchecked-label"];
+		return ["items", "options", "interaction", "selection", "orientation", "size", "label", "labelledby", "aria-label", "checked-label", "unchecked-label", "unavailable-label"];
 	}
 
 	get items(): ListItem[] {
@@ -186,6 +187,7 @@ export class XtyleList extends XtyleElement {
 			labelledby: this.getAttribute("labelledby"),
 			ariaLabel: this.getAttribute("aria-label"),
 			checkedLabel: this.checkedLabel,
+			unavailableLabel: this.getAttribute("unavailable-label") || "unavailable",
 			uncheckedLabel: this.uncheckedLabel,
 			elementId: this.elementId,
 		};
@@ -211,12 +213,18 @@ export class XtyleList extends XtyleElement {
 				new CustomEvent("change", {
 					bubbles: true,
 					composed: true,
-					detail: { value: key, selected: this.selection.selectedKeys() },
+					detail: { value: key, values: this.selection.selectedKeys() },
 				}),
 			);
 		}
 		if (intent.activate !== undefined) {
-			this.dispatchEvent(new CustomEvent("select", { bubbles: true, composed: true, detail: { value: intent.activate } }));
+			this.dispatchEvent(
+				new CustomEvent("select", {
+					bubbles: true,
+					composed: true,
+					detail: { value: intent.activate, index: this.choosableValues().indexOf(intent.activate) },
+				}),
+			);
 		}
 		if (intent.focus !== undefined) this.rovingValue = intent.focus;
 		this.render();
@@ -228,6 +236,7 @@ export class XtyleList extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby") && !this.getAttribute("aria-label")) {
 			console.warn("xtyle-list: no accessible name. Provide a `label`, `labelledby`, or `aria-label` so the list is announced.");
 		}

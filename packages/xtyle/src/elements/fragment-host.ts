@@ -1,4 +1,4 @@
-import { initXript, type XriptRuntime, type ModInstance, type FragmentOp } from "@xriptjs/runtime";
+import type { XriptRuntime, ModInstance, FragmentOp } from "@xriptjs/runtime";
 import componentHost from "./fragments/component-host.json" with { type: "json" };
 import { sandboxInitOptions } from "../sandbox.js";
 import { builtInFillFor } from "./built-in-fills.js";
@@ -157,18 +157,23 @@ export function componentRuntimeStarted(): boolean {
 
 function componentRuntime(): Promise<XriptRuntime> {
 	if (!runtimePromise) {
-		runtimePromise = initXript(sandboxInitOptions()).then((factory) =>
+		const options = sandboxInitOptions();
+		runtimePromise = import("@xriptjs/runtime")
+			.then(({ initXript }) => initXript(options))
+			.then((factory) =>
 			factory.createRuntime(componentHost, {
 				hostBindings: {},
 				capabilities: grantedCapabilities,
 				strictBindings: true,
+				exportRefs: "report",
 			}),
 		);
 	}
 	return runtimePromise;
 }
 
-interface LoadedFill {
+/** A mod loaded into the component runtime, and the runtime it runs in. */
+export interface LoadedFill {
 	runtime: XriptRuntime;
 	mod: ModInstance;
 }
@@ -259,6 +264,22 @@ function repaintHosts(fragmentIds: string[]): void {
 	}
 }
 
+function warnUnresolvedHandlers(mod: ModInstance): void {
+	const registered = new Set([...loadedFills.values()].flatMap((fill) => fill.mod.exports));
+	const unresolved = [
+		...new Set(
+			mod.diagnostics
+				.filter((diagnostic) => diagnostic.code === "missing-export" && diagnostic.export && !registered.has(diagnostic.export))
+				.map((diagnostic) => diagnostic.export as string),
+		),
+	];
+	if (unresolved.length === 0) return;
+	console.warn(
+		`xtyle: fill "${mod.name}" names ${unresolved.length === 1 ? "a handler" : "handlers"} no loaded fill registers ` +
+			`(${unresolved.join(", ")}), so ${unresolved.length === 1 ? "that control does" : "those controls do"} nothing.`,
+	);
+}
+
 async function registerFill(
 	key: string,
 	manifest: unknown,
@@ -268,6 +289,7 @@ async function registerFill(
 	const runtime = await componentRuntime();
 	const loaded: LoadedFill = { runtime, mod: runtime.loadMod(manifest, { fragmentSources }) };
 	loadedFills.set(key, loaded);
+	warnUnresolvedHandlers(loaded.mod);
 	repaintHosts(filledFragmentIds(manifest));
 	return loaded;
 }
@@ -291,6 +313,26 @@ export function loadFill(manifest: FillManifest, fragmentSources: Record<string,
 	return entry;
 }
 
+const componentMods = new Map<string, Promise<LoadedFill>>();
+
+/**
+ * Load a mod that contributes something other than a fill (a frame kind, say) into the same runtime the fills
+ * run in, and answer the runtime and the loaded mod so the host can call the mod's exports. Loading the same
+ * name twice answers the first load.
+ *
+ * @param manifest the mod's manifest
+ * @param fragmentSources every file the manifest names, keyed by the name it names them with
+ */
+export function loadComponentMod(manifest: { name: string; [key: string]: unknown }, fragmentSources: Record<string, string>): Promise<LoadedFill> {
+	let entry = componentMods.get(manifest.name);
+	if (!entry) {
+		entry = componentRuntime().then((runtime) => ({ runtime, mod: runtime.loadMod(manifest, { fragmentSources }) }));
+		componentMods.set(manifest.name, entry);
+		entry.catch(() => componentMods.delete(manifest.name));
+	}
+	return entry;
+}
+
 /**
  * The fills loaded into the component runtime, in registration order — which is precedence order,
  * lowest first: every registered fill's ops are concatenated in this order and the last one wins.
@@ -298,6 +340,59 @@ export function loadFill(manifest: FillManifest, fragmentSources: Record<string,
  */
 export function loadedFillNames(): string[] {
 	return [...loadedFills.keys()];
+}
+
+/** Fired on an element's host once its fill has drawn its first frame, or failed to; `detail.error` is set on failure. */
+export const DRAWN_EVENT = "xtyle:drawn";
+
+const awaitingDraw = new WeakSet<Element>();
+
+/** Whether an element is still waiting on its fill's first frame. An element with no fill never waits. */
+export function awaitsDraw(host: Element): boolean {
+	return awaitingDraw.has(host);
+}
+
+function settleDraw(host: Element, error?: unknown): void {
+	if (!awaitingDraw.delete(host)) return;
+	if (error === undefined) host.setAttribute("data-xtyle-drawn", "");
+	host.dispatchEvent(new CustomEvent(DRAWN_EVENT, { detail: error === undefined ? {} : { error } }));
+}
+
+/**
+ * Resolves once an element has drawn its first frame: its fill has loaded and its first ops have
+ * landed, so its names, roles, and generated markup are in place. Resolves at once for an element
+ * that has already drawn or has no fill, and rejects when the fill fails to load.
+ */
+export function whenDrawn(host: Element): Promise<void> {
+	if (!awaitingDraw.has(host)) return Promise.resolve();
+	return new Promise((resolve, reject) => {
+		host.addEventListener(
+			DRAWN_EVENT,
+			(event) => {
+				const error = (event as CustomEvent<{ error?: unknown }>).detail?.error;
+				if (error === undefined) resolve();
+				else reject(error);
+			},
+			{ once: true },
+		);
+	});
+}
+
+/**
+ * Resolves once every xtyle element under `root` has drawn, including ones inside their shadow roots.
+ * The way a test waits for a page to settle without sleeping or reading fill names.
+ */
+export async function whenAllDrawn(root: ParentNode = document): Promise<void> {
+	const pending: Element[] = [];
+	const walk = (scope: ParentNode): void => {
+		for (const el of scope.querySelectorAll("*")) {
+			if (awaitingDraw.has(el)) pending.push(el);
+			if (el.shadowRoot) walk(el.shadowRoot);
+		}
+	};
+	walk(root);
+	await Promise.all(pending.map(whenDrawn));
+	if (pending.length) await whenAllDrawn(root);
 }
 
 let fillFailureWarned = false;
@@ -315,6 +410,7 @@ let formDoubledWarned = false;
  */
 export function markFillFailure(host: Element, error: unknown): void {
 	host.setAttribute("data-xtyle-fill-error", "");
+	settleDraw(host, error);
 	if (fillFailureWarned) return;
 	fillFailureWarned = true;
 	const tag = host.tagName.toLowerCase();
@@ -342,9 +438,7 @@ export function markEmptyMount(host: Element, fragmentId: string): void {
 	console.error(
 		`xtyle: the "${fragmentId}" fill mounted and produced no markup, so client-rendered elements ` +
 			`(starting with <${tag}>) will appear empty. Either an override registered for this fill ` +
-			`emits nothing on mount, or the sandbox loaded but cannot answer — a QuickJS variant passed ` +
-			`to setSandboxVariant that does not match the quickjs-emscripten-core the runtime resolves ` +
-			`fails exactly this way, reporting "QuickJSContext had no callback with id 0".`,
+			`emits nothing on mount, or its entry never registered the hook that builds the scaffold.`,
 	);
 }
 
@@ -509,6 +603,7 @@ export class FragmentHost {
 		this.handlers = collectHandlers(manifest);
 		this.template = fillScaffold(manifest, fragmentSources, fragmentId);
 		this.lightDom = !(typeof ShadowRoot !== "undefined" && root instanceof ShadowRoot);
+		awaitingDraw.add(this.hostElement());
 		this.listen();
 	}
 
@@ -742,6 +837,7 @@ export class FragmentHost {
 		}
 		this.binding.afterApply?.();
 		this.forwardName();
+		settleDraw(this.hostElement());
 	}
 
 	/** The element `nameTarget` selects in this fill's own output, or `null` without one. */

@@ -74,3 +74,28 @@ describe("number-input commit rewrites the field it was typed into", () => {
 		expect(input.value).toBe("50");
 	});
 });
+
+describe("<xtyle-number-input wrap suffix>", () => {
+	const step = (el: HTMLElement, which: "inc" | "dec"): void =>
+		((el.shadowRoot ?? el).querySelector(`.xtyle-number__step--${which}`) as HTMLButtonElement).click();
+
+	it("comes round past either bound when it wraps", () => {
+		const el = make({ value: "12", min: "1", max: "12", wrap: "" });
+		step(el, "inc");
+		expect(el.value).toBe("1");
+		step(el, "dec");
+		expect(el.value).toBe("12");
+	});
+
+	it("stops at the bounds without wrap", () => {
+		const el = make({ value: "12", min: "1", max: "12" });
+		step(el, "inc");
+		expect(el.value).toBe("12");
+	});
+
+	it("draws a suffix and reads it with the value", () => {
+		const el = make({ value: "3", min: "1", max: "12", suffix: "of 12" });
+		expect((el.shadowRoot ?? el).querySelector('[part="suffix"]')?.textContent).toBe("of 12");
+		expect(field(el).getAttribute("aria-valuetext")).toBe("3 of 12");
+	});
+});

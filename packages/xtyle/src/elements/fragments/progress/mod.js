@@ -58,21 +58,48 @@
       track === "none" && "xtyle-progress--no-track",
       track && track !== "none" && `xtyle-progress--track-${track}`,
       fixedStroke(b) && "xtyle-progress--fixed-stroke",
-      b.linecap === "butt" && "xtyle-progress--butt"
+      b.linecap === "butt" && "xtyle-progress--butt",
+      secondaryDirection(b) && `xtyle-progress--${secondaryDirection(b)}`,
+      b.secondaryTone && `xtyle-progress--secondary-${b.secondaryTone}`
     ].filter(Boolean).join(" ");
   }
   function rootStyle(b) {
     const t = thicknessValue(b);
     return t ? `--xtyle-progress-stroke:${t}` : "";
   }
-  function fraction(b) {
+  function fractionOf(b, value) {
     const min = b.min ?? 0;
     const max = b.max ?? 100;
-    const value = b.value ?? 0;
     const span = max - min;
     if (!Number.isFinite(span) || span <= 0) return 0;
     const clamped = Math.min(Math.max(value, min), max);
     return (clamped - min) / span;
+  }
+  function secondaryDirection(b) {
+    if (b.indeterminate || b.secondary === null || b.secondary === void 0 || !Number.isFinite(b.secondary)) return null;
+    const held = fractionOf(b, b.value ?? 0);
+    const target = fractionOf(b, b.secondary);
+    return target > held ? "gain" : target < held ? "loss" : null;
+  }
+  function fraction(b) {
+    const held = fractionOf(b, b.value ?? 0);
+    return secondaryDirection(b) === "loss" ? fractionOf(b, b.secondary) : held;
+  }
+  function secondaryFraction(b) {
+    const direction = secondaryDirection(b);
+    if (direction === "gain") return fractionOf(b, b.secondary);
+    if (direction === "loss") return fractionOf(b, b.value ?? 0);
+    return 0;
+  }
+  function linearSecondaryStyle(b) {
+    const pct = Math.round(secondaryFraction(b) * 100);
+    return isVertical(b) ? `height:${pct}%` : `width:${pct}%`;
+  }
+  function circularSecondaryStyle(b) {
+    const f = secondaryFraction(b);
+    const parts = [`stroke-dasharray:${CIRCUMFERENCE.toFixed(3)}`, `stroke-dashoffset:${(CIRCUMFERENCE * (1 - f)).toFixed(3)}`];
+    if (f <= 0) parts.push("stroke-opacity:0");
+    return parts.join(";");
   }
   function ariaAttrs(b) {
     const min = ` aria-valuemin="${b.min ?? 0}"`;
@@ -81,8 +108,9 @@
     const label = b.ariaLabel ?? null;
     const labelledby = b.ariaLabelledby ?? null;
     const name = label !== null ? ` aria-label="${escapeAttr(label)}"` : labelledby !== null ? ` aria-labelledby="${escapeAttr(labelledby)}"` : "";
+    const valuetext = b.ariaValuetext ? ` aria-valuetext="${escapeAttr(b.ariaValuetext)}"` : "";
     const orientation = isVertical(b) ? ` aria-orientation="vertical"` : "";
-    return `${min}${max}${now}${name}${orientation}`;
+    return `${min}${max}${now}${name}${valuetext}${orientation}`;
   }
   function valueText(b) {
     if (b.indeterminate) return "\u2026";
@@ -150,14 +178,15 @@
     const style = linearIndicatorStyle(b);
     const styleAttr = style ? ` style="${style}"` : "";
     const readout = b.showValue ? valueReadout(b) : "";
-    return `<div ${barAttrs(b)}><div class="xtyle-progress__track" part="track"><div class="xtyle-progress__indicator" part="indicator"${styleAttr}></div></div>${readout}</div>`;
+    const secondary = `<div class="xtyle-progress__secondary" part="secondary" style="${linearSecondaryStyle(b)}"></div>`;
+    return `<div ${barAttrs(b)}><div class="xtyle-progress__track" part="track">${secondary}<div class="xtyle-progress__indicator" part="indicator"${styleAttr}></div></div>${readout}</div>`;
   }
   function circularBar(b) {
     const dashStyle = ` style="${circularIndicatorStyle(b)}"`;
     const readout = b.showValue && !b.indeterminate ? valueReadout(b) : "";
     const size = b.size ?? "md";
     const sw = size === "sm" ? 3 : size === "lg" ? 5 : 4;
-    return `<div ${barAttrs(b)}><svg class="xtyle-progress__svg" viewBox="0 0 40 40" aria-hidden="true"><circle class="xtyle-progress__track-ring" part="track" cx="20" cy="20" r="${RADIUS}" stroke-width="${sw}"></circle><circle class="xtyle-progress__indicator" part="indicator" cx="20" cy="20" r="${RADIUS}" stroke-width="${sw}"${dashStyle}></circle></svg>${readout}</div>`;
+    return `<div ${barAttrs(b)}><svg class="xtyle-progress__svg" viewBox="0 0 40 40" aria-hidden="true"><circle class="xtyle-progress__track-ring" part="track" cx="20" cy="20" r="${RADIUS}" stroke-width="${sw}"></circle><circle class="xtyle-progress__secondary" part="secondary" cx="20" cy="20" r="${RADIUS}" stroke-width="${sw}" style="${circularSecondaryStyle(b)}"></circle><circle class="xtyle-progress__indicator" part="indicator" cx="20" cy="20" r="${RADIUS}" stroke-width="${sw}"${dashStyle}></circle></svg>${readout}</div>`;
   }
   function progressHtml(b) {
     const bar = (b.variant ?? "linear") === "circular" ? circularBar(b) : linearBar(b);
@@ -173,10 +202,13 @@
     ops.setAttr('[part="bar"]', "aria-valuemin", String(bindings.min ?? 0));
     ops.setAttr('[part="bar"]', "aria-valuemax", String(bindings.max ?? 100));
     if (!bindings.indeterminate) ops.setAttr('[part="bar"]', "aria-valuenow", String(bindings.value ?? 0));
+    ops.setAttr('[part="bar"]', "aria-valuetext", bindings.ariaValuetext ?? "");
     if ((bindings.variant ?? "linear") === "circular") {
       ops.setAttr('[part="indicator"]', "style", circularIndicatorStyle(bindings));
+      ops.setAttr('[part="secondary"]', "style", circularSecondaryStyle(bindings));
     } else if (!bindings.indeterminate) {
       ops.setAttr('[part="indicator"]', "style", linearIndicatorStyle(bindings));
+      ops.setAttr('[part="secondary"]', "style", linearSecondaryStyle(bindings));
     }
     if (bindings.showValue) ops.setText("[data-progress-value]", valueText(bindings));
     if (bindings.label != null) ops.setText("[data-progress-label]", bindings.label);

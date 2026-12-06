@@ -59,7 +59,7 @@ export const baseCss = `
 	box-shadow: 0 0 0 var(--border-normal) var(--ring);
 }
 .xtyle-control:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
 }

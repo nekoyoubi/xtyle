@@ -9,6 +9,7 @@ import { NATIVE_INPUT_ATTRS, forwardNativeInputAttrs } from "./native-input-attr
 import "./popover.js";
 import type { PopoverOpenOptions } from "./popover.js";
 import { resolveVocab, COMBOBOX_FILTERS, SIZES } from "../vocab.js";
+import { hiddenFromAssistiveTech } from "./accessible-name.js";
 
 export type { ComboboxFilter } from "../markup/combobox.js";
 export type { FieldOption } from "./field-options.js";
@@ -40,6 +41,7 @@ let comboboxSeq = 0;
  * anchoring, flipping, top-layer stacking, and light-dismiss are the overlay family's, not re-derived here.
  */
 export class XtyleCombobox extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -714,6 +716,7 @@ export class XtyleCombobox extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		const hasLabel = (this.getAttribute("label") ?? "").length > 0;
 		const hasAria = !!this.getAttribute("aria-label") || (this.getAttribute("placeholder") ?? "").length > 0;
 		if (!hasLabel && !hasAria) {

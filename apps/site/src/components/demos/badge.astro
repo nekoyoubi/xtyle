@@ -134,10 +134,7 @@ const TONE_GROUPS = [
 <script>
 	function initRemovableBadges(): void {
 		for (const cluster of document.querySelectorAll<HTMLElement>(".demo-removable")) {
-			cluster.addEventListener("click", (event) => {
-				const button = (event.target as HTMLElement).closest(".xtyle-badge__remove");
-				button?.closest(".xtyle-badge")?.remove();
-			});
+			cluster.addEventListener("remove", (event) => (event.target as HTMLElement).closest("xtyle-badge")?.remove());
 		}
 	}
 

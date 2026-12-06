@@ -209,7 +209,7 @@ describe("open and close", () => {
 		expect(el.open).toBe(true);
 	});
 
-	it("restores the sheet to its home in the tree after the portal to body", () => {
+	it("opens a modal sheet where it was declared, since the top layer already escapes its ancestors", () => {
 		const host = document.createElement("section");
 		document.body.appendChild(host);
 		const el = document.createElement("xtyle-sheet") as SheetEl;
@@ -217,9 +217,36 @@ describe("open and close", () => {
 		host.appendChild(el);
 
 		el.showModal();
+		expect(el.parentElement).toBe(host);
+		el.close();
+		expect(el.parentElement).toBe(host);
+	});
+
+	it("moves a non-modal sheet to the body while open and home again on close", () => {
+		const host = document.createElement("section");
+		document.body.appendChild(host);
+		const el = document.createElement("xtyle-sheet") as SheetEl;
+		el.setAttribute("heading", "Filters");
+		el.setAttribute("non-modal", "");
+		host.appendChild(el);
+
+		el.open = true;
 		expect(el.parentElement).toBe(document.body);
 		el.close();
 		expect(el.parentElement).toBe(host);
+	});
+
+	it("leaves no marker behind when a non-modal sheet is removed while open", () => {
+		const host = document.createElement("section");
+		document.body.appendChild(host);
+		const el = document.createElement("xtyle-sheet") as SheetEl;
+		el.setAttribute("heading", "Filters");
+		el.setAttribute("non-modal", "");
+		host.appendChild(el);
+
+		el.open = true;
+		el.remove();
+		expect([...host.childNodes].some((node) => node.nodeType === Node.COMMENT_NODE)).toBe(false);
 	});
 });
 

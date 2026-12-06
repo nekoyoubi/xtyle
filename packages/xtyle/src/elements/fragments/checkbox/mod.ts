@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 
 interface OpsBuilder {
 	replaceChildren(selector: string, html: string): void;
@@ -30,8 +31,16 @@ declare const hooks: {
 };
 declare const xript: { exports: { register(name: string, fn: (...args: unknown[]) => unknown): void } };
 
-const INDICATOR =
-	`<span class="xtyle-checkbox__indicator" part="indicator" aria-hidden="true">` +
+function boxPart(b: CheckboxBindings): string {
+	return partList("box", { checked: b.checked === true && !b.indeterminate, indeterminate: b.indeterminate === true, disabled: b.disabled === true });
+}
+
+function indicatorPart(b: CheckboxBindings): string {
+	return partList("indicator", { checked: b.checked === true && !b.indeterminate, indeterminate: b.indeterminate === true, disabled: b.disabled === true });
+}
+
+const indicator = (b: CheckboxBindings): string =>
+	`<span class="xtyle-checkbox__indicator" part="${indicatorPart(b)}" aria-hidden="true">` +
 	`<svg viewBox="0 0 16 16" width="16" height="16">` +
 	`<path class="xtyle-checkbox__check" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m4 8 3 3 5-6" />` +
 	`<path class="xtyle-checkbox__dash" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 8h8" />` +
@@ -58,9 +67,9 @@ function inner(b: CheckboxBindings): string {
 	const ariaLabel = label && !labelledby ? ` aria-label="${escapeAttr(label)}"` : "";
 	const ariaLabelledby = labelledby ? ` aria-labelledby="${escapeAttr(labelledby)}"` : "";
 	const box =
-		`<span class="xtyle-checkbox__box" part="box">` +
+		`<span class="xtyle-checkbox__box" part="${boxPart(b)}">` +
 		`<input part="control" class="xtyle-checkbox__control" type="checkbox"${checkedAttr}${disabledAttr}${ariaLabel}${ariaLabelledby} />` +
-		INDICATOR +
+		indicator(b) +
 		`</span>`;
 	const labelPart = `<span class="xtyle-checkbox__label" part="label"><slot></slot>${escapeHtml(b.labelText ?? "")}</span>`;
 	return box + labelPart;
@@ -73,6 +82,8 @@ hooks.fragment.mount("checkbox", (bindings, ops) => {
 
 hooks.fragment.update("checkbox", (bindings, ops) => {
 	ops.setAttr(".xtyle-checkbox", "class", checkboxClass(bindings));
+	ops.setAttr(".xtyle-checkbox__box", "part", boxPart(bindings));
+	ops.setAttr(".xtyle-checkbox__indicator", "part", indicatorPart(bindings));
 });
 
 xript.exports.register("toggle", (payload: unknown): Intent => {

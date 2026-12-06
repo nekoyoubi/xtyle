@@ -13,24 +13,11 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
-  // packages/xtyle/src/vocab.ts
-  var TONES = ["accent", "neutral", "danger", "success", "warn", "info"];
-  var ACCENT_VARIANTS = ["accent-2", "accent-3", "accent-4"];
-  var HUES = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-    "brown",
-    "pink",
-    "cyan",
-    "gray",
-    "white",
-    "black"
-  ];
-  var FULL_TONES = [...TONES, ...ACCENT_VARIANTS, ...HUES];
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
 
   // packages/xtyle/src/icons.ts
   var stroke = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -169,7 +156,7 @@
     const disabled = day.disabled ? ' aria-disabled="true"' : "";
     const tabindex = day.focused ? "0" : "-1";
     const body = `<span class="xtyle-calendar__day" part="day"><span class="xtyle-calendar__num" part="num">${escapeHtml(day.day)}</span>${marks(day)}</span>`;
-    return `<td class="xtyle-calendar__cell" part="cell" role="gridcell" tabindex="${tabindex}" data-date="${escapeAttr(day.date)}" aria-label="${escapeAttr(day.label)}"${selected}${disabled}${flags(day)}>${body}</td>`;
+    return `<td class="xtyle-calendar__cell" part="${partList("cell", { selected: selectable && day.selected, current: day.today, disabled: day.disabled })}" role="gridcell" tabindex="${tabindex}" data-date="${escapeAttr(day.date)}" aria-label="${escapeAttr(day.label)}"${selected}${disabled}${flags(day)}>${body}</td>`;
   }
   function weekRow(week, bindings) {
     const mode = bindings.mode ?? "single";

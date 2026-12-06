@@ -18,7 +18,7 @@ xtyle-menu[context],
 	border-radius: var(--radius-md);
 	padding-block: var(--space-1);
 	padding-inline: var(--space-3);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition:
 		background-color var(--duration-fast) var(--ease-standard),
 		color var(--duration-fast) var(--ease-standard);
@@ -67,7 +67,7 @@ xtyle-menu[context],
 	background: transparent;
 	border: none;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .xtyle-menu__item-label {
@@ -108,7 +108,7 @@ xtyle-menu[context],
 }
 .xtyle-menu__item[aria-disabled="true"] {
 	color: var(--fg-disabled);
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	background: transparent;
 }
 .xtyle-menu__separator {

@@ -165,7 +165,7 @@ describe("a component.image override", () => {
 	it("reshapes the zoom button the element used to hand-build", async () => {
 		await loadFill(
 			{
-				xript: "0.8",
+				xript: "0.11",
 				name: "test-image-override",
 				version: "0.0.1",
 				capabilities: ["xtyle.component.image"],

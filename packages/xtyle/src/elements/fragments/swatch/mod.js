@@ -13,6 +13,12 @@
     return escapeHtml(value).replace(DQUOTE, "&quot;").replace(SQUOTE, "&#39;");
   }
 
+  // packages/xtyle/src/elements/fragments/part-states.ts
+  function partList(name, states) {
+    const held = Object.keys(states).filter((state) => states[state]);
+    return [name, ...held].join(" ");
+  }
+
   // packages/xtyle/src/elements/fragments/swatch/mod.ts
   function swatchClass(b) {
     const size = b.size ?? "md";
@@ -53,20 +59,21 @@
     const ariaPressed = ` aria-pressed="${String(!!b.selected)}"`;
     const name = accessibleName(b);
     const ariaLabel = !b.label && name ? ` aria-label="${escapeAttr(name)}"` : "";
-    return `<button part="swatch" type="button" class="${swatchClass(b)}"${ariaPressed}${ariaLabel}${describedBy(b)}>${body}</button>`;
+    return `<button part="${partList("swatch", { pressed: !!b.selected })}" type="button" class="${swatchClass(b)}"${ariaPressed}${ariaLabel}${describedBy(b)}>${body}</button>`;
   }
   hooks.fragment.mount("swatch", (bindings, ops) => {
     ops.replaceChildren("[data-swatch]", inner(bindings));
   });
   hooks.fragment.update("swatch", (bindings, ops) => {
     ops.setAttr(".xtyle-swatch", "class", swatchClass(bindings));
-    if (bindings.interactive) ops.setAttr('[part="swatch"]', "aria-pressed", String(!!bindings.selected));
+    if (bindings.interactive) ops.setAttr('[part~="swatch"]', "aria-pressed", String(!!bindings.selected));
+    if (bindings.interactive) ops.setAttr(".xtyle-swatch", "part", partList("swatch", { pressed: !!bindings.selected }));
     ops.setAttr('[part="dot"]', "style", `background:${bindings.color ?? "transparent"}`);
     if (bindings.label) ops.setText('[part="label"]', bindings.label);
     if (bindings.value) ops.setText('[part="value"]', bindings.value);
     if (bindings.interactive && !bindings.label) {
       const name = accessibleName(bindings);
-      if (name) ops.setAttr('[part="swatch"]', "aria-label", name);
+      if (name) ops.setAttr('[part~="swatch"]', "aria-label", name);
     }
   });
   xript.exports.register("select", (payload, context) => {

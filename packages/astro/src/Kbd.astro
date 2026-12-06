@@ -9,6 +9,10 @@ type KbdSize = (typeof KBD_SIZES)[number];
 interface Props {
 	size?: KbdSize;
 	tone?: KbdTone;
+	/** Which device's art a `glyph` draws in: `keyboard` (default, draws the slotted text), `xbox`, `playstation`, or `generic`. */
+	device?: "keyboard" | "xbox" | "playstation" | "generic";
+	/** A device-neutral gamepad control (`face-south`, `bumper-left`, `dpad-up`, `stick-left`, `start`, …). */
+	glyph?: string;
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
@@ -16,17 +20,17 @@ interface Props {
 	[key: string]: unknown;
 }
 
-const { size: sizeInput, tone: toneInput, static: isStatic = false, class: extra, ...rest } = Astro.props;
+const { size: sizeInput, tone: toneInput, device = "keyboard", glyph, static: isStatic = false, class: extra, ...rest } = Astro.props;
 await checkAuthoring("kbd", Astro.props);
 const size = resolveVocab(sizeInput, KBD_SIZES, "md", "kbd size");
 const tone = resolveOptionalTone(toneInput);
 
-const bindings = { size, tone };
+const bindings = { size, tone, device, glyph: glyph ?? null };
 const chrome = await renderFragmentLight("kbd", bindings);
 const slotHtml = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
 const composed = chrome.replace("<slot></slot>", () => slotHtml);
 ---
 
-<xtyle-kbd size={size} tone={tone} class={extra} set:html={composed} {...rest} />
+<xtyle-kbd size={size} tone={tone} device={device === "keyboard" ? undefined : device} glyph={glyph} class={extra} set:html={composed} {...rest} />
 
 {!isStatic && <script>import "@xtyle/core/elements";</script>}

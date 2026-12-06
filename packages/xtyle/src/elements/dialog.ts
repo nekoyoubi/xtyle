@@ -1,13 +1,16 @@
 import { XtyleElement, define, type StyleMode } from "./base.js";
 import { dialogHostCss, type DialogSize } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/dialog/source.generated.js";
 import { resolveVocab, DIALOG_SIZES } from "../vocab.js";
+import { FrameWear, readFramePadding, type FramePadding, type WornFrameBindings } from "./frame-wear.js";
+import type { FrameMeasureTargets } from "./frame-measure.js";
 
 /** Why a dialog closed, so a consumer can tell an abandoned task from a finished one: `escape` for the
- * key, `backdrop` for a press outside, `dismiss` for the header's own close control, `api` for a script. */
-export type DialogCloseReason = "escape" | "backdrop" | "dismiss" | "api";
+ * key, `backdrop` for a press outside, `dismiss` for the header's own close control, `swipe` for a sheet
+ * dragged or flicked back to its edge, `api` for a script. */
+export type DialogCloseReason = "escape" | "backdrop" | "dismiss" | "swipe" | "api";
 
 export class XtyleDialog extends XtyleElement {
 	protected override get styleMode(): StyleMode {
@@ -17,18 +20,62 @@ export class XtyleDialog extends XtyleElement {
 	private elementId = `xtyle-dialog-${Math.random().toString(36).slice(2, 8)}`;
 	private rootWired = false;
 	private wiredDialog: HTMLDialogElement | null = null;
-	private portalMarker: Comment | null = null;
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "dialog", {
 		nameTarget: '[part="dialog"]',
 		applyIntent: (intent, event) => this.applyIntent(intent, event),
 		afterApply: () => {
 			this.wireNative();
 			this.syncOpen();
+			this.wear.watch(this.frameTargets());
 		},
 	});
+	private wear = new FrameWear(this, {
+		target: "dialog",
+		onChange: () => {
+			if (this.isConnected && this.root.firstChild) this.render();
+		},
+	});
+	private wornFrame: WornFrameBindings | null = null;
+
+	override connectedCallback(): void {
+		this.wear.connect();
+		super.connectedCallback();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this.wear.disconnect();
+	}
+
+	/** A theme frame to wear, by name. A `slice` frame is drawn as `border-image` by the theme's skin; a procedural
+	 * kind is drawn for the dialog's box, a `titled` frame setting the heading in its tab. Left out, the dialog wears
+	 * whatever frame the theme targets at `dialog`. */
+	get frame(): string {
+		return this.getAttribute("frame") ?? "";
+	}
+	set frame(value: string | null | undefined) {
+		this.reflectString("frame", value);
+	}
+
+	/** Whether a procedural frame pads the dialog to clear it. `auto` (the default) holds the content clear of the
+	 * frame; `none` draws the frame and leaves the header, body and footer their own padding. Either way
+	 * `--xtyle-dialog-frame-padding` replaces the frame's padding. */
+	get framePadding(): FramePadding {
+		return readFramePadding(this, "dialog");
+	}
+	set framePadding(value: FramePadding) {
+		this.setAttribute("frame-padding", value);
+	}
+
+	private frameTargets(): FrameMeasureTargets {
+		return {
+			surface: this.root.querySelector<HTMLElement>('[part="dialog"]'),
+			title: this.root.querySelector<HTMLElement>("[data-dialog-title-text]"),
+		};
+	}
 
 	static get observedAttributes(): string[] {
-		return ["open", "size", "heading", "label", "labelledby", "close-label", "no-close-button", ...NAME_ATTRIBUTES];
+		return ["open", "size", "heading", "label", "labelledby", "close-label", "no-close-button", "frame", "frame-padding", ...NAME_ATTRIBUTES];
 	}
 
 	get open(): boolean {
@@ -81,6 +128,8 @@ export class XtyleDialog extends XtyleElement {
 			noCloseButton: this.hasAttribute("no-close-button"),
 			hasFooter: this.hasFooter,
 			elementId: this.elementId,
+			frame: this.wornFrame,
+			framePadding: this.framePadding,
 		};
 	}
 
@@ -94,45 +143,21 @@ export class XtyleDialog extends XtyleElement {
 		const heading = this.getAttribute("heading") != null;
 		const label = this.getAttribute("label") != null;
 		const labelledby = this.getAttribute("labelledby") != null;
-		return `${!this.hasAttribute("no-close-button")}|${heading}|${label}|${labelledby}|${this.hasFooter}`;
+		return `${!this.hasAttribute("no-close-button")}|${heading}|${label}|${labelledby}|${this.hasFooter}|${this.wornFrame ? (this.wornFrame.titled ? "titled" : "framed") : ""}`;
 	}
 
 	private syncOpen(): void {
 		const dialog = this.dialogEl;
 		if (!dialog) return;
 		if (this.open) {
-			this.portalToBody();
 			if (!dialog.open) dialog.showModal();
 		} else if (dialog.open) {
 			dialog.close();
 		}
 	}
 
-	/** Relocate the host to `document.body` while open. A modal `<dialog>` anchors to the nearest
-	 * ancestor that establishes a containing block (`transform`, `filter`, `backdrop-filter`,
-	 * `will-change`, `contain`), so a dialog inside a frosted or transformed panel mispositions.
-	 * Mounting on the body escapes any such ancestor; a marker holds its home for restore on close.
-	 * `connectedCallback` is idempotent (guarded by `hydrated`) and there is no teardown, so the move
-	 * neither re-renders nor drops wiring. Slotted light-DOM children travel with the host. */
-	private portalToBody(): void {
-		if (this.parentElement === document.body || !this.isConnected) return;
-		if (!this.portalMarker) {
-			this.portalMarker = document.createComment("xtyle-dialog");
-			this.before(this.portalMarker);
-		}
-		document.body.appendChild(this);
-	}
-
-	private restoreFromPortal(): void {
-		const marker = this.portalMarker;
-		this.portalMarker = null;
-		if (marker?.parentNode) {
-			marker.parentNode.insertBefore(this, marker);
-			marker.remove();
-		}
-	}
-
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("heading") && !this.getAttribute("labelledby") && !this.getAttribute("label") && !hasHostName(this)) {
 			console.warn(
 				"xtyle-dialog: no accessible name. Provide a `heading`, `label`, or `labelledby` so the dialog is announced.",
@@ -160,7 +185,6 @@ export class XtyleDialog extends XtyleElement {
 		this.wiredDialog = dialog;
 		dialog.addEventListener("close", () => {
 			if (this.open) this.open = false;
-			this.restoreFromPortal();
 			this.emitOwn("close", null, { reason: this.closeReason });
 			this.closeReason = "api";
 		});
@@ -177,6 +201,7 @@ export class XtyleDialog extends XtyleElement {
 	protected override render(): void {
 		this.adoptComponentSheet();
 		this.fragment.ensureScaffold(dialogHostCss);
+		this.wornFrame = this.wear.bindings(this.frameTargets(), this.getAttribute("heading") !== null && !this.fragment.hasSlotted("header"));
 		this.fragment.reshapeIfChanged(this.shapeSignature());
 		this.fragment.update(this.bindings);
 		this.wireNative();

@@ -6,8 +6,8 @@ import { manifest } from "../src/elements/fragments/rating/source.generated.js";
 
 /**
  * The payoff of moving the star row out of the element: a third-party mod filling `component.rating`
- * can throw the whole row away. This one swaps the star for a heart *and* drops the two-layer
- * width-clip technique entirely, drawing one row of discrete glyphs flagged `data-on` — a structure
+ * can throw the whole row away. This one swaps the star for a heart *and* drops the per-unit
+ * glyph technique entirely, drawing one row of plain glyphs flagged `data-on` — a structure
  * the built-in fill never renders. Everything the element owns — the value, the keys, the ARIA, the
  * hidden input — has to survive that.
  *
@@ -17,8 +17,8 @@ import { manifest } from "../src/elements/fragments/rating/source.generated.js";
  */
 const heartMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-rating-hearts",
 		version: "0.0.1",
 		title: "test-rating-hearts",
@@ -34,11 +34,11 @@ const heartMod = {
 		"mod.js": `"use strict";
 (() => {
 	function hearts(b) {
-		var max = b.max === undefined ? 5 : b.max;
-		var value = Math.min(Math.max(b.value === undefined ? 0 : b.value, 0), max);
+		var units = b.units || [];
 		var out = '';
-		for (var i = 1; i <= max; i++) {
-			var on = i <= Math.ceil(value) ? ' data-on=""' : '';
+		for (var i = 0; i < units.length; i++) {
+			var state = units[i].state;
+			var on = state === 'filled' || state === 'partial' ? ' data-on=""' : '';
 			out += '<i class="modded-heart" part="heart"' + on + ' aria-hidden="true">♥</i>';
 		}
 		return '<span class="modded-row" part="row">' + out + '</span>';
@@ -92,8 +92,7 @@ describe("a mod reshapes the rating row", () => {
 		const el = make({ value: "3", max: "5" });
 		expect(el.querySelectorAll(".modded-heart")).toHaveLength(5);
 		expect(lit(el)).toBe(3);
-		expect(el.querySelector(".xtyle-rating__row--empty")).toBeNull();
-		expect(el.querySelector(".xtyle-rating__row--filled")).toBeNull();
+		expect(el.querySelector("[data-unit]")).toBeNull();
 		expect(el.querySelector("svg")).toBeNull();
 	});
 

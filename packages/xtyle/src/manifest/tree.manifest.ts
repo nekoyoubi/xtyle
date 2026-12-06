@@ -138,6 +138,7 @@ export const treeManifest: ComponentManifest = {
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["actions", "badge", "row", "row-action", "tree"],
+	partStates: { row: ["selected", "expanded", "disabled"] },
 	anatomy: [
 		{
 			name: "tree",
@@ -193,7 +194,7 @@ export const treeManifest: ComponentManifest = {
 		{ name: "labelledby", type: "string", description: "Id of an external element naming the tree; takes precedence over `label`.", bindings: ["html", "svelte", "astro"] },
 	],
 	events: [
-		{ name: "select", detail: "{ value, path }", description: "A node was activated.", bindings: ["html", "svelte", "astro"] },
+		{ name: "select", detail: "{ value, path }", description: "A node was activated. `path` lists the node's ancestors' values from the root down, ending with its own.", bindings: ["html", "svelte", "astro"] },
 		{ name: "toggle", detail: "{ value, open }", description: "A branch expanded or collapsed.", bindings: ["html", "svelte", "astro"] },
 		{ name: "tree-action", detail: "{ value, action }", description: "A node's trailing action button was activated.", bindings: ["html", "svelte", "astro"], handler: "ontreeaction" },
 	],
@@ -245,6 +246,9 @@ export const treeManifest: ComponentManifest = {
 	],
 	slots: [],
 	consumedTokens: [
+		"--cursor-action",
+		"--cursor-default",
+		"--cursor-disabled",
 		"--font-sans",
 		"--text-sm",
 		"--text-body",

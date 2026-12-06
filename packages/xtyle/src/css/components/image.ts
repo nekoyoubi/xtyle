@@ -135,7 +135,7 @@ xtyle-image { display: block; }
 	bottom: var(--space-2);
 	right: var(--space-2);
 	z-index: 2;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	opacity: 0;
 	visibility: hidden;
 	transition: opacity var(--duration-slow) var(--ease-standard), visibility 0s linear var(--duration-slow);
@@ -210,7 +210,7 @@ export const imageLightboxCss = `
 :host(.xtyle-lightbox) .xtyle-dialog__close {
 	${cornerButton}
 	position: static;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 :host(.xtyle-lightbox) .xtyle-dialog__body {
 	padding: 0;

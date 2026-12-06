@@ -18,6 +18,12 @@
     const size = b.size ?? "md";
     return ["xtyle-number", size !== "md" && `xtyle-number--${size}`, b.disabled && "xtyle-number--disabled"].filter(Boolean).join(" ");
   }
+  function suffix(b) {
+    return b.suffix ? `<span class="xtyle-number__suffix" part="suffix" aria-hidden="true">${escapeHtml(b.suffix)}</span>` : "";
+  }
+  function valueText(b) {
+    return b.suffix ? ` aria-valuetext="${escapeAttr(`${b.value ?? ""} ${b.suffix}`)}"` : "";
+  }
   function inner(b) {
     const value = b.value ?? "";
     const labelText = b.label ?? null;
@@ -33,7 +39,7 @@
     const decDisabled = b.disabled || b.canDec === false ? " disabled" : "";
     const incDisabled = b.disabled || b.canInc === false ? " disabled" : "";
     const label = labelText ? `<span class="xtyle-number__label" part="label" id="${labelId}">${escapeHtml(labelText)}</span>` : "";
-    return `${label}<div class="xtyle-number__control" part="control"><button class="xtyle-number__step xtyle-number__step--dec" part="step-down" type="button" tabindex="-1" aria-label="Decrease"${decDisabled}>&#8722;</button><input class="xtyle-number__input" part="input" type="text" inputmode="decimal" role="spinbutton" autocomplete="off" spellcheck="false" value="${escapeAttr(value)}"${placeholderAttr}${nameAttr}${minAttr}${maxAttr} aria-valuenow="${escapeAttr(value)}"${disabledAttr} /><button class="xtyle-number__step xtyle-number__step--inc" part="step-up" type="button" tabindex="-1" aria-label="Increase"${incDisabled}>&#43;</button></div>`;
+    return `${label}<div class="xtyle-number__control" part="control"><button class="xtyle-number__step xtyle-number__step--dec" part="step-down" type="button" tabindex="-1" aria-label="Decrease"${decDisabled}>&#8722;</button><input class="xtyle-number__input" part="input" type="text" inputmode="decimal" role="spinbutton" autocomplete="off" spellcheck="false" value="${escapeAttr(value)}"${placeholderAttr}${nameAttr}${minAttr}${maxAttr} aria-valuenow="${escapeAttr(value)}"${valueText(b)}${disabledAttr} />` + suffix(b) + `<button class="xtyle-number__step xtyle-number__step--inc" part="step-up" type="button" tabindex="-1" aria-label="Increase"${incDisabled}>&#43;</button></div>`;
   }
   hooks.fragment.mount("number-input", (bindings, ops) => {
     ops.setAttr(".xtyle-number", "class", numberClass(bindings));
@@ -44,6 +50,10 @@
     const value = bindings.value ?? "";
     ops.setAttr(".xtyle-number__input", "value", value);
     ops.setAttr(".xtyle-number__input", "aria-valuenow", value);
+    if (bindings.suffix) {
+      ops.setAttr(".xtyle-number__input", "aria-valuetext", `${value} ${bindings.suffix}`);
+      ops.setText(".xtyle-number__suffix", bindings.suffix);
+    }
   });
   xript.exports.register("dec", (payload) => {
     const e = payload;

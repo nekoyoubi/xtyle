@@ -41,6 +41,7 @@ const asFraction = (raw: string | null | undefined, fallback: number): number =>
 };
 
 export class XtyleReveal extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}

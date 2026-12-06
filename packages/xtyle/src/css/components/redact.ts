@@ -40,7 +40,7 @@ export const redactCss = `
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: opacity var(--duration-base) var(--ease-standard);
 }
 .xtyle-redact--block:not(.xtyle-redact--revealed) .xtyle-redact__cover {
@@ -58,7 +58,7 @@ export const redactCss = `
 	opacity: 0;
 }
 .xtyle-redact--reveal-never .xtyle-redact__cover {
-	cursor: default;
+	cursor: var(--cursor-default, default);
 	pointer-events: none;
 }
 .xtyle-redact__cover:focus-visible {

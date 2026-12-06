@@ -3,7 +3,7 @@ import { listEffects } from "@xtyle/core";
 export interface EffectDemo {
 	spec: string;
 	stage: "plain" | "stripes" | "dark";
-	body: "mark" | "panel" | "swatches" | "glass";
+	body: "mark" | "panel" | "card" | "swatches" | "glass";
 	clip?: boolean;
 	arm?: boolean;
 	fire?: boolean;
@@ -14,7 +14,9 @@ export const BLURB: Record<string, string> = {
 	glow: "a halo, the accent bloom",
 	throb: "a slow pulse that drifts between the two accent hues",
 	glare: "an animated sheen that sweeps across the box, once or on a repeat",
-	holo: "an iridescent foil that drifts through the named hues",
+	holo: "an iridescent foil that drifts through the named hues, or a palette of its own",
+	glimmer: "points of light twinkling across the box; stacks with holo and glare",
+	fade: "hover the tile: it fades in while its condition holds and back out, from wherever it had got to",
 	lift: "a small rise with a shadow under it",
 	tint: "a color wash over the surface",
 	frost: "a backdrop blur and saturation bump",
@@ -33,6 +35,8 @@ export const DEMOS: Record<string, EffectDemo> = {
 	throb: { spec: "throb?rate:5s,colors:[accent,accent-2],spread:20", stage: "dark", body: "mark" },
 	glare: { spec: "glare@hover?angle:105,rate:900ms", stage: "plain", body: "panel", clip: true },
 	holo: { spec: "holo glare?repeat:infinite,rest:2,width:5%", stage: "plain", body: "panel", clip: true },
+	glimmer: { spec: "glimmer?size:12 holo?colors:[accent,info,accent-2] glare?repeat:infinite,rest:2,width:5%", stage: "plain", body: "card", clip: true },
+	fade: { spec: "fade@hover?rate:0.6", stage: "plain", body: "panel" },
 	lift: { spec: "lift@hover?distance:7", stage: "plain", body: "panel" },
 	tint: { spec: "tint@hover?amount:55,color:accent", stage: "plain", body: "panel" },
 	frost: { spec: "frost@hover?blur:7,saturation:90", stage: "stripes", body: "glass" },

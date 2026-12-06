@@ -14,8 +14,8 @@ import { manifest } from "../src/elements/fragments/date-picker/source.generated
  */
 const brutalistMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-date-picker-brutalist",
 		version: "0.0.1",
 		title: "test-date-picker-brutalist",
@@ -29,9 +29,9 @@ const brutalistMod = {
 					format: "application/x-xtyle+html",
 					source: "date-picker.html",
 					handlers: [
-						{ selector: ".xtyle-datepicker__input", on: "change", handler: "commit" },
-						{ selector: ".xtyle-datepicker__input", on: "keydown", handler: "inputKeydown" },
-						{ selector: ".xtyle-datepicker__time-option", on: "click", handler: "pickTime" },
+						{ selector: ".xtyle-datepicker__input", on: "change", handler: "date-picker__commit" },
+						{ selector: ".xtyle-datepicker__input", on: "keydown", handler: "date-picker__inputKeydown" },
+						{ selector: ".xtyle-datepicker__time-option", on: "click", handler: "date-picker__pickTime" },
 					],
 				},
 			],

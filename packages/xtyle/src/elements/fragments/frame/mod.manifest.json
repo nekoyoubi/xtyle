@@ -1,0 +1,35 @@
+{
+	"$schema": "https://xript.dev/schema/mod-manifest/v0.11.json",
+	"xript": "0.11",
+	"name": "xtyle-frame-default",
+	"version": "0.0.1",
+	"title": "Xtyle Frame (default)",
+	"description": "The built-in fill for the xtyle Frame component: the mod-zero markup every app inherits and may override, painting the drawing its kind made for the measured box.",
+	"capabilities": ["xtyle.component.frame"],
+	"entry": { "script": "mod.js", "format": "script" },
+	"fills": {
+		"component.frame": [
+			{
+				"id": "frame",
+				"format": "application/x-xtyle+html",
+				"source": "frame.html",
+				"meta": {
+					"tokens": [
+						"--fg-0",
+						"--fg-1",
+						"--font-sans",
+						"--font-display",
+						"--text-xs",
+						"--weight-semibold",
+						"--leading-tight",
+						"--accent",
+						"--accent-fg",
+						"--space-2",
+						"--space-3",
+						"--space-6"
+					]
+				}
+			}
+		]
+	}
+}

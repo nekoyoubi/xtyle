@@ -2,6 +2,7 @@
 import { checkAuthoring } from "./internal/diagnose.js";
 import { resolveTone, SIZES, resolveVocab } from "@xtyle/core";
 import { normalizeSegments } from "@xtyle/core/markup";
+import type { Segment } from "@xtyle/core/markup";
 import { renderFragmentLight } from "@xtyle/core/elements/ssr";
 
 import type { FullTone as Tone } from "@xtyle/core";
@@ -9,12 +10,20 @@ type Size = (typeof SIZES)[number];
 
 interface Props {
 	value?: string;
-	options?: string | ReadonlyArray<string | { value: string; label?: string; disabled?: boolean; badge?: string; title?: string }>;
+	options?: string | ReadonlyArray<string | (Omit<Segment, "label" | "slot"> & { label?: string })>;
 	disabled?: boolean;
 	/** Set false to keep the control out of sequential focus navigation. */
 	focusable?: boolean;
 	/** Mark this as the one an app-owned keyboard cursor rests on: draws the focus ring without moving focus. */
 	cursor?: boolean;
+	/** `row` (default) shows every option; `cycle` shows the chosen one between prev/next steps with a dot per option. */
+	variant?: "row" | "cycle";
+	/** In the `cycle` variant, the pad whose art the steps draw their glyphs in. */
+	device?: string;
+	/** The pad control that steps back, drawn on the prev step (`bumper-left`). */
+	prevGlyph?: string;
+	/** The pad control that steps on, drawn on the next step (`bumper-right`). */
+	nextGlyph?: string;
 	size?: Size;
 	tone?: Tone;
 	label?: string;
@@ -33,6 +42,10 @@ const {
 	disabled = false,
 	focusable,
 	cursor = false,
+	variant = "row",
+	device,
+	prevGlyph,
+	nextGlyph,
 	size: sizeInput,
 	tone: toneInput,
 	label,
@@ -59,6 +72,10 @@ const bindings = {
 	disabled,
 	focusable: focusable ?? true,
 	cursor,
+	variant,
+	device: device ?? null,
+	prevGlyph: prevGlyph ?? null,
+	nextGlyph: nextGlyph ?? null,
 	size,
 	tone,
 	label: label ?? null,
@@ -75,6 +92,10 @@ const light = useSlotted ? "" : await renderFragmentLight("segmented", bindings)
 		disabled={disabled || undefined}
 		focusable={focusable === false ? "false" : undefined}
 		cursor={cursor || undefined}
+		variant={variant === "row" ? undefined : variant}
+		device={device}
+		prev-glyph={prevGlyph}
+		next-glyph={nextGlyph}
 		size={size}
 		tone={tone}
 		label={label}
@@ -93,6 +114,10 @@ const light = useSlotted ? "" : await renderFragmentLight("segmented", bindings)
 		disabled={disabled || undefined}
 		focusable={focusable === false ? "false" : undefined}
 		cursor={cursor || undefined}
+		variant={variant === "row" ? undefined : variant}
+		device={device}
+		prev-glyph={prevGlyph}
+		next-glyph={nextGlyph}
 		size={size}
 		tone={tone}
 		label={label}

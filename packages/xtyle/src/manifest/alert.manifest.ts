@@ -218,6 +218,7 @@ export const alertManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--border-normal",
 		"--border-thick",
 		"--border-thin",

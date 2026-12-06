@@ -2,14 +2,41 @@
 import { checkAuthoring } from "./internal/diagnose.js";
 import { renderFragmentLight } from "@xtyle/core/elements/ssr";
 import type { Palette } from "@xtyle/core";
+import { ratingGap, ratingUnits, ratingValueText } from "@xtyle/core/markup";
 import { bakeRatingGlyphs } from "./internal/palette.ts";
 
 interface Props {
 	value?: number;
 	max?: number;
 	size?: "sm" | "md" | "lg";
-	/** The icon to rate with: `star` (default), any functional glyph, or a mark spec (`taco--…`). */
+	/** The icon a filled unit draws: `star` (default), any functional glyph, a shape (`slant`), or a mark spec (`taco--…`). */
 	icon?: string;
+	/** The icon an empty unit draws. Defaults to the filled icon's silhouette in the track color. */
+	emptyIcon?: string;
+	/** The icon an open unit draws. Defaults to the empty icon with the `openMark` over it. */
+	openIcon?: string;
+	/** The icon a locked unit draws. Defaults to the empty icon, dimmed. */
+	lockedIcon?: string;
+	/** The icon a previewed gain draws. Defaults to the filled icon, lightened. */
+	gainIcon?: string;
+	/** The icon a previewed loss draws. Defaults to the filled icon in the danger color. */
+	lossIcon?: string;
+	/** How many units after the filled ones are available to take now. */
+	open?: number;
+	/** How many units at the end can't be reached yet. */
+	locked?: number;
+	/** A previewed change to the value: positive shows a gain, negative a loss. */
+	pending?: number;
+	/** The mark over an open unit that has no icon of its own. Defaults to `+`; empty draws none. */
+	openMark?: string;
+	/** A tone per unit, comma-separated; the last carries on (`success,success,warn`). */
+	tones?: string;
+	/** The color of an open unit's mark or icon. Defaults to `success`. */
+	openTone?: string;
+	/** Space between units: a space step (`2`, `-1` to overlap) or any CSS length. */
+	gap?: string | number;
+	/** `row` (default), `wrap`, or `ring`. */
+	layout?: "row" | "wrap" | "ring";
 	/** Read-only display (fixed, fractional). Omit for an interactive slider (focusable, click / keys). */
 	readonly?: boolean;
 	/** Snap interactive input to half steps. */
@@ -23,8 +50,8 @@ interface Props {
 	/** Accessible label. */
 	label?: string;
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it.
-	 * The glyph row and its clipped fill are baked, so a static rating reads correctly; only the
-	 * pointer and keyboard input are lost, which is what `readonly` already opts out of. */
+	 * Every unit is baked, so a static rating reads correctly; only the pointer and keyboard input are
+	 * lost, which is what `readonly` already opts out of. */
 	static?: boolean;
 	class?: string;
 	/** Any other attribute (`id`, `title`, `data-*`, …) passes through to the element. */
@@ -36,6 +63,19 @@ const {
 	max = 5,
 	size,
 	icon = "star",
+	emptyIcon,
+	openIcon,
+	lockedIcon,
+	gainIcon,
+	lossIcon,
+	open = 0,
+	locked = 0,
+	pending = 0,
+	openMark,
+	tones,
+	openTone,
+	gap,
+	layout = "row",
 	readonly = false,
 	allowHalf = false,
 	colors,
@@ -49,22 +89,29 @@ const {
 await checkAuthoring("rating", Astro.props);
 
 const clamped = Math.min(Math.max(value, 0), max);
-const { empty, filled } = await bakeRatingGlyphs(icon, (colors as Palette) ?? "accents");
+const glyphs = await bakeRatingGlyphs({ icon, emptyIcon, openIcon, lockedIcon, gainIcon, lossIcon }, (colors as Palette) ?? "accents");
+const unitTones = tones ? tones.split(",").map((entry) => entry.trim() || null) : [];
 const light = await renderFragmentLight("rating", {
-	max,
-	value: clamped,
-	icon,
-	emptyIcon: empty,
-	filledIcon: filled,
-	readonly,
-	allowHalf,
+	units: ratingUnits({ value: clamped, max, open, locked, pending, tones: unitTones }),
+	glyphs,
+	openMark: openMark ?? "+",
+	layout,
 	size: size ?? "md",
 });
 
 // INFO: a zero-JS form still has to post the value, so the server writes the hidden input the element
 // would otherwise append on upgrade
 const mirror = name && !readonly ? `<input type="hidden" name="${name}" value="${clamped}">` : "";
-const accessibleName = label ?? `${clamped} out of ${max} stars`;
+const valueText = ratingValueText(clamped, max, open);
+const accessibleName = label ?? valueText;
+const gapValue = ratingGap(gap === undefined ? null : String(gap), icon);
+const hostStyle = [
+	tone && `--rating-fill: var(--${tone})`,
+	openTone && `--rating-open: var(--${openTone})`,
+	gapValue && `--xtyle-rating-gap: ${gapValue}`,
+]
+	.filter(Boolean)
+	.join("; ");
 ---
 
 <xtyle-rating
@@ -72,6 +119,19 @@ const accessibleName = label ?? `${clamped} out of ${max} stars`;
 	max={max}
 	size={size}
 	icon={icon}
+	empty-icon={emptyIcon}
+	open-icon={openIcon}
+	locked-icon={lockedIcon}
+	gain-icon={gainIcon}
+	loss-icon={lossIcon}
+	open={open || undefined}
+	locked={locked || undefined}
+	pending={pending || undefined}
+	open-mark={openMark}
+	tones={tones}
+	open-tone={openTone}
+	gap={gap}
+	layout={layout === "row" ? undefined : layout}
 	colors={colors}
 	tone={tone}
 	name={name}
@@ -84,9 +144,9 @@ const accessibleName = label ?? `${clamped} out of ${max} stars`;
 	aria-valuemin={readonly ? undefined : 0}
 	aria-valuemax={readonly ? undefined : max}
 	aria-valuenow={readonly ? undefined : clamped}
-	aria-valuetext={readonly ? undefined : `${clamped} out of ${max}`}
-	style={tone ? `--rating-fill: var(--${tone})` : undefined}
-	class:list={["xtyle-rating", size === "sm" && "xtyle-rating--sm", size === "lg" && "xtyle-rating--lg", !readonly && "xtyle-rating--interactive", extra]}
+	aria-valuetext={readonly ? undefined : valueText}
+	style={hostStyle || undefined}
+	class:list={["xtyle-rating", size === "sm" && "xtyle-rating--sm", size === "lg" && "xtyle-rating--lg", layout === "wrap" && "xtyle-rating--wrap", layout === "ring" && "xtyle-rating--ring", !readonly && "xtyle-rating--interactive", extra]}
 	set:html={light + mirror}
 	{...rest}
 />

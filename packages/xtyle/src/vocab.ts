@@ -199,6 +199,12 @@ export function resolveOptionalTone<T extends string>(
 
 /** The shared size scale. */
 export const SIZES = ["sm", "md", "lg"] as const;
+
+/** How a `Segmented` lays out its choices: every option in a row, or only the chosen one between prev/next steps with a dot per option. */
+export const SEGMENTED_VARIANTS = ["row", "cycle"] as const;
+
+/** How a `Rating` arranges its units: one line, wrapping lines, or a ring around a center. */
+export const RATING_LAYOUTS = ["row", "wrap", "ring"] as const;
 export type Size = (typeof SIZES)[number];
 
 /** The button's variant set. */
@@ -281,7 +287,9 @@ export const CARD_DEPTH_STRENGTHS = ["sm", "md", "lg"] as const;
 
 export const BUTTON_SIZES = ["xs", "sm", "md", "lg"] as const;
 
-export const COMBOBOX_FILTERS = ["contains", "starts", "none"] as const;
+export const FRAME_PADDINGS = ["auto", "none"] as const;
+
+export const COMBOBOX_FILTERS =["contains", "starts", "none"] as const;
 
 export const DIALOG_SIZES = ["sm", "md", "lg", "xl", "full"] as const;
 
@@ -302,6 +310,44 @@ export const IMAGE_FITS = ["cover", "contain"] as const;
 export const IMAGE_RADII = ["none", "sm", "md", "lg"] as const;
 
 export const KBD_SIZES = ["sm", "md", "lg"] as const;
+
+/** Which device's art a `Kbd` draws a gamepad `glyph` in. `keyboard` draws the key cap text instead. */
+export const KBD_DEVICES = ["keyboard", "xbox", "playstation", "generic"] as const;
+
+/** The device-neutral gamepad controls a `Kbd` can draw; the `device` decides the art. */
+export const KBD_GLYPHS = [
+	"face-south",
+	"face-east",
+	"face-west",
+	"face-north",
+	"bumper-left",
+	"bumper-right",
+	"trigger-left",
+	"trigger-right",
+	"dpad-up",
+	"dpad-down",
+	"dpad-left",
+	"dpad-right",
+	"stick-left",
+	"stick-right",
+	"stick-left-up",
+	"stick-left-down",
+	"stick-left-left",
+	"stick-left-right",
+	"stick-right-up",
+	"stick-right-down",
+	"stick-right-left",
+	"stick-right-right",
+	"start",
+	"select",
+	"home",
+] as const;
+
+/** Where a `HintBar` sets its entries along the strip: packed to the start, centered, packed to the end, or spread edge to edge. */
+export const HINT_BAR_JUSTIFIES = ["start", "center", "end", "between"] as const;
+
+/** The action keys a `Keyboard` knows by id: Shift turns letters over, Space and Back type and erase, Clear empties the text, Done submits it. */
+export const KEYBOARD_ACTIONS = ["shift", "space", "back", "clear", "done"] as const;
 
 export const NUMBER_FORMATS = ["decimal", "percent", "currency", "compact", "unit"] as const;
 export const NUMBER_CURRENCY_DISPLAYS = ["symbol", "narrowSymbol", "code", "name"] as const;
@@ -375,6 +421,7 @@ export const TEXT_TAGS = ["p", "span"] as const;
 export const TEXT_SIZES = ["xs", "sm", "body", "lg"] as const;
 export const TEXT_WEIGHTS = ["normal", "medium", "semibold", "bold"] as const;
 export const TEXT_LEADINGS = ["tight", "snug", "loose"] as const;
+export const TEXT_FITS = ["none", "shrink"] as const;
 
 export const TEXTAREA_RESIZES = ["none", "vertical", "horizontal", "both"] as const;
 

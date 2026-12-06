@@ -7,12 +7,13 @@ import {
 	type RadioGroupMarkupProps,
 } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, forwardAccessibleName, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, forwardAccessibleName, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/radio/source.generated.js";
 import { resolveTone, resolveVocab, SIZES, ORIENTATIONS } from "../vocab.js";
 import { flowKey } from "./flow-key.js";
 
 export class XtyleRadio extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -105,10 +106,6 @@ export class XtyleRadio extends XtyleElement {
 		if (control) control.tabIndex = value;
 	}
 
-	override focus(): void {
-		this.control?.focus();
-	}
-
 	override connectedCallback(): void {
 		super.connectedCallback();
 		this.addEventListener("click", this.onHostClick);
@@ -179,6 +176,7 @@ export class XtyleRadio extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		const hasLabel =
 			this.getAttribute("label") || this.getAttribute("labelledby") || this.textContent?.trim();
 		if (!hasLabel && !hasHostName(this)) {
@@ -227,6 +225,7 @@ export class XtyleRadio extends XtyleElement {
 }
 
 export class XtyleRadioGroup extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	static get observedAttributes(): string[] {
 		return ["orientation", "label", "labelledby", "disabled", ...NAME_ATTRIBUTES];
 	}

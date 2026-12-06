@@ -44,6 +44,10 @@
 		/** How a `circular` arc ends: `butt` stops exactly at the value, `round` caps it. Defaults to `butt`
 		 * on a `meter` and `round` otherwise. */
 		linecap?: "butt" | "round";
+		/** A second span on the same range as `value`: above it, a pending amount; below it, the part that would be lost. */
+		secondary?: number;
+		/** The second span's tone. Defaults to a quieter form of `tone` for a gain and `danger` for a loss. */
+		secondaryTone?: string;
 		/** The visible caption above the bar, distinct from `ariaLabel`, which renders nothing. Setting it
 		 * alone also names the control, so the string is written once. */
 		label?: string;
@@ -89,6 +93,8 @@
 		track = true,
 		thickness,
 		linecap,
+		secondary,
+		secondaryTone,
 		label,
 		reading,
 		note,
@@ -124,6 +130,8 @@
 	track={track === true ? undefined : track === false ? "none" : track}
 	thickness={thickness ?? undefined}
 	{linecap}
+	{secondary}
+	secondary-tone={secondaryTone}
 	label={label ?? undefined}
 	reading={reading ?? undefined}
 	note={note ?? undefined}

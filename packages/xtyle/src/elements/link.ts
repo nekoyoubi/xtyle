@@ -7,6 +7,7 @@ import { resolveVocab, LINK_VARIANTS } from "../vocab.js";
 export type { LinkVariant };
 
 export class XtyleLink extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	private fragment = new FragmentHost(this.root, manifest, fragmentSources, "link", {
 		applyIntent: () => {},
 	});

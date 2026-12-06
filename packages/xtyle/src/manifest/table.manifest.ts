@@ -299,6 +299,26 @@ export const tableManifest: ComponentManifest = {
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
+			name: "columns",
+			type: "(string | { label: string; key?: string; sortable?: boolean; align?: \"start\" | \"center\" | \"end\"; sort?: \"ascending\" | \"descending\" })[]",
+			description:
+				"Builds the table from data instead of an authored `<table>`, for a tree of typed nodes with no bare HTML. Each column is a header label, or that with a `key` (naming it for row objects and the `sort` event), `sortable`, an `align`, and its current `sort`. A JSON attribute or the property. Authored `<table>` children win when both are present.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "rows",
+			type: "(Array<string | number> | { cells: Array<string | number>; tone?: string; value?: string } | Record<string, string | number>)[]",
+			description:
+				"The rows of a table built from data: cells in column order, that with a row `tone` (`data-tone`) and `value` (`data-value`, the selection key), or an object keyed by each column's `key`. Every value is escaped.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "caption",
+			type: "string",
+			description: "The caption of a table built from data, which also names it.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
 			name: "selection",
 			type: '"none" | "single" | "multi" | "range"',
 			default: "none",
@@ -333,7 +353,8 @@ export const tableManifest: ComponentManifest = {
 		},
 	],
 	events: [
-		{ name: "change", detail: "{ value, selected }", description: "The selection changed: `value` is the row just acted on, `selected` the full set of selected keys.", bindings: ["html", "svelte", "astro"] },
+		{ name: "change", detail: "{ value, values, index }", description: "The selection changed: `value` is the row just acted on, `values` the full set of selected keys, `index` the row's position in the body.", bindings: ["html", "svelte", "astro"] },
+		{ name: "sort", detail: "{ column, key?, ascending }", description: "A sortable header was pressed, by pointer or Enter/Space: `column` is its index, `key` its `data-key` when it has one, and `ascending` the direction asked for (true unless the header already reads `aria-sort=\"ascending\"`). Sorting the rows and moving `aria-sort` stay yours.", bindings: ["html", "svelte", "astro"] },
 	],
 	variants: [
 		{
@@ -416,6 +437,7 @@ export const tableManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--radius-lg",
 		"--font-sans",
 		"--text-body",

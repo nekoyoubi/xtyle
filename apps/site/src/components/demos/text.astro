@@ -11,6 +11,10 @@ const tones = ["default", "muted", "subtle", "accent"] as const;
 const colorTones = ["accent", "neutral", "danger", "success", "warn", "info", "green", "purple", "pink"] as const;
 const leadings = ["tight", "snug", "loose"] as const;
 
+const fitNames = ["Ember", "Warden of the Pass", "An Unusually Long Card Name for a Frame This Small"];
+const longName = "Warden of the Northern Pass and the Long Road";
+const fallbackNames = ["Warden of the North", "Warden"];
+
 const sample =
 	"A theme is a full invocation of an algorithm — a finished, shareable design resting on a durable engine.";
 ---
@@ -78,6 +82,69 @@ const sample =
 	</Card>
 
 	<Card>
+		<Heading slot="header" level={3} size="sm">Shrink to fit a frame</Heading>
+		<Stack gap={3}>
+			<Text size="sm" tone="muted">
+				<code>fit="shrink"</code> steps the size down until the text fits its parent's box, never below
+				<code>fitMin</code>. Every frame below is the same size; the longer names come down to fit it.
+			</Text>
+			<Cluster gap={3}>
+				{fitNames.map((name) => (
+					<div class="text-demo__frame">
+						<Text size="lg" weight="semibold" leading="tight" fit="shrink" fitMin={0.5}>{name}</Text>
+					</div>
+				))}
+			</Cluster>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Fallbacks, a shrinking box, and crowded</Heading>
+		<Stack gap={3}>
+			<Text size="sm" tone="muted">
+				Once the text is at <code>fitMin</code>, each of <code>fitFallbacks</code> is tried in order, then
+				the box shrinks to <code>fitWithinMin</code> with everything in it, and <code>crowded</code> fires if
+				nothing fits.
+			</Text>
+			<Cluster gap={3} align="start">
+				<Stack gap={1}>
+					<div class="text-demo__frame">
+						<Text size="lg" weight="semibold" leading="tight" fit="shrink" fitMin={0.75} fitFallbacks={fallbackNames}>
+							{longName}
+						</Text>
+					</div>
+					<Text size="xs" tone="subtle" mono>fallbacks</Text>
+				</Stack>
+				<Stack gap={1}>
+					<div class="text-demo__card">
+						<Text size="lg" weight="semibold" leading="tight" fit="shrink" fitMin={0.75} fitWithin=".text-demo__card" fitWithinMin={0.7}>
+							{longName}
+						</Text>
+						<Text size="xs" tone="muted">Level 12 · Ranger</Text>
+					</div>
+					<Text size="xs" tone="subtle" mono>shrinking box</Text>
+				</Stack>
+				<Stack gap={1}>
+					<div class="text-demo__frame" id="text-demo-crowded">
+						<Text size="lg" weight="semibold" leading="tight" fit="shrink" fitMin={0.75} id="text-demo-crowded-name">
+							{longName}
+						</Text>
+					</div>
+					<Text size="xs" tone="subtle" mono id="text-demo-crowded-readout">crowded: no</Text>
+				</Stack>
+			</Cluster>
+		</Stack>
+		<script is:inline>
+			const crowdedName = document.getElementById("text-demo-crowded-name");
+			const crowdedReadout = document.getElementById("text-demo-crowded-readout");
+			crowdedName?.addEventListener("crowded", (event) => {
+				document.getElementById("text-demo-crowded")?.setAttribute("data-crowded", "");
+				if (crowdedReadout) crowdedReadout.textContent = `crowded: at ${event.detail.scale}`;
+			});
+		</script>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Inline spans in flow</Heading>
 		<Text>
 			Render <Text as="span" weight="semibold">emphasis</Text>, a
@@ -87,3 +154,30 @@ const sample =
 		</Text>
 	</Card>
 </Stack>
+
+<style>
+	.text-demo__frame {
+		inline-size: 8rem;
+		block-size: 2.75rem;
+		padding: var(--space-1) var(--space-2);
+		overflow: hidden;
+		border: var(--border-thin) solid var(--line);
+		border-radius: var(--radius-sm);
+		background: var(--bg-1);
+	}
+	.text-demo__card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		inline-size: 8rem;
+		block-size: 4.5rem;
+		padding: var(--space-1) var(--space-2);
+		overflow: hidden;
+		border: var(--border-thin) solid var(--line);
+		border-radius: var(--radius-sm);
+		background: var(--bg-1);
+	}
+	.text-demo__frame[data-crowded] {
+		border-color: var(--danger);
+	}
+</style>

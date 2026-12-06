@@ -1,6 +1,6 @@
 {
 	"name": "xtyle-workspace",
-	"version": "0.13.0",
+	"version": "0.14.0",
 	"private": true,
 	"type": "module",
 	"workspaces": [
@@ -14,9 +14,10 @@
 		"build:mods": "node scripts/build-mods.mjs",
 		"build:packs": "node scripts/build-packs.mjs",
 		"check:mods": "node scripts/check-mods-fresh.mjs",
+		"check:fragments": "node scripts/check-fragments-fresh.mjs",
 		"check:packaging": "node scripts/check-packaged-resolution.mjs",
 		"audit:css": "node scripts/audit-css.mjs",
-		"pretest": "node scripts/check-mods-fresh.mjs && node scripts/check-mod-types.mjs && node scripts/audit-comments.mjs",
+		"pretest": "node scripts/check-fragments-fresh.mjs && node scripts/check-mods-fresh.mjs && node scripts/check-mod-types.mjs && node scripts/audit-comments.mjs",
 		"test": "npm run test --workspaces --if-present",
 		"test:visual": "npm run test -w tests/visual",
 		"test:visual:update": "npm run test:update -w tests/visual",

@@ -56,6 +56,12 @@ import { Button, Dialog } from "@xtyle/astro";
 	document.getElementById("cancel-confirm")?.addEventListener("click", () => dialog?.close());
 </script>`;
 
+const frameHtmlExample = "<xtyle-dialog id=\"expedition\" frame=\"hud\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t<xtyle-button slot=\"footer\" data-close>Set out</xtyle-button>\n</xtyle-dialog>";
+
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Dialog, Button } from \"@xtyle/svelte\";\n\tlet open = $state(false);\n</script>\n\n<Dialog bind:open frame=\"hud\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t{#snippet footer()}<Button onclick={() => (open = false)}>Set out</Button>{/snippet}\n</Dialog>";
+
+const frameAstroExample = "---\nimport Dialog from \"@xtyle/astro/Dialog.astro\";\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Dialog id=\"expedition\" frame=\"hud\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t<Button slot=\"footer\" data-close>Set out</Button>\n</Dialog>";
+
 export const dialogManifest: ComponentManifest = {
 	id: "dialog",
 	name: "Dialog",
@@ -68,7 +74,7 @@ export const dialogManifest: ComponentManifest = {
 		"Dialog is a centered modal that wraps the platform `<dialog>` element, so the native modal machinery (the top-layer scrim, the focus trap, focus restore on close, `Escape` to dismiss, and the `role`/`aria-modal` semantics) all comes from the browser rather than re-implemented JavaScript. Open and close it imperatively with `showModal()` / `close()` (or the reactive `open` prop in the framework wrappers). It lays out a header, a scrolling body, and a footer via named slots, and ships a close button by default. The header is wired to the dialog with `aria-labelledby` whenever a `heading` (or explicit `labelledby`) is supplied; a dialog that brings its own `header` slot instead names itself with `label`, since `aria-labelledby` cannot reach a slotted title across the shadow boundary. Five sizes (sm, md, lg, xl, full) cap its width while it stays responsive on small screens; `xl` (64rem) and `full` cover editor-class content, and the inner panel is exposed as `::part(dialog)` so a consumer can size or style it to an exact width directly.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["body", "close", "dialog", "footer", "header"],
+	exposedParts: ["body", "close", "dialog", "footer", "frame", "header"],
 	anatomy: [
 		{
 			name: "dialog",
@@ -131,6 +137,22 @@ export const dialogManifest: ComponentManifest = {
 		},
 	],
 	props: [
+		{
+			name: "frame",
+			type: "string",
+			description:
+				"A theme frame to wear, by name (`frame=\"hud\"`). A `slice` frame is drawn as `border-image` over the dialog by the theme's skin; a procedural kind (`titled`, `plate`, `brackets`, or one a mod registered) is drawn for the dialog's box, padding the content clear of it, and a `titled` frame sets the `heading` in its tab. Left out, the dialog wears whatever frame the theme targets at `dialog`.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "framePadding",
+			type: "\"auto\" | \"none\"",
+			default: "auto",
+			description:
+				"How a procedural frame pads the dialog. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter, plus the tab strip for a `titled` frame). `none` draws the frame and leaves the header, body, and footer their own padding. To correct the result, set `--xtyle-dialog-frame-padding` to any `padding` value on the dialog or an ancestor; it replaces the frame's padding outright.",
+			bindings: ["html", "svelte", "astro"],
+			options: ["auto", "none"],
+		},
 		{
 			name: "open",
 			type: "boolean",
@@ -250,6 +272,8 @@ export const dialogManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
+		"--text-xs",
 		"--font-sans",
 		"--text-body",
 		"--text-lg",
@@ -282,7 +306,7 @@ export const dialogManifest: ComponentManifest = {
 		"--state-press",
 	],
 	composition: [
-		"While open, the host relocates to `document.body` — a modal `<dialog>` anchors to the nearest ancestor that establishes a containing block, so one declared inside a transformed or filtered panel would center on that panel rather than the viewport. The consequence is that it stops being a descendant of whatever declared it, precisely while it is visible: a `bind:this` container query and a framework-scoped selector both go dead on open and come back on close. Reach it by `id` (`document.getElementById`, `:global(#that-id)`), which survives the move.",
+		"It opens where it was declared. A modal `<dialog>` sits in the top layer, which already escapes a transformed, filtered, or clipped ancestor and centers on the viewport, so the host never moves: tokens a theme applied to a subtree, a stylesheet scoped by a container selector, and a shadow root's adopted sheets all keep reaching it while it is open.",
 		"An inherited property an app sets document-wide (`cursor`, `font-family`) reaches this component's internals only through its light-DOM host, so set it on the host rather than on the rendered `dialog`. A document-level rule cannot cross the shadow boundary, which is why an app that hides the OS cursor gets a cursorless overlay until the declaration moves onto the element itself.",
 		"Pair the footer with Button for the action row; wire a ghost neutral Cancel to `close()` and the primary action to its handler.",
 		"Use `heading` for the common titled case; drop in a `header` slot when the title needs an icon, badge, or subtitle.",
@@ -304,6 +328,12 @@ export const dialogManifest: ComponentManifest = {
 			title: "Confirmation dialog",
 			description: "A titled modal with a body message and a Cancel / Delete action row in the footer.",
 			source: { html: htmlExample, svelte: svelteExample, astro: astroExample },
+		},
+		{
+			id: "frame",
+			title: "Wearing a theme frame",
+			description: "With a theme whose `frames` hold a `titled` frame named `hud`, the dialog draws it for its own box and sets its heading in the tab.",
+			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
 		},
 	],
 };

@@ -18,15 +18,15 @@ export const textCss = `
 .xtyle-text {
 	margin: 0;
 	font-family: var(--font-sans);
-	font-size: var(--text-body);
+	font-size: calc(var(--text-body) * var(--xtyle-fit, 1));
 	font-weight: var(--weight-normal);
 	line-height: var(--leading-normal);
 	color: var(--fg-0);
 }
-.xtyle-text--xs { font-size: var(--text-xs); }
-.xtyle-text--sm { font-size: var(--text-sm); }
-.xtyle-text--body { font-size: var(--text-body); }
-.xtyle-text--lg { font-size: var(--text-lg); }
+.xtyle-text--xs { font-size: calc(var(--text-xs) * var(--xtyle-fit, 1)); }
+.xtyle-text--sm { font-size: calc(var(--text-sm) * var(--xtyle-fit, 1)); }
+.xtyle-text--body { font-size: calc(var(--text-body) * var(--xtyle-fit, 1)); }
+.xtyle-text--lg { font-size: calc(var(--text-lg) * var(--xtyle-fit, 1)); }
 .xtyle-text--normal { font-weight: var(--weight-normal); }
 .xtyle-text--medium { font-weight: var(--weight-medium); }
 .xtyle-text--semibold { font-weight: var(--weight-semibold); }

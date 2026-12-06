@@ -1,4 +1,4 @@
-import { initXript, type HardLimits, type HostNamespace, type XriptFactory, type XriptRuntime } from "@xriptjs/runtime";
+import type { HardLimits, HostNamespace, XriptFactory, XriptRuntime } from "@xriptjs/runtime";
 import hostManifest from "../../manifest.json" with { type: "json" };
 import { authoringPrelude } from "./authoring-prelude.generated.js";
 import { createCuti } from "../cuti.js";
@@ -213,7 +213,7 @@ export interface LoadAuthoredOptions extends LoadAlgorithmOptions {
  *  authoring helpers register, gated by the same `color-math` capability the blessed mods use. */
 function authoredManifest(name: string): unknown {
 	return {
-		xript: "0.8",
+		xript: "0.11",
 		name,
 		version: "0.0.0",
 		capabilities: ["color-math"],
@@ -249,7 +249,10 @@ export function loadAuthoredAlgorithm(
 let factoryPromise: Promise<XriptFactory> | undefined;
 
 function factory(): Promise<XriptFactory> {
-	if (!factoryPromise) factoryPromise = initXript(sandboxInitOptions());
+	if (!factoryPromise) {
+		const options = sandboxInitOptions();
+		factoryPromise = import("@xriptjs/runtime").then(({ initXript }) => initXript(options));
+	}
 	return factoryPromise;
 }
 
@@ -284,6 +287,7 @@ export async function loadAlgorithm(
 		hostBindings: { log: () => undefined, cuti: createCuti() as unknown as HostNamespace },
 		capabilities: ["color-math"],
 		strictBindings: true,
+		exportRefs: "throw",
 		console,
 		hardLimits: { timeout_ms: timeoutMs, memory_mb: HOST_LIMITS.memory_mb ?? 16, max_stack_depth: HOST_LIMITS.max_stack_depth ?? 128 },
 	});

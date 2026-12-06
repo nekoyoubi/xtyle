@@ -1,0 +1,144 @@
+---
+import Keyboard from "@xtyle/astro/Keyboard.astro";
+import HintBar from "@xtyle/astro/HintBar.astro";
+import Card from "@xtyle/astro/Card.astro";
+import Button from "@xtyle/astro/Button.astro";
+import Stack from "@xtyle/astro/Stack.astro";
+import Cluster from "@xtyle/astro/Cluster.astro";
+import Heading from "@xtyle/astro/Heading.astro";
+import Text from "@xtyle/astro/Text.astro";
+import type { HintBarHint } from "@xtyle/core";
+
+const prompts: HintBarHint[] = [
+	{ label: "Move", keys: ["←", "↑", "↓", "→"] },
+	{ label: "Type", glyph: "face-south", keys: "Enter" },
+	{ label: "Erase", glyph: "face-east", keys: "Esc" },
+];
+---
+
+<Stack gap={6}>
+	<Card>
+		<Heading slot="header" level={3} size="sm">A name entry</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				Walk the grid with the arrow keys and press Enter to type the focused key, or type on a physical keyboard.
+				<em>Done</em> waits for three characters and the name stops at twelve. Back (or Escape) erases one character,
+				and once the readout is empty it raises <code>cancel</code>.
+			</Text>
+			<Keyboard id="keyboard-name" label="Your name" placeholder="Enter a name" minLength={3} maxLength={12} name="player" />
+			<HintBar size="sm" hints={prompts} label="Keyboard controls" />
+			<Text size="sm" tone="muted">Raised: <Text as="span" mono size="xs" id="keyboard-name-readout">(nothing yet)</Text></Text>
+			<script is:inline>
+				const nameEntry = document.getElementById("keyboard-name");
+				const nameReadout = document.getElementById("keyboard-name-readout");
+				nameEntry?.addEventListener("input", (e) => {
+					if (e.detail) nameReadout.textContent = `input, value="${e.detail.value}"`;
+				});
+				nameEntry?.addEventListener("done", (e) => {
+					nameReadout.textContent = `done, value="${e.detail.value}"`;
+				});
+				nameEntry?.addEventListener("cancel", () => {
+					nameReadout.textContent = "cancel";
+				});
+			</script>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">High-score initials</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				A letters-only <code>rows</code> set, exactly three characters, and <code>wrap</code>, so the cursor cycles off
+				one edge onto the other like an arcade cabinet's. The action row adds a key that types a dash and a
+				<code>?</code> key of the game's own, which raises <code>action</code>; this page answers it with random initials.
+			</Text>
+			<Keyboard
+				id="keyboard-initials"
+				label="Initials"
+				placeholder="AAA"
+				minLength={3}
+				maxLength={3}
+				rows={["ABCDEFG", "HIJKLMN", "OPQRSTU", "VWXYZ"]}
+				actions={["back", "-", { id: "random", label: "?" }, { id: "done", label: "OK" }]}
+				wrap
+			/>
+			<Text size="sm" tone="muted">Raised: <Text as="span" mono size="xs" id="keyboard-initials-readout">(nothing yet)</Text></Text>
+			<script is:inline>
+				const initials = document.getElementById("keyboard-initials");
+				const initialsReadout = document.getElementById("keyboard-initials-readout");
+				const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+				initials?.addEventListener("action", (e) => {
+					if (e.detail.id !== "random") return;
+					initials.value = Array.from({ length: 3 }, () => letters[Math.floor(Math.random() * letters.length)]).join("");
+					initialsReadout.textContent = `action, id="${e.detail.id}"`;
+				});
+				initials?.addEventListener("done", (e) => {
+					initialsReadout.textContent = `done, value="${e.detail.value}"`;
+				});
+			</script>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Driven by a game</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				A pad never raises DOM key events, so the game's input layer calls <code>press(key)</code> instead. With
+				<code>cursor</code> and <code>focusable=&#123;false&#125;</code> the keyboard draws its own cursor and focus stays
+				with the game; here the pad's buttons stand in for a stick and two face buttons.
+			</Text>
+			<Keyboard id="keyboard-pad" label="Save name" placeholder="Save 1" maxLength={10} cursor focusable={false} />
+			<Cluster gap={2}>
+				<Button size="sm" variant="outline" data-pad="ArrowLeft" aria-label="Left">←</Button>
+				<Button size="sm" variant="outline" data-pad="ArrowUp" aria-label="Up">↑</Button>
+				<Button size="sm" variant="outline" data-pad="ArrowDown" aria-label="Down">↓</Button>
+				<Button size="sm" variant="outline" data-pad="ArrowRight" aria-label="Right">→</Button>
+				<Button size="sm" data-pad="Enter">Accept</Button>
+				<Button size="sm" variant="ghost" data-pad="Backspace">Back</Button>
+			</Cluster>
+			<Text size="sm" tone="muted">press() answered: <Text as="span" mono size="xs" id="keyboard-pad-readout">(nothing yet)</Text></Text>
+			<script is:inline>
+				const pad = document.getElementById("keyboard-pad");
+				const padReadout = document.getElementById("keyboard-pad-readout");
+				for (const button of document.querySelectorAll("[data-pad]")) {
+					button.addEventListener("click", () => {
+						const key = button.getAttribute("data-pad");
+						padReadout.textContent = `press("${key}") → ${pad.press(key)}`;
+					});
+				}
+			</script>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">A locale's alphabet</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				A French layout in lowercase, every action relabeled, and <em>Effacer</em> (Clear) added. <em>Maj</em> (Shift)
+				turns the accented letters over too.
+			</Text>
+			<Keyboard
+				label="Nom du héros"
+				placeholder="Votre nom"
+				maxLength={16}
+				rows={["azertyuiop", "qsdfghjklm", "wxcvbnéèàç"]}
+				actions={[
+					{ id: "shift", label: "Maj" },
+					{ id: "space", label: "Espace" },
+					{ id: "clear", label: "Effacer" },
+					{ id: "back", label: "Retour" },
+					{ id: "done", label: "Valider" },
+				]}
+			/>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Sizes</Heading>
+		<Cluster gap={4} align="start">
+			<Keyboard size="sm" label="Small" value="SM" rows={["ABCDE", "FGHIJ"]} actions={["back", "done"]} />
+			<Keyboard label="Medium" value="MD" rows={["ABCDE", "FGHIJ"]} actions={["back", "done"]} />
+			<Keyboard size="lg" label="Large" value="LG" rows={["ABCDE", "FGHIJ"]} actions={["back", "done"]} />
+		</Cluster>
+	</Card>
+</Stack>

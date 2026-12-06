@@ -65,11 +65,12 @@ export const listCss = `
 	align-items: center;
 	gap: var(--space-2);
 	padding: var(--space-2) var(--space-3);
+	padding-inline-start: calc(var(--space-3) + var(--space-4) * var(--xtyle-list-indent, 0));
 	border-radius: var(--radius-sm);
 	color: var(--fg-1);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
-.xtyle-list--static .xtyle-list__item { cursor: default; }
+.xtyle-list--static .xtyle-list__item { cursor: var(--cursor-default, default); }
 .xtyle-list__item:hover { background: var(--state-hover); color: var(--fg-0); }
 .xtyle-list__item:focus-visible {
 	outline: var(--border-normal) solid var(--accent);
@@ -82,7 +83,7 @@ export const listCss = `
 }
 .xtyle-list__item[aria-disabled="true"] {
 	color: var(--fg-disabled);
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 
 .xtyle-list__group {
@@ -118,7 +119,12 @@ ${toneRules}
 .xtyle-list__check {
 	display: inline-flex;
 	flex: none;
+	justify-content: center;
+	inline-size: 1em;
 	color: var(--fg-2);
+}
+.xtyle-list--toggles.xtyle-list--vertical .xtyle-list__item:not([data-checked]) {
+	padding-inline-start: calc(var(--space-3) + var(--xtyle-list-check-gutter, 1em + var(--space-2)) + var(--space-4) * var(--xtyle-list-indent, 0));
 }
 .xtyle-list__item[data-checked="true"] .xtyle-list__check {
 	color: var(--accent);
@@ -174,6 +180,10 @@ ${toneRules}
 	line-height: 1.5;
 }
 ${badgeToneRules}
+.xtyle-list__rating {
+	display: inline-flex;
+	flex: none;
+}
 .xtyle-list__trail {
 	flex: none;
 	color: var(--fg-2);
@@ -223,7 +233,7 @@ ${variantToneRules}
 	background: transparent;
 	color: var(--fg-2);
 	font: inherit;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 }
 .xtyle-list__action:hover {
 	background: var(--state-hover);
@@ -235,7 +245,7 @@ ${variantToneRules}
 }
 .xtyle-list__action[disabled] {
 	color: var(--fg-disabled);
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 }
 
 /* The redundant non-color selection cue: a check appended to the selected item, drawn only when the

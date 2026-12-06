@@ -1,6 +1,7 @@
 ---
 import { checkAuthoring } from "./internal/diagnose.js";
 import { normalizeItems, seededSelection } from "@xtyle/core/markup";
+import type { ListItem } from "@xtyle/core/markup";
 import { renderFragmentLight } from "@xtyle/core/elements/ssr";
 import { SIZES, resolveVocab, LIST_INTERACTIONS, LIST_SELECTIONS, ORIENTATIONS } from "@xtyle/core";
 
@@ -8,28 +9,9 @@ type Size = (typeof SIZES)[number];
 type Interaction = (typeof LIST_INTERACTIONS)[number];
 type Selection = (typeof LIST_SELECTIONS)[number];
 type Orientation = (typeof ORIENTATIONS)[number];
-type Action = { id: string; label: string; icon?: string; disabled?: boolean };
-type Item = {
-	value: string;
-	label: string;
-	disabled?: boolean;
-	lead?: string;
-	trail?: string | string[];
-	description?: string;
-	badge?: string | { text: string; tone?: string } | Array<string | { text: string; tone?: string }>;
-	selected?: boolean;
-	actions?: Action[];
-	heading?: boolean;
-	checked?: boolean;
-	separator?: boolean;
-	variant?: "solid" | "outline" | "subtle";
-	trailTone?: string;
-	accelerator?: string;
-	tone?: string;
-};
 
 interface Props {
-	items?: string | ReadonlyArray<string | Item>;
+	items?: string | ReadonlyArray<string | ListItem>;
 	interaction?: Interaction;
 	selection?: Selection;
 	orientation?: Orientation;
@@ -40,6 +22,8 @@ interface Props {
 	checkedLabel?: string;
 	/** Announced after an unchecked row's label in place of `not checked`. */
 	uncheckedLabel?: string;
+	/** Announced after an unavailable row's label in place of `unavailable`. */
+	unavailableLabel?: string;
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
 	class?: string;
@@ -58,6 +42,7 @@ const {
 	"aria-label": ariaLabel,
 	checkedLabel,
 	uncheckedLabel,
+	unavailableLabel,
 	static: isStatic = false,
 	class: extra,
 	...rest
@@ -88,6 +73,7 @@ const bindings = {
 	ariaLabel: ariaLabel ?? null,
 	checkedLabel: checkedLabel ?? "checked",
 	uncheckedLabel: uncheckedLabel ?? "not checked",
+	unavailableLabel: unavailableLabel ?? "unavailable",
 	elementId,
 };
 const light = await renderFragmentLight("list", bindings);
@@ -105,6 +91,7 @@ const light = await renderFragmentLight("list", bindings);
 	aria-label={ariaLabel}
 	checked-label={checkedLabel}
 	unchecked-label={uncheckedLabel}
+	unavailable-label={unavailableLabel}
 	class={extra}
 	{...rest}
 	set:html={light}

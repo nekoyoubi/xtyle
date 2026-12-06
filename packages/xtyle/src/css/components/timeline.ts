@@ -1,3 +1,7 @@
+import { FULL_TONES } from "../../vocab.js";
+
+const dotToneRules = FULL_TONES.map((t) => `.xtyle-timeline__item[data-tone="${t}"] .xtyle-timeline__dot { background: var(--${t}); }`).join(" ");
+
 export const timelineCss = `
 .xtyle-timeline {
 	display: block;
@@ -58,4 +62,5 @@ export const timelineCss = `
 	color: var(--fg-1);
 	line-height: var(--leading-normal);
 }
+${dotToneRules}
 `.trim();

@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 
 interface OpsBuilder {
 	replaceChildren(selector: string, html: string): void;
@@ -70,7 +71,7 @@ function inner(b: RadioBindings): string {
 	return (
 		`<input part="control" class="xtyle-radio__control" type="radio"` +
 		`${nameAttr}${valueAttr}${checkedAttr}${disabledAttr}${ariaInvalid}${ariaLabel}${ariaLabelledby}${describedby} />` +
-		`<span part="indicator" class="xtyle-radio__indicator" aria-hidden="true">` +
+		`<span part="${partList("indicator", { checked: b.checked, disabled: b.disabled })}" class="xtyle-radio__indicator" aria-hidden="true">` +
 		`<span part="dot" class="xtyle-radio__dot"></span></span>` +
 		`<span class="xtyle-radio__text">` +
 		`<span part="label" class="xtyle-radio__label"><slot>${labelText}</slot></span>` +
@@ -87,6 +88,7 @@ hooks.fragment.mount("radio", (bindings, ops) => {
 hooks.fragment.update("radio", (bindings, ops) => {
 	ops.setAttr(".xtyle-radio", "class", radioClass(bindings));
 	ops.setAttr(".xtyle-radio__control", "value", bindings.value ?? "on");
+	ops.setAttr(".xtyle-radio__indicator", "part", partList("indicator", { checked: bindings.checked, disabled: bindings.disabled }));
 });
 
 xript.exports.register("select", (payload: unknown): Intent => {

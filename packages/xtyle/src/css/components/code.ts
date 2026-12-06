@@ -98,7 +98,7 @@ xtyle-code[line-numbers] .xtyle-code-line__text {
 	font-family: var(--font-sans);
 	font-size: var(--text-xs);
 	line-height: 1;
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	opacity: 0;
 	transition:
 		opacity var(--duration-fast) var(--ease-standard),

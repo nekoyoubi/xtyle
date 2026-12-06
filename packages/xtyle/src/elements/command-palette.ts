@@ -103,6 +103,7 @@ const PALETTE_INPUT_DEFAULTS: NativeInputDefaults = {
 };
 
 export class XtyleCommandPalette extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -119,7 +120,6 @@ export class XtyleCommandPalette extends XtyleElement {
 	private rendered = 0;
 	private returnFocusTo: HTMLElement | null = null;
 	private closeReason: CommandCloseReason = "api";
-	private portalMarker: Comment | null = null;
 	private wiredDialog: HTMLDialogElement | null = null;
 	private rootWired = false;
 	private docWired = false;
@@ -559,7 +559,6 @@ export class XtyleCommandPalette extends XtyleElement {
 	/** Every open starts clean: an empty query, the first command active, the caret in the input. */
 	private openDialog(dialog: HTMLDialogElement): void {
 		if (!this.returnFocusTo) this.captureReturnFocus();
-		this.portalToBody();
 		this.setQuery("");
 		this.activeValue = "";
 		this.paint();
@@ -571,35 +570,12 @@ export class XtyleCommandPalette extends XtyleElement {
 		this.dispatchEvent(new Event("open", { bubbles: true, composed: true }));
 	}
 
-	/** Relocate the host to `document.body` while open, for the same reason Dialog does: a modal `<dialog>`
-	 * anchors to the nearest ancestor that establishes a containing block (`transform`, `filter`, `contain`),
-	 * so a palette declared inside a frosted or transformed panel would center on that panel, not the viewport.
-	 * A marker holds its home for the restore on close. */
-	private portalToBody(): void {
-		if (typeof document === "undefined" || this.parentElement === document.body || !this.isConnected) return;
-		if (!this.portalMarker) {
-			this.portalMarker = document.createComment("xtyle-command-palette");
-			this.before(this.portalMarker);
-		}
-		document.body.appendChild(this);
-	}
-
-	private restoreFromPortal(): void {
-		const marker = this.portalMarker;
-		this.portalMarker = null;
-		if (marker?.parentNode) {
-			marker.parentNode.insertBefore(this, marker);
-			marker.remove();
-		}
-	}
-
 	private onDialogClose = (): void => {
 		const reason = this.closeReason;
 		const target = this.returnFocusTo;
 		this.closeReason = "api";
 		this.returnFocusTo = null;
 		if (this.open) this.open = false;
-		this.restoreFromPortal();
 		target?.focus();
 		this.dispatchEvent(new CustomEvent("close", { bubbles: true, composed: true, detail: { reason } }));
 	};

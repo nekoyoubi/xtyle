@@ -38,7 +38,7 @@ export const tabsCss = `
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-md);
 	padding: var(--space-2) var(--space-4);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition:
@@ -66,7 +66,7 @@ export const tabsCss = `
 .xtyle-tabs__tab[aria-selected="true"] { color: var(--accent-text); }
 .xtyle-tabs__tab:disabled,
 .xtyle-tabs__tab[aria-disabled="true"] {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-tabs__tab:disabled::after,

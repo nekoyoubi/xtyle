@@ -10,7 +10,7 @@ import {
 } from "../markup/index.js";
 import { FragmentHost } from "./fragment-host.js";
 import { focusableIn, activeLeaf, returnFocusTarget } from "../focus.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/popover/source.generated.js";
 import { resolveVocab, POPOVER_PLACEMENTS, POPOVER_ALIGNS, POPOVER_PANEL_ROLES, POPOVER_FOCUS } from "../vocab.js";
 
@@ -483,9 +483,9 @@ export class XtylePopover extends XtyleElement {
 	}
 
 	/** Put the panel up through the door the posture earns: a modal `<dialog>` when `modal` is set (the
-	 * platform makes the background inert), and the native popover otherwise. A `<dialog>` has no
-	 * `toggle` event to wait on in every engine, so the open half of the lifecycle is driven here rather
-	 * than from a platform notification that may never come. */
+	 * platform makes the background inert), and the native popover otherwise. The open half of the
+	 * lifecycle is driven here for both doors rather than from a platform notification that may never
+	 * come. */
 	private showPanel(panel: HTMLElement): void {
 		if (this.wantsDialog(panel)) {
 			(panel as HTMLDialogElement).showModal();
@@ -495,6 +495,7 @@ export class XtylePopover extends XtyleElement {
 		// INFO: the platform reads `manual` vs `auto` at `showPopover()`, so set the mode right before opening
 		panel.setAttribute("popover", this.noLightDismiss ? "manual" : "auto");
 		panel.showPopover();
+		if (this.panelUp(panel)) this.handleOpened();
 	}
 
 	private dismissPanel(panel: HTMLElement): void {
@@ -511,6 +512,7 @@ export class XtylePopover extends XtyleElement {
 		this.settling = true;
 		this.dismissPanel(panel);
 		this.showPanel(panel);
+		this.settling = false;
 	}
 
 	/** `aria-modal` is a claim about platform inertness, so it only survives on a panel that really got
@@ -557,15 +559,16 @@ export class XtylePopover extends XtyleElement {
 	}
 
 	private onToggle = (event: Event): void => {
+		const panel = event.currentTarget as HTMLElement;
 		const state = (event as { newState?: string }).newState;
-		if (state === "open") this.handleOpened();
-		else if (state === "closed") this.handleClosed();
+		if (state === "open" && this.panelUp(panel)) this.handleOpened();
+		else if (state === "closed" && !this.panelUp(panel)) this.handleClosed();
 	};
 
 	/** The `<dialog>` half of the lifecycle: `close` is the only notification a modal dialog gives on the
 	 * way down, and `cancel` is the platform saying Escape did it. */
-	private onNativeClose = (): void => {
-		this.handleClosed();
+	private onNativeClose = (event: Event): void => {
+		if (!this.panelUp(event.currentTarget as HTMLElement)) this.handleClosed();
 	};
 
 	private onNativeCancel = (): void => {
@@ -800,6 +803,7 @@ export class XtylePopover extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (this.panelRole !== "dialog") return;
 		if (this.label || this.labelledby || hasHostName(this)) return;
 		console.warn(

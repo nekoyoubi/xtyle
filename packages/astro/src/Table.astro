@@ -1,6 +1,6 @@
 ---
 import { checkAuthoring } from "./internal/diagnose.js";
-import { tableParts } from "@xtyle/core/markup";
+import { tableFromData, tableParts, type TableColumn, type TableRow } from "@xtyle/core/markup";
 import { decorateTable } from "@xtyle/core/elements/ssr";
 import { TABLE_VARIANTS, resolveVocab, TABLE_SIZES } from "@xtyle/core";
 
@@ -16,6 +16,12 @@ interface Props {
 	selection?: "none" | "single" | "multi" | "range";
 	/** Cap the wrapper's height so it scrolls internally — required for `sticky` to have a scrollport to stick within. Any CSS length. */
 	maxHeight?: string;
+	/** The columns, to build the table from data rather than an authored `<table>`: a label, or `{ label, key?, sortable?, align?, sort? }`. */
+	columns?: TableColumn[];
+	/** The rows, when built from data: cells, `{ cells, tone?, value? }`, or an object keyed by column `key`. */
+	rows?: TableRow[];
+	/** A caption for a table built from data. */
+	caption?: string;
 	ariaLabel?: string;
 	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
 	static?: boolean;
@@ -31,6 +37,9 @@ const {
 	sticky = false,
 	selection = "none",
 	maxHeight,
+	columns,
+	rows,
+	caption,
 	ariaLabel,
 	static: isStatic = false,
 	class: extra,
@@ -48,7 +57,9 @@ const tableClasses = [
 	sticky && "xtyle-table--sticky",
 ].filter(Boolean) as string[];
 
-const authored = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const slotted = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const fromData = slotted.trim() === "" && ((columns?.length ?? 0) > 0 || (rows?.length ?? 0) > 0);
+const authored = fromData ? tableFromData(columns ?? [], rows ?? [], caption) : slotted;
 const composed = decorateTable(authored, tableParts, tableClasses, ariaLabel);
 ---
 
@@ -61,6 +72,9 @@ const composed = decorateTable(authored, tableParts, tableClasses, ariaLabel);
 	max-height={maxHeight || undefined}
 	style={maxHeight ? `--xtyle-table-max-height: ${maxHeight}` : undefined}
 	aria-label={ariaLabel || undefined}
+	columns={fromData && columns ? JSON.stringify(columns) : undefined}
+	rows={fromData && rows ? JSON.stringify(rows) : undefined}
+	caption={fromData ? caption : undefined}
 	part="wrap"
 	class:list={[tableParts.wrap, extra]}
 	set:html={composed}

@@ -70,7 +70,7 @@ describe("markEmptyMount", () => {
 		const [message] = vi.mocked(console.error).mock.calls[0];
 		expect(message).toContain("component.card");
 		expect(message).toContain("<xtyle-card>");
-		expect(message).toContain("setSandboxVariant");
+		expect(message).toContain("produced no markup");
 	});
 
 	it("warns once per page however many hosts mount empty", async () => {

@@ -2,7 +2,7 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size } from "../index.js";
 import { fieldHostCss } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/field/source.generated.js";
 import { normalizeFieldOptions, type FieldOption } from "./field-options.js";
 import { NATIVE_INPUT_ATTRS, forwardNativeInputAttrs } from "./native-input-attrs.js";
@@ -14,6 +14,7 @@ export type { FieldOption };
 export { normalizeFieldOptions };
 
 export class XtyleField extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -207,12 +208,6 @@ export class XtyleField extends XtyleElement {
 		].join("|");
 	}
 
-	/** Whether the `value` attribute has diverged from what the live input displays. `applyOps` has
-	 * no op that assigns the input's `.value` property, so a programmatic value change (or
-	 * `formResetCallback`) reaches the input only by re-rendering it through a remount. While the
-	 * user types, `applyIntent` keeps the attribute in step with `input.value`, so they match and
-	 * no remount fires — mirroring the original's `input.value !== value` guard so live typing is
-	 * never clobbered. */
 	private valueIsStale(): boolean {
 		const valueAttr = this.getAttribute("value");
 		const input = this.input;
@@ -233,6 +228,7 @@ export class XtyleField extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		const hasLabel = (this.getAttribute("label") ?? "").length > 0;
 		const hasAria = hasHostName(this) || (this.getAttribute("placeholder") ?? "").length > 0;
 		if (!hasLabel && !hasAria) {
@@ -312,7 +308,8 @@ export class XtyleField extends XtyleElement {
 		this.fragment.ensureScaffold(fieldHostCss);
 		const signature = this.shapeSignature();
 		const structuralChange = !!this.lastShape && signature !== this.lastShape;
-		if (structuralChange || this.valueIsStale()) this.fragment.remount();
+		if (structuralChange) this.fragment.remount();
+		else if (this.valueIsStale()) (this.input as HTMLInputElement).value = this.getAttribute("value") ?? "";
 		this.lastShape = signature;
 		this.fragment.update(this.bindings);
 		this.syncDatalist();

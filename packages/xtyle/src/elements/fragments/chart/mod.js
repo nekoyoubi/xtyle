@@ -41,13 +41,18 @@
     const clippedWidest = Math.max(0, ...clipped.map((label) => label.length)) * CHAR_WIDTH;
     return { angle, space: Math.max(UPRIGHT_SPACE, LABEL_GAP + clippedWidest * rise + fontRise), labels: clipped };
   }
-  function axisLabel(attrs, x, axisY, label, angle) {
+  function labelContent(shown, full = shown) {
+    const text = escapeAttr(shown);
+    return shown === full ? text : `${text}<title>${escapeAttr(full)}</title>`;
+  }
+  function axisLabel(attrs, x, axisY, label, angle, full = label) {
     const cx = x.toFixed(1);
+    const content = labelContent(label, full);
     if (angle === 0) {
-      return `<text ${attrs} x="${cx}" y="${(axisY + UPRIGHT_OFFSET).toFixed(1)}" text-anchor="middle">${escapeAttr(label)}</text>`;
+      return `<text ${attrs} x="${cx}" y="${(axisY + UPRIGHT_OFFSET).toFixed(1)}" text-anchor="middle">${content}</text>`;
     }
     const y = (axisY + LABEL_GAP).toFixed(1);
-    return `<text ${attrs} x="${cx}" y="${y}" dy="0.32em" text-anchor="end" transform="rotate(${angle} ${cx} ${y})">${escapeAttr(label)}</text>`;
+    return `<text ${attrs} x="${cx}" y="${y}" dy="0.32em" text-anchor="end" transform="rotate(${angle} ${cx} ${y})">${content}</text>`;
   }
 
   // packages/xtyle/src/elements/fragments/chart/mod.ts
@@ -225,8 +230,9 @@
     const x0 = padLeft;
     const x1 = IW - padRight;
     const xTickStops = Array.from({ length: xTickCount + 1 }, (_, i) => i / xTickCount);
+    const xTickLabels = xTickStops.map((t) => formatX(toDomain(t), b.xScale, domainSpan));
     const xLabelLayout = layoutAxisLabels(
-      xTickStops.map((t) => formatX(toDomain(t), b.xScale, domainSpan)),
+      xTickLabels,
       (x1 - x0) / xTickCount,
       b.labelAngle,
       height * 0.4
@@ -244,7 +250,7 @@
     }).join("");
     const xTickMarks = xTickStops.map((t, i) => {
       const x = f(xOf(t));
-      return `<line class="xtyle-chart__grid xtyle-chart__grid--x" part="grid" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"></line>${axisLabel(`class="xtyle-chart__xtick" part="xtick"`, xOf(t), y1, xLabelLayout.labels[i] ?? "", xLabelLayout.angle)}`;
+      return `<line class="xtyle-chart__grid xtyle-chart__grid--x" part="grid" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"></line>${axisLabel(`class="xtyle-chart__xtick" part="xtick"`, xOf(t), y1, xLabelLayout.labels[i] ?? "", xLabelLayout.angle, xTickLabels[i] ?? "")}`;
     }).join("");
     const zero = yMin < 0 && yMax > 0 ? `<line class="xtyle-chart__zero" part="zero" x1="${x0}" y1="${f(yOf(0))}" x2="${x1}" y2="${f(yOf(0))}"></line>` : "";
     const axes = `<line class="xtyle-chart__axis" part="axis" x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}"></line><line class="xtyle-chart__axis" part="axis" x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}"></line>`;

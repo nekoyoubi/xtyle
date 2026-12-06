@@ -10,6 +10,7 @@ import { resolveVocab, SWATCH_SIZES } from "../vocab.js";
 const DETAIL_FORMATS: ColorFormat[] = ["hex", "rgb", "hsl", "oklch"];
 
 export class XtyleSwatch extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}

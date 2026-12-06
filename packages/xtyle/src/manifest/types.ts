@@ -174,6 +174,15 @@ export interface ComponentManifest {
 	 * what the component emits.
 	 */
 	exposedParts?: string[];
+	/**
+	 * The state names an exposed part adds to its own part list while the state holds, keyed by part.
+	 * `::part()` takes no attribute selector after it, so state reaches an outside sheet as a second
+	 * name: `{ tab: ["selected", "disabled"] }` means `xtyle-tabs::part(tab selected)` matches the
+	 * chosen tab. The names come from one vocabulary (`checked`, `selected`, `current`, `done`,
+	 * `expanded`, `pressed`, `disabled`, `indeterminate`), so a theme writes the same word everywhere.
+	 * Gated by a test against the fill, like {@link ComponentManifest.exposedParts}.
+	 */
+	partStates?: Record<string, string[]>;
 	props: PropDef[];
 	/**
 	 * What the component emits. Absent means it emits nothing; an empty array is never correct.

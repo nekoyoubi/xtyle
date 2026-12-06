@@ -33,9 +33,55 @@ function emittedParts(id: string): Set<string> | null {
 	}
 	if (sources.length === 0) return null;
 	const parts = new Set<string>();
-	for (const source of sources)
-		for (const match of source.matchAll(PART)) for (const name of match[1].split(/\s+/)) parts.add(name);
+	for (const source of sources) {
+		for (const match of source.matchAll(PART)) {
+			if (match[1].startsWith("${")) continue;
+			const [name, ...states] = match[1].split(/\s+/);
+			if (states.length && states.every((state) => PART_STATES.includes(state))) parts.add(name);
+			else for (const each of match[1].split(/\s+/)) parts.add(each);
+		}
+		for (const { name } of stateCalls(source)) parts.add(name);
+	}
 	return parts;
+}
+
+const PART_STATES = ["checked", "selected", "current", "done", "expanded", "pressed", "disabled", "indeterminate"];
+const PART_LIST_CALL = /partList\(\s*"([\w-]+)"\s*,\s*\{([^}]*)\}/g;
+
+function stateCalls(source: string): Array<{ name: string; states: string[] }> {
+	const calls: Array<{ name: string; states: string[] }> = [];
+	for (const match of source.matchAll(PART_LIST_CALL)) {
+		const states = match[2]
+			.split(",")
+			.map((entry) => entry.split(":")[0]?.trim() ?? "")
+			.filter(Boolean);
+		calls.push({ name: match[1], states });
+	}
+	for (const match of source.matchAll(PART)) {
+		const [name, ...states] = match[1].split(/\s+/);
+		if (name && states.length && states.every((state) => PART_STATES.includes(state))) calls.push({ name, states });
+	}
+	return calls;
+}
+
+function emittedStates(id: string): Map<string, Set<string>> {
+	const states = new Map<string, Set<string>>();
+	let sources: string[] = [];
+	try {
+		sources = readdirSync(resolve(fragments, id))
+			.filter((file) => file === "mod.ts" || file.endsWith(".html"))
+			.map((file) => readFileSync(resolve(fragments, id, file), "utf8"));
+	} catch {
+		return states;
+	}
+	for (const source of sources) {
+		for (const { name, states: held } of stateCalls(source)) {
+			const set = states.get(name) ?? new Set<string>();
+			for (const state of held) set.add(state);
+			states.set(name, set);
+		}
+	}
+	return states;
 }
 
 /**
@@ -61,6 +107,24 @@ describe("exposedParts says what an outside sheet can actually reach", () => {
 			const phantom = [...declared].filter((p) => !emitted.has(p) && !built.some((pattern) => pattern.test(p)));
 			if (missing.length) drift.push(`${manifest.id}: emits but does not declare ${missing.join(", ")}`);
 			if (phantom.length) drift.push(`${manifest.id}: declares but never emits ${phantom.join(", ")}`);
+		}
+		expect(drift).toEqual([]);
+	});
+
+	it("says which states each part publishes, exactly as the fill writes them", () => {
+		const drift: string[] = [];
+		for (const manifest of listComponents()) {
+			const emitted = emittedStates(manifest.id);
+			const declared = manifest.partStates ?? {};
+			const names = new Set([...emitted.keys(), ...Object.keys(declared)]);
+			for (const name of names) {
+				const fill = [...(emitted.get(name) ?? [])].sort();
+				const doc = [...(declared[name] ?? [])].sort();
+				if (fill.join(",") !== doc.join(",")) drift.push(`${manifest.id}.${name}: fill publishes [${fill}], manifest says [${doc}]`);
+			}
+			for (const state of Object.values(declared).flat()) {
+				if (!PART_STATES.includes(state)) drift.push(`${manifest.id}: "${state}" is not a part state`);
+			}
 		}
 		expect(drift).toEqual([]);
 	});

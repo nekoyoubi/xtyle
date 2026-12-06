@@ -84,7 +84,10 @@ a consumer applies the theme without ever running the engine. One contract keeps
 the two honest: re-deriving the `recipe` reproduces the `tokens` byte-for-byte. The
 engine carries it (`buildThemeFile` / `serializeThemeFile` / `parseThemeFile` from
 `@xtyle/core`), the schema is published at `xtyle.dev/schema/theme.v1.json`, and
-`xtyle derive --format theme` emits one straight from the CLI.
+`xtyle derive --format theme` emits one straight from the CLI. Beside the recipe, a file can carry
+what a token can't say: `fonts` (the faces its `--font-*` tokens name), `skin` (CSS that reaches
+inside components), `effects`, and `frames` (by name, each a kind and its parameters, worn by the components and
+written into a Godot theme; see [`frames.md`](frames.md) and [`godot.md`](godot.md)).
 
 ### Generation tooling: the bridge
 

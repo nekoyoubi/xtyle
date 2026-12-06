@@ -36,6 +36,7 @@ const RECIPES: Record<string, Recipe> = {
 	slider: { attrs: { label: "L", value: "30" }, expect: "30" },
 	segmented: { attrs: { label: "G", options: "p,q", value: "q" }, expect: "q" },
 	rating: { attrs: { label: "A", value: "3" }, expect: "3" },
+	keyboard: { attrs: { label: "K", value: "ACE" }, expect: "ACE" },
 	"color-picker": { attrs: { label: "P", value: "#336699" }, expect: "#336699" },
 	"date-picker": { attrs: { label: "D", value: "2026-01-02" }, expect: "2026-01-02" },
 };
@@ -274,6 +275,7 @@ test.describe("a form reset returns a control to the value it was authored with"
 		slider: { prop: "value", value: 37 },
 		segmented: { prop: "value", value: "p" },
 		rating: { prop: "value", value: 1 },
+		keyboard: { prop: "value", value: "ZED" },
 		"color-picker": { prop: "value", value: "#ff0000" },
 		"date-picker": { prop: "value", value: "2027-03-04" },
 	};

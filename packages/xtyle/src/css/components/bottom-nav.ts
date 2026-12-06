@@ -23,7 +23,7 @@ export const bottomNavCss = `
 	font: inherit;
 	font-size: var(--text-xs);
 	font-weight: var(--weight-medium);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	transition: color var(--duration-fast) var(--ease-standard);
 }
 .xtyle-bottom-nav__item[aria-selected="true"] {

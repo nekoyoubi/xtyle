@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import {
@@ -13,7 +13,8 @@ import {
 import { coverage } from "./coverage.js";
 import { derive, invertedOptions } from "./index.js";
 import { emit, emitters } from "./emit/index.js";
-import { buildThemeFile, migrateRecipe, migratedTarget, serializeThemeFile } from "./theme-file.js";
+import { buildThemeFile, migrateRecipe, migratedTarget, parseThemeFile, serializeThemeFile, type XtyleThemeFile } from "./theme-file.js";
+import { inlineThemeAssets } from "./host/inline-assets.js";
 import type { Algorithm, Knobs, Scheme } from "./types.js";
 import { validateKnobs } from "./knobs.js";
 import { gauntlet, GAUNTLET_DEPTH_RUNS, resolveDepth } from "./gauntlet.js";
@@ -48,6 +49,7 @@ interface ParsedArgs {
 	theme?: string;
 	limit?: number;
 	registry?: string;
+	resRoot?: string;
 	dryRun?: boolean;
 	dev?: boolean;
 }
@@ -88,6 +90,7 @@ const KNOWN_FLAGS = new Set([
 	"--ramp-separation",
 	"--focus-ring",
 	"--registry",
+	"--res-root",
 	"--runs",
 	"--separation",
 	"--set",
@@ -191,6 +194,10 @@ function parse(argv: string[]): ParsedArgs {
 				break;
 			case "--limit":
 				args.limit = Number.parseInt(next ?? "20", 10);
+				i++;
+				break;
+			case "--res-root":
+				args.resRoot = next;
 				i++;
 				break;
 			case "--registry":
@@ -402,13 +409,20 @@ function refPackName(ref: PackRef): string | null {
 	return null;
 }
 
+function readThemeFileArg(value: string): { theme: XtyleThemeFile; path: string } | null {
+	const path = resolve(value);
+	if (!existsSync(path) || !statSync(path).isFile()) return null;
+	const theme = parseThemeFile(readFileSync(path, "utf8"));
+	return theme ? { theme, path } : null;
+}
+
 function usage(): void {
 	process.stdout.write(
 		[
 			"xtyle: themable-derivation engine",
 			"",
 			"usage:",
-			"  xtyle derive [-a <algorithm>] [--theme <name>] [--bg <c>] [--fg <c>] [--accent <c>] [--knob <name>=<value>]... [--set <token>=<value>]... [--invert] [--format css|json|theme|prism|monaco|terminal] [--no-scrollbars] [--name <s>] [--out <file>]",
+			"  xtyle derive [-a <algorithm>] [--theme <name|file>] [--bg <c>] [--fg <c>] [--accent <c>] [--knob <name>=<value>]... [--set <token>=<value>]... [--invert] [--format css|json|theme|prism|monaco|terminal|godot] [--res-root <res://dir>] [--no-scrollbars] [--name <s>] [--out <file>]",
 			"  xtyle gauntlet [-a <algorithm>|all] [--mode baked|hosted] [--depth quick|standard|full] [--runs <n>]",
 			"  xtyle coverage --consumed <a,b,c> [-a <algorithm>] [--bg <c>] [--accent <c>] [--knob <name>=<value>]... [--set <token>=<value>]...",
 			"  xtyle audit [-a <algorithm>] [--bg <c>] [--accent <c>] [--knob <name>=<value>]... [--set <token>=<value>]... [--level AA|AAA] [--large-text] [--separation <d>] [--ramp-separation <d>] [--focus-ring <r>] [--hues] [--format text|json]",
@@ -420,7 +434,8 @@ function usage(): void {
 			"  --set  pins any token (repeatable): --set --accent-2=#7c3aed --set font-sans='Inter, sans-serif'",
 			"         the leading -- is optional (--set radius-md=10px). Alias: --constraint.",
 			"  --invert swaps the bg/fg anchors before deriving: the light counterpart of a dark theme (or back)",
-			"  --theme derives a theme an installed pack declares, by its manifest name; -a, --knob and --set still layer over it",
+			"  --theme derives a theme file, or a theme an installed pack declares by its manifest name; -a, --knob and --set still layer over it",
+			"         its fonts and frames ride along; --format godot inlines the files they name, or with --res-root references them under that res:// directory",
 			"",
 			"  xtyle search [<query>|@handle|@scope/] [--limit <n>] [--format json]",
 			"  xtyle add <pack>[#<entry>] [--dev] [--dry-run]",
@@ -611,9 +626,9 @@ async function main(): Promise<void> {
 	}
 
 	if (args.command === "derive") {
-		const seed = args.theme ? resolvePackTheme(args.theme) : null;
+		const seed = args.theme ? (readThemeFileArg(args.theme) ?? resolvePackTheme(args.theme)) : null;
 		if (args.theme && !seed) {
-			process.stderr.write(`xtyle: no installed pack declares a theme called "${args.theme}" (\`xtyle packs\` lists what does)\n`);
+			process.stderr.write(`xtyle: "${args.theme}" is neither an xtyle theme file nor a theme an installed pack declares (\`xtyle packs\` lists what does)\n`);
 			process.exitCode = 1;
 			return;
 		}
@@ -626,6 +641,8 @@ async function main(): Promise<void> {
 		const { id, algorithm, knobs } = await target(args);
 		const constraints = constraintsFrom(args);
 		const register = derive(algorithm, { constraints, knobs, invert: args.invert });
+		const carried: Pick<XtyleThemeFile, "fonts" | "skin" | "effects" | "frames"> = seed ? { fonts: seed.theme.fonts, skin: seed.theme.skin, effects: seed.theme.effects, frames: seed.theme.frames } : {};
+		const assets = seed ? inlineThemeAssets(carried, seed.path, { binaries: !args.resRoot }) : carried;
 		const output =
 			args.format === "theme"
 				? serializeThemeFile(
@@ -633,9 +650,10 @@ async function main(): Promise<void> {
 							meta: { name: args.name ?? seed?.theme.meta.name ?? `${id} theme`, generator: "@xtyle/core" },
 							recipe: { algorithm: id, knobs, overrides: constraints },
 							register,
+							...carried,
 						}),
 					)
-				: emit(register, args.format, { scrollbars: args.scrollbars });
+				: emit(register, args.format, { scrollbars: args.scrollbars, fonts: assets.fonts, frames: assets.frames, resRoot: args.resRoot });
 		if (args.out) {
 			writeFileSync(args.out, output);
 			process.stdout.write(`wrote ${Object.keys(register).length} tokens to ${args.out}\n`);

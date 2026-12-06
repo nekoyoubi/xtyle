@@ -53,8 +53,10 @@ export const buttonCss = `
 	white-space: nowrap;
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-md);
-	padding: var(--space-2) var(--space-4);
-	cursor: pointer;
+	--_pad-block: var(--space-2);
+	--_pad-inline: var(--space-4);
+	padding: var(--_pad-block) var(--_pad-inline);
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition:
@@ -75,17 +77,20 @@ export const buttonCss = `
 .xtyle-button--xs {
 	font-size: var(--text-xs);
 	gap: var(--space-1);
-	padding: var(--space-0) var(--space-2);
+	--_pad-block: var(--space-0);
+	--_pad-inline: var(--space-2);
 }
 .xtyle-button--sm {
 	font-size: var(--text-sm);
 	gap: var(--space-1);
-	padding: var(--space-1) var(--space-3);
+	--_pad-block: var(--space-1);
+	--_pad-inline: var(--space-3);
 }
 .xtyle-button--lg {
 	font-size: var(--text-lg);
 	gap: var(--space-3);
-	padding: var(--space-3) var(--space-5);
+	--_pad-block: var(--space-3);
+	--_pad-inline: var(--space-5);
 }
 ${solidRules}
 ${outlineRules}
@@ -95,7 +100,8 @@ ${linkRules}
 .xtyle-button--link {
 	background: transparent;
 	border-color: transparent;
-	padding: 0;
+	--_pad-block: 0px;
+	--_pad-inline: 0px;
 	border-radius: var(--radius-sm);
 }
 .xtyle-button--link:hover {
@@ -127,21 +133,54 @@ ${linkRules}
 	display: flex;
 	width: 100%;
 }
+.xtyle-button--hold {
+	overflow: hidden;
+	isolation: isolate;
+}
+.xtyle-button__hold {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: color-mix(in oklch, currentColor 26%, transparent);
+	transform: scaleX(var(--xtyle-button-hold-progress, 0));
+	transform-origin: left center;
+	pointer-events: none;
+}
+.xtyle-button__hold:dir(rtl) {
+	transform-origin: right center;
+}
+.xtyle-button__hold-count {
+	position: absolute;
+	inset-inline-end: var(--space-2);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+.xtyle-button__hold-count:empty {
+	display: none;
+}
+.xtyle-button--wrap {
+	white-space: normal;
+	max-width: 100%;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
 .xtyle-button--align-start { justify-content: flex-start; }
 .xtyle-button--align-end { justify-content: flex-end; }
 .xtyle-button--icon {
-	padding: var(--space-2);
+	--_pad-block: var(--space-2);
+	--_pad-inline: var(--space-2);
 	aspect-ratio: 1;
 	/* Zero the inter-slot gap so the lone icon centers — the empty label/end slots
 	   would otherwise keep their gaps and push the icon off to one side. */
 	gap: 0;
 }
-.xtyle-button--icon.xtyle-button--xs { padding: var(--space-0); }
-.xtyle-button--icon.xtyle-button--sm { padding: var(--space-1); }
-.xtyle-button--icon.xtyle-button--lg { padding: var(--space-3); }
+.xtyle-button--icon.xtyle-button--xs { --_pad-block: var(--space-0); --_pad-inline: var(--space-0); }
+.xtyle-button--icon.xtyle-button--sm { --_pad-block: var(--space-1); --_pad-inline: var(--space-1); }
+.xtyle-button--icon.xtyle-button--lg { --_pad-block: var(--space-3); --_pad-inline: var(--space-3); }
 /* The link variant is the no-chrome one, and that has to hold for a lone icon too: the base
    icon padding lands after the variant rule and would otherwise put the box back. */
-.xtyle-button--icon.xtyle-button--link { padding: 0; }
+.xtyle-button--icon.xtyle-button--link { --_pad-block: 0px; --_pad-inline: 0px; }
 .xtyle-button__icon {
 	display: inline-flex;
 	align-items: center;
@@ -184,7 +223,7 @@ ${linkRules}
 }
 .xtyle-button:disabled,
 .xtyle-button[aria-disabled="true"] {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 	background: var(--state-disabled);
 	border-color: transparent;
@@ -202,5 +241,45 @@ ${linkRules}
 		color: HighlightText !important;
 		border-color: Highlight !important;
 	}
+}
+.xtyle-button--framed {
+	position: relative;
+	isolation: isolate;
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+	--_frame-top: 0px;
+	--_frame-right: 0px;
+	--_frame-bottom: 0px;
+	--_frame-left: 0px;
+	padding: var(
+		--xtyle-button-frame-padding,
+		max(var(--_pad-block), var(--_frame-top)) max(var(--_pad-inline), var(--_frame-right)) max(var(--_pad-block), var(--_frame-bottom)) max(var(--_pad-inline), var(--_frame-left))
+	);
+}
+.xtyle-button--framed::after {
+	display: none;
+}
+.xtyle-button--framed > .xtyle-button__frame {
+	z-index: -1;
+}
+.xtyle-button--framed > .xtyle-button__frame:not([data-frame-state="base"]) {
+	display: none;
+}
+.xtyle-button--framed:hover > .xtyle-button__frame[data-frame-state="hover"],
+.xtyle-button--framed:focus-visible > .xtyle-button__frame[data-frame-state="focus"],
+.xtyle-button--framed:active > .xtyle-button__frame[data-frame-state="pressed"],
+.xtyle-button--framed[aria-pressed="true"] > .xtyle-button__frame[data-frame-state="pressed"],
+.xtyle-button--framed:disabled > .xtyle-button__frame[data-frame-state="disabled"],
+.xtyle-button--framed[aria-disabled="true"] > .xtyle-button__frame[data-frame-state="disabled"] {
+	display: block;
+}
+.xtyle-button--frame-hover:hover > .xtyle-button__frame[data-frame-state="base"],
+.xtyle-button--frame-focus:focus-visible > .xtyle-button__frame[data-frame-state="base"],
+.xtyle-button--frame-pressed:active > .xtyle-button__frame[data-frame-state="base"],
+.xtyle-button--frame-pressed[aria-pressed="true"] > .xtyle-button__frame[data-frame-state="base"],
+.xtyle-button--frame-disabled:disabled > .xtyle-button__frame[data-frame-state="base"],
+.xtyle-button--frame-disabled[aria-disabled="true"] > .xtyle-button__frame[data-frame-state="base"] {
+	display: none;
 }
 `.trim();

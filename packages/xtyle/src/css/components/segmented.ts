@@ -25,6 +25,59 @@ export const segmentedCss = `
 	border: var(--border-thin) solid var(--line-2);
 	border-radius: var(--radius-md);
 }
+.xtyle-segmented--cycle {
+	display: inline-grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	row-gap: var(--space-1);
+}
+.xtyle-segmented__current {
+	display: flex;
+	justify-content: center;
+	min-inline-size: 0;
+}
+.xtyle-segmented--cycle .xtyle-segmented__option:not([aria-checked="true"]) {
+	display: none;
+}
+.xtyle-segmented__step {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--space-6);
+	padding: var(--space-1);
+	border: none;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--fg-1);
+	font: inherit;
+	font-size: var(--text-lg);
+	line-height: 1;
+	cursor: var(--cursor-action, pointer);
+}
+.xtyle-segmented__step:hover:not(:disabled) {
+	background: var(--state-hover);
+}
+.xtyle-segmented__step:disabled {
+	color: var(--fg-disabled);
+	cursor: var(--cursor-disabled, not-allowed);
+}
+.xtyle-segmented__dots {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: center;
+	gap: var(--space-1);
+}
+.xtyle-segmented__dot {
+	inline-size: var(--space-2);
+	block-size: var(--space-2);
+	border-radius: var(--radius-full);
+	background: color-mix(in oklch, var(--xtyle-segmented-dot, var(--seg-fill)) 35%, transparent);
+}
+.xtyle-segmented__dot[data-on="true"] {
+	background: var(--xtyle-segmented-dot, var(--seg-fill));
+	box-shadow: 0 0 0 var(--border-thin) var(--fg-0);
+}
 .xtyle-segmented__option {
 	appearance: none;
 	border: none;
@@ -35,7 +88,7 @@ export const segmentedCss = `
 	font-weight: var(--weight-medium);
 	padding: var(--space-1) var(--space-3);
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	white-space: nowrap;
@@ -74,7 +127,7 @@ export const segmentedCss = `
 	box-shadow: 0 0 0 var(--border-thick) var(--ring);
 }
 .xtyle-segmented__option:disabled {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-segmented__option:disabled:hover::after { background: transparent; }
@@ -115,7 +168,7 @@ export const segmentedCss = `
 	opacity: 0.6;
 }
 .xtyle-segmented--disabled .xtyle-segmented__option {
-	cursor: not-allowed;
+	cursor: var(--cursor-disabled, not-allowed);
 	color: var(--fg-disabled);
 }
 .xtyle-segmented--disabled .xtyle-segmented__option[aria-checked="true"] {

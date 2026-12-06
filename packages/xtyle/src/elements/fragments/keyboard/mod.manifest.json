@@ -1,0 +1,60 @@
+{
+	"$schema": "https://xript.dev/schema/mod-manifest/v0.11.json",
+	"xript": "0.11",
+	"name": "xtyle-keyboard-default",
+	"version": "0.0.1",
+	"title": "Xtyle Keyboard (default)",
+	"description": "The built-in fill for the xtyle Keyboard component: the mod-zero markup and behavior every app inherits and may override.",
+	"capabilities": ["xtyle.component.keyboard"],
+	"entry": { "script": "mod.js", "format": "script" },
+	"fills": {
+		"component.keyboard": [
+			{
+				"id": "keyboard",
+				"format": "application/x-xtyle+html",
+				"source": "keyboard.html",
+				"handlers": [
+					{ "selector": "[data-key]", "on": "click", "handler": "pressKey" },
+					{ "selector": "[data-key]", "on": "keydown", "handler": "navKeydown" }
+				],
+				"meta": {
+					"tokens": [
+						"--accent",
+						"--accent-bg",
+						"--accent-fg",
+						"--accent-text",
+						"--bg-0",
+						"--bg-1",
+						"--bg-2",
+						"--border-normal",
+						"--border-thick",
+						"--border-thin",
+						"--duration-fast",
+						"--ease-standard",
+						"--fg-0",
+						"--fg-1",
+						"--fg-2",
+						"--fg-disabled",
+						"--font-mono",
+						"--font-sans",
+						"--line",
+						"--line-2",
+						"--radius-md",
+						"--radius-sm",
+						"--ring",
+						"--space-1",
+						"--space-2",
+						"--space-3",
+						"--state-disabled",
+						"--state-hover",
+						"--state-press",
+						"--text-body",
+						"--text-lg",
+						"--text-sm",
+						"--weight-medium"
+					]
+				}
+			}
+		]
+	}
+}

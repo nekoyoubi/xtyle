@@ -211,8 +211,8 @@ export const toastManifest: ComponentManifest = {
 		},
 	],
 	events: [
-		{ name: "action", detail: "{ value }", description: "The toast's action button was pressed.", bindings: ["html", "svelte", "astro"] },
-		{ name: "dismiss", detail: "{ reason }", description: "The toast was dismissed, by the close button or by its own timeout.", bindings: ["html", "svelte", "astro"] },
+		{ name: "action", description: "The toast's action button was pressed.", bindings: ["html", "svelte", "astro"] },
+		{ name: "dismiss", detail: "{ reason }", description: "The toast is about to go: `reason` is `close` (its close button), `action` (its action ran), `timeout` (it expired), or `overflow` (a newer toast pushed it past the region's `max`). Cancelable; `preventDefault()` keeps it up.", bindings: ["html", "svelte", "astro"] },
 	],
 	methods: [
 		{
@@ -278,6 +278,7 @@ export const toastManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--layer-toast",
 		"--font-sans",
 		"--text-body",

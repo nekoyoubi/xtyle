@@ -576,11 +576,28 @@ describe("the keyboard can take the action, not just open the belly", () => {
 		expect(seen).toEqual(["end"]);
 	});
 
-	it("does nothing on Enter when two directions are live and neither is open", () => {
-		const el = make({}, { start: { behavior: "commit" }, end: { behavior: "commit" } });
-		const seen = commits(el);
+	it("opens the start side on Enter when two directions are live and neither is open, and the next Enter takes it", () => {
+		for (const k of ["Enter", " "]) {
+			const el = make({}, { start: { behavior: "commit" }, end: { behavior: "commit" } });
+			const seen = commits(el);
+			key(el, k);
+			expect(seen, "firing one of two actions unseen would be a guess").toEqual([]);
+			expect(el.open, k).toBe("start");
+			key(el, k);
+			expect(seen, k).toEqual(["start"]);
+		}
+	});
+
+	it("opens the start side in a right-to-left layout too, since start is the inline-start edge", () => {
+		const el = make({ dir: "rtl" }, { start: { behavior: "commit" }, end: { behavior: "commit" } });
 		key(el, "Enter");
-		expect(seen, "guessing which of two actions to fire would be worse than answering nothing").toEqual([]);
+		expect(el.open).toBe("start");
+	});
+
+	it("opens the top side on a two-way vertical reveal, which has no start", () => {
+		const el = make({}, { top: { behavior: "commit" }, bottom: { behavior: "commit" } });
+		key(el, "Enter");
+		expect(el.open).toBe("top");
 	});
 
 	it("opens rather than fires for a latch direction, which has no action behind it", () => {

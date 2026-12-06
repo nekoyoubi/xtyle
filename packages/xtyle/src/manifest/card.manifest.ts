@@ -81,6 +81,12 @@ import { Card } from "@xtyle/astro";
 	<a slot="footer" href="/pricing">View plans</a>
 </Card>`;
 
+const frameHtmlExample = "<xtyle-card frame=\"plate\">\n\t<span slot=\"header\">Quartermaster</span>\n\tThree crates of arrows, one of salt.\n</xtyle-card>";
+
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Card } from \"@xtyle/svelte\";\n</script>\n\n<Card frame=\"plate\">\n\t{#snippet header()}Quartermaster{/snippet}\n\tThree crates of arrows, one of salt.\n</Card>";
+
+const frameAstroExample = "---\nimport Card from \"@xtyle/astro/Card.astro\";\n---\n\n<Card frame=\"plate\">\n\t<span slot=\"header\">Quartermaster</span>\n\tThree crates of arrows, one of salt.\n</Card>";
+
 export const cardManifest: ComponentManifest = {
 	id: "card",
 	name: "Card",
@@ -93,7 +99,7 @@ export const cardManifest: ComponentManifest = {
 		"Card is the workhorse surface: a bordered, elevated panel that frames related content as one unit. It lays its three regions (header, body, footer) out in a column with consistent spacing; the header and footer are real light-DOM parts (`.xtyle-card__header` / `.xtyle-card__footer`), so the same structure renders identically across every binding. An `overlay` variant swaps the surface for the translucent treatment used inside popovers and menus; a `compact` size tightens the padding; an `interactive` variant adds a hover elevation lift plus a focus-within ring for cards that act as a single clickable target. That last one is presentational only: it styles the surface but adds no behavior, so the consumer wraps the clickable content in a real `<button>` or `<a>` for keyboard and screen-reader semantics.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
-	exposedParts: ["body", "card", "footer", "header"],
+	exposedParts: ["body", "card", "footer", "frame", "header"],
 	anatomy: [
 		{
 			name: "card",
@@ -133,6 +139,22 @@ export const cardManifest: ComponentManifest = {
 		},
 	],
 	props: [
+		{
+			name: "frame",
+			type: "string",
+			description:
+				"A theme frame to wear, by name (`frame=\"hud\"`). A `slice` frame is drawn as `border-image` over the card by the theme's skin; a procedural kind (`titled`, `plate`, `brackets`, or one a mod registered) is drawn for the card's box, padding the content clear of it. Left out, the card wears whatever frame the theme targets at `card`.",
+			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "framePadding",
+			type: "\"auto\" | \"none\"",
+			default: "auto",
+			description:
+				"How a procedural frame pads the card. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter). `none` draws the frame and leaves the card its own padding. To correct the result, set `--xtyle-card-frame-padding` to any `padding` value on the card or an ancestor; it replaces the frame's padding outright.",
+			bindings: ["html", "svelte", "astro"],
+			options: ["auto", "none"],
+		},
 		{
 			name: "overlay",
 			type: "boolean",
@@ -244,6 +266,7 @@ export const cardManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--font-sans",
 		"--text-body",
 		"--text-lg",
@@ -304,6 +327,12 @@ export const cardManifest: ComponentManifest = {
 			description:
 				"An `action` card is itself a keyboard-operable button: it focuses, Enter and Space fire its `onclick`, and the ring shows on keyboard entry only.",
 			source: { html: htmlActionExample, svelte: svelteActionExample, astro: astroActionExample },
+		},
+		{
+			id: "frame",
+			title: "Wearing a theme frame",
+			description: "With a theme whose `frames` hold a frame named `plate`, the card draws it in place of its fill and border.",
+			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
 		},
 	],
 };

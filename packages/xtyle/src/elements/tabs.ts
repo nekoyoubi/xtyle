@@ -2,7 +2,7 @@ import { XtyleElement, define, readAttrOrProp, readBoolAttrOrProp, type StyleMod
 import type { Size } from "../index.js";
 import { tabsHostCss, type TabItemData, type TabsVariant, type TabsActivation, type TabsOverflow } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/tabs/source.generated.js";
 import { resolveVocab, TABS_ACTIVATIONS, TABS_VARIANTS, TABS_SIZES, TABS_OVERFLOWS } from "../vocab.js";
 
@@ -21,6 +21,7 @@ interface NavContext {
 }
 
 export class XtyleTabs extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -103,6 +104,10 @@ export class XtyleTabs extends XtyleElement {
 			console.warn("xtyle-tabs: `items` is not valid JSON; reading the light-DOM tabs instead.");
 			return [];
 		}
+	}
+	set items(value: TabItemData[] | null | undefined) {
+		if (value == null) this.removeAttribute("items");
+		else this.setAttribute("items", JSON.stringify(value));
 	}
 
 	private settleHandle = 0;
@@ -259,6 +264,7 @@ export class XtyleTabs extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby")) {
 			console.warn(
 				"xtyle-tabs: no accessible name. Provide a `label` or `labelledby` so the tablist is announced.",
@@ -288,7 +294,9 @@ export class XtyleTabs extends XtyleElement {
 	}
 
 	private shapeSignature(): string {
-		const items = this.markupItems.map((item, i) => `${item.value ?? String(i)}:${item.disabled ? 1 : 0}`);
+		const items = this.markupItems.map((item, i) =>
+			JSON.stringify([item.value ?? String(i), item.disabled ? 1 : 0, item.label ?? "", item.panel ?? ""]),
+		);
 		return `${this.tablist}|${items.join("\u0000")}`;
 	}
 

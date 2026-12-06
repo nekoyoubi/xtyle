@@ -28,8 +28,8 @@ type StubDialog = HTMLDialogElement & { modalDoor?: boolean };
  */
 const beakMod = {
 	manifest: {
-		$schema: "https://xript.dev/schema/mod-manifest/v0.8.json",
-		xript: "0.8",
+		$schema: "https://xript.dev/schema/mod-manifest/v0.11.json",
+		xript: "0.11",
 		name: "test-popover-beak",
 		version: "0.0.1",
 		title: "test-popover-beak",

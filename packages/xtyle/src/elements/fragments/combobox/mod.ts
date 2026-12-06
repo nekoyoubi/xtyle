@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 import { linearNav } from "../../collection/nav-reducer.js";
 
 interface OpsBuilder {
@@ -128,9 +129,9 @@ function optionsHtml(b: ComboboxBindings): string {
 		const label = option.label ?? value;
 		const selected = option.selected === true;
 		const check =
-			`<span class="xtyle-combobox__check" part="check"${selected ? "" : " hidden"} aria-hidden="true">${CHECK_GLYPH}</span>`;
+			`<span class="xtyle-combobox__check" part="${partList("check", { selected })}"${selected ? "" : " hidden"} aria-hidden="true">${CHECK_GLYPH}</span>`;
 		out +=
-			`<li class="xtyle-combobox__option" part="option" role="option" id="${escapeAttr(option.id ?? "")}" ` +
+			`<li class="xtyle-combobox__option" part="${partList("option", { selected })}" role="option" id="${escapeAttr(option.id ?? "")}" ` +
 			`data-option data-value="${escapeAttr(value)}" data-label="${escapeAttr(label)}" ` +
 			`aria-selected="${selected}" data-active="${option.active === true}">` +
 			`<span class="xtyle-combobox__option-label">${escapeHtml(label)}</span>${check}</li>`;

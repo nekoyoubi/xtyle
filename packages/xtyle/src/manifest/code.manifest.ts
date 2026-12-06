@@ -230,6 +230,7 @@ export const codeManifest: ComponentManifest = {
 		},
 	],
 	consumedTokens: [
+		"--cursor-action",
 		"--code-bg",
 		"--code-fg",
 		"--code-selection",

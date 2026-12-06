@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
+import { partList } from "../part-states.js";
 
 interface OpsBuilder {
 	replaceChildren(selector: string, html: string): void;
@@ -89,9 +90,9 @@ function inner(b: SwitchBindings): string {
 
 	return (
 		leadingLabel +
-		`<button class="xtyle-switch__track" part="track" type="button" role="switch"${b.focusable === false ? ' tabindex="-1"' : ""}${b.cursor ? ' data-cursor="true"' : ""} ` +
+		`<button class="xtyle-switch__track" part="${partList("track", { checked, disabled })}" type="button" role="switch"${b.focusable === false ? ' tabindex="-1"' : ""}${b.cursor ? ' data-cursor="true"' : ""} ` +
 		`aria-checked="${String(checked)}"${nameAttr}${disabledAttr}>` +
-		`<span class="xtyle-switch__thumb" part="thumb" aria-hidden="true"></span></button>` +
+		`<span class="xtyle-switch__thumb" part="${partList("thumb", { checked, disabled })}" aria-hidden="true"></span></button>` +
 		trailingState
 	);
 }
@@ -106,6 +107,9 @@ hooks.fragment.update("switch", (bindings, ops) => {
 	ops.setAttr('[role="switch"]', "aria-checked", String(bindings.checked ?? false));
 	ops.setAttr('[role="switch"]', "tabindex", bindings.focusable === false ? "-1" : "");
 	ops.setAttr('[role="switch"]', "data-cursor", bindings.cursor ? "true" : "");
+	const states = { checked: bindings.checked ?? false, disabled: bindings.disabled ?? false };
+	ops.setAttr(".xtyle-switch__track", "part", partList("track", states));
+	ops.setAttr(".xtyle-switch__thumb", "part", partList("thumb", states));
 	const text = stateLabel(bindings);
 	if (text !== null) ops.setText('[part="state"]', text);
 });

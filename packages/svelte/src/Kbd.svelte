@@ -9,14 +9,18 @@
 	interface Props {
 		size?: KbdSize;
 		tone?: KbdTone;
+		/** Which device's art a `glyph` draws in: `keyboard` (default, draws the children), `xbox`, `playstation`, or `generic`. */
+		device?: "keyboard" | "xbox" | "playstation" | "generic";
+		/** A device-neutral gamepad control (`face-south`, `bumper-left`, `dpad-up`, `stick-left`, `start`, …). */
+		glyph?: string;
 		children?: Snippet;
 		/** Any other attribute (`title`, `id`, `data-*`, `aria-*`, …) passes through to the element. */
 		[key: string]: unknown;
 	}
 
-	let { size = "md", tone, children, ...rest }: Props = $props();
+	let { size = "md", tone, device, glyph, children, ...rest }: Props = $props();
 </script>
 
-<xtyle-kbd {...rest} {size} {tone}>
+<xtyle-kbd {...rest} {size} {tone} {device} {glyph}>
 	{@render children?.()}
 </xtyle-kbd>

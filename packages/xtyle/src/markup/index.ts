@@ -9,6 +9,28 @@ export { eyebrowMarkup, eyebrowClass, eyebrowHostCss } from "./eyebrow.js";
 export type { EyebrowMarkupProps, EyebrowTag, EyebrowTone, EyebrowTracking } from "./eyebrow.js";
 export { kbdHostCss } from "./kbd.js";
 export type { KbdSize, KbdTone } from "./kbd.js";
+export { hintBarHostCss, resolveHints, parseHints } from "./hint-bar.js";
+export type { HintBarHint, HintBarCap, HintBarJustify, HintBarTone, ResolvedHint } from "./hint-bar.js";
+export {
+	keyboardHostCss,
+	resolveKeyboard,
+	parseKeyboardRows,
+	parseKeyboardActions,
+	keyboardCharacters,
+	keyboardLength,
+	turnOver,
+	KEYBOARD_DEFAULT_ROWS,
+	KEYBOARD_DEFAULT_ACTIONS,
+} from "./keyboard.js";
+export type {
+	KeyboardAction,
+	KeyboardActionInput,
+	KeyboardActionId,
+	KeyboardKey,
+	KeyboardKeyKind,
+	KeyboardState,
+	ResolvedKeyboard,
+} from "./keyboard.js";
 export { numberFormatHostCss, formatNumber, parseNumberValue } from "./number-format.js";
 export type {
 	NumberFormatOptions,
@@ -48,8 +70,8 @@ export { pieHostCss } from "./pie.js";
 export type { PieDatum, PieScheme, PieVariant } from "./pie.js";
 export { qrHostCss, qrLogoModules, qrLinkHref, QR_LOGO_SCALE, QR_ICON_SCALES, QR_ICON_SIZES, QR_MODES, QR_MODULE_SHAPES } from "./qr.js";
 export type { QrMode, QrIconSize, QrBindings } from "./qr.js";
-export { tableParts } from "./table.js";
-export type { TablePart } from "./table.js";
+export { tableFromData, tableParts } from "./table.js";
+export type { TableColumn, TablePart, TableRow } from "./table.js";
 export { statHostCss } from "./stat.js";
 export { textHostCss } from "./text.js";
 export type { TextMarkupProps, TextAs, TextSize, TextWeight, TextLeading, TextTone } from "./text.js";
@@ -93,6 +115,8 @@ export type { DockSide } from "./dock.js";
 export { fieldMarkup, fieldClass, fieldHostCss } from "./field.js";
 export type { FieldMarkupProps } from "./field.js";
 export { formGroupHostCss } from "./form-group.js";
+export { frameHostCss, frameBindings } from "./frame.js";
+export type { FrameBindings, FrameRenderInput } from "./frame.js";
 export { selectMarkup, selectClass, selectHostCss } from "./select.js";
 export type { SelectMarkupProps } from "./select.js";
 export { switchHostCss } from "./switch.js";
@@ -184,7 +208,7 @@ export type { CivilTime, CivilValue, DatePickerMode, HourCyclePosture } from "./
 export { segmentedHostCss, parseSegments, normalizeSegments, selectedValue } from "./segmented.js";
 export type { Segment, SegmentInput } from "./segmented.js";
 export { listHostCss, normalizeItems, seededSelection } from "./list.js";
-export type { ListItem, ListItemVariant, ListAction, ListBadge, ListInput, ListInteraction, ListSelection, ListOrientation } from "./list.js";
+export type { ListItem, ListItemVariant, ListAction, ListBadge, ListTrail, ListInput, ListInteraction, ListSelection, ListOrientation } from "./list.js";
 export { sliderHostCss } from "./slider.js";
 export { statusbarHostCss } from "./statusbar.js";
 export { tocHostCss, tocTargetFallbackCss, tocCurrentDeclarations, TOC_SPY_ATTR } from "./toc.js";
@@ -269,3 +293,7 @@ export type {
 	DropResult,
 	DropSource,
 } from "./dropzone.js";
+export { ratingGap, ratingGlyphs, ratingUnits, ratingValueText } from "./rating.js";
+export type { RatingGlyphs, RatingIcons, RatingLayout, RatingUnit, RatingUnitInput, RatingUnitState } from "./rating.js";
+export { readListData, stepsListHtml, timelineListHtml } from "./data-lists.js";
+export type { StepEntry, TimelineEntry } from "./data-lists.js";

@@ -2,12 +2,13 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import type { Size, FullTone } from "../index.js";
 import { sliderHostCss } from "../markup/index.js";
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
-import { NAME_ATTRIBUTES, hasHostName } from "./accessible-name.js";
+import { NAME_ATTRIBUTES, hasHostName, hiddenFromAssistiveTech } from "./accessible-name.js";
 import { manifest, fragmentSources } from "./fragments/slider/source.generated.js";
 import { resolveTone, resolveVocab, SIZES, STEP_MODIFIERS } from "../vocab.js";
 import { startDrag } from "./gesture.js";
 
 export class XtyleSlider extends XtyleElement {
+	static override readonly delegatesFocus = true;
 	protected override get styleMode(): StyleMode {
 		return "auto";
 	}
@@ -268,6 +269,7 @@ export class XtyleSlider extends XtyleElement {
 	}
 
 	private warnIfUnnamed(): void {
+		if (hiddenFromAssistiveTech(this)) return;
 		if (!this.getAttribute("label") && !this.getAttribute("labelledby") && !hasHostName(this)) {
 			console.warn(
 				"xtyle-slider: no accessible name. Provide a `label` or `labelledby` so the slider is announced.",

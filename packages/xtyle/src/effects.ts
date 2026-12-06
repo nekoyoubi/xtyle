@@ -1,3 +1,5 @@
+import { LayeredRegistry } from "./layered-registry.js";
+
 /**
  * The effect layer: a named visual behavior applied to any element under a condition.
  *
@@ -47,6 +49,8 @@ export interface EffectParam {
 	 * this simply stops when it runs out of targets.
 	 */
 	expands?: string[];
+	/** With `expands`, repeat a short list until every target is filled, so three colors cycle through six slots. */
+	cycle?: boolean;
 	/**
 	 * The literal values this param accepts, for a param whose vocabulary is CSS keywords rather than
 	 * magnitudes or colors. A bare word otherwise reads as a token reference — the grammar that makes
@@ -136,21 +140,78 @@ export interface ConditionDefinition {
 	since?: string;
 }
 
-const effects = new Map<string, EffectDefinition>();
-const conditions = new Map<string, ConditionDefinition>();
+/** Options for {@link registerEffect} and {@link registerCondition}. */
+export interface RegistrationOptions {
+	/** Who the registration belongs to, so {@link unregisterEffects} can take back everything one theme
+	 * or addon registered in a single call, and whatever it displaced comes back. */
+	owner?: string;
+}
+
+const effects = new LayeredRegistry<EffectDefinition>();
+const conditions = new LayeredRegistry<ConditionDefinition>();
+const changeListeners = new Set<() => void>();
+
+function changed(): void {
+	for (const listener of changeListeners) listener();
+}
+
+/**
+ * Run `listener` whenever the effect or condition library changes, which is when a sheet written from
+ * {@link effectsCss} goes stale. `@xtyle/core/install` rewrites its effect sheet this way. Returns the
+ * function that stops listening.
+ */
+export function onEffectsChanged(listener: () => void): () => void {
+	changeListeners.add(listener);
+	return () => changeListeners.delete(listener);
+}
 
 /**
  * Registers an effect, **last-wins on the name**. The built-ins register first, so a later registration
  * of an existing name replaces it while a new name extends the set — an addon adds to the mix instead
  * of having to replace the whole library to change one entry.
+ *
+ * A registration under an `owner` sits on top of what it replaced rather than erasing it, so
+ * {@link unregisterEffects} brings the displaced definition back. One owner registering the same name
+ * twice replaces its own entry.
  */
-export function registerEffect(definition: EffectDefinition): void {
-	effects.set(definition.name, definition);
+export function registerEffect(definition: EffectDefinition, options: RegistrationOptions = {}): void {
+	effects.set(definition, options.owner);
+	changed();
 }
 
 /** Registers a condition, last-wins on the name, exactly as {@link registerEffect} does. */
-export function registerCondition(definition: ConditionDefinition): void {
-	conditions.set(definition.name, definition);
+export function registerCondition(definition: ConditionDefinition, options: RegistrationOptions = {}): void {
+	conditions.set(definition, options.owner);
+	changed();
+}
+
+/**
+ * Take an effect out of the library. Without an owner the name goes entirely, whoever registered it;
+ * with one, only that owner's registration goes and whatever it displaced answers to the name again.
+ * Returns whether anything was removed.
+ */
+export function unregisterEffect(name: string, options: RegistrationOptions = {}): boolean {
+	const removed = effects.deleteName(name, options.owner);
+	if (removed) changed();
+	return removed;
+}
+
+/** Take a condition out of the library, exactly as {@link unregisterEffect} does. */
+export function unregisterCondition(name: string, options: RegistrationOptions = {}): boolean {
+	const removed = conditions.deleteName(name, options.owner);
+	if (removed) changed();
+	return removed;
+}
+
+/**
+ * Take back every effect and condition an owner registered, restoring what each displaced. The way a
+ * theme swap drops the outgoing theme's effects in one call. Returns the effect and condition names
+ * that changed.
+ */
+export function unregisterEffects(owner: string): { effects: string[]; conditions: string[] } {
+	const result = { effects: effects.deleteOwner(owner), conditions: conditions.deleteOwner(owner) };
+	if (result.effects.length || result.conditions.length) changed();
+	return result;
 }
 
 /** Every registered effect, in registration order (built-ins first, then whatever extended them). */
@@ -327,7 +388,7 @@ export function fxStyle(value: string): Record<string, string> {
 			if (param.expands && raw.startsWith("[") && raw.endsWith("]")) {
 				const items = raw.slice(1, -1).split(",").map((item) => item.trim()).filter(Boolean);
 				param.expands.forEach((targetName, index) => {
-					const item = items[index];
+					const item = param.cycle && items.length ? items[index % items.length] : items[index];
 					const target = byName.get(targetName);
 					if (item == null || !target) return;
 					out[effectParamProperty(effect, target)] = resolveEffectArg(item, target);
@@ -369,6 +430,22 @@ const EASE = "var(--fx-ease, var(--ease-standard, ease))";
 const wash = (pct: number, color = COLOR): string => washBy(`${pct}%`, color);
 const washBy = (amount: string, color: string): string => `color-mix(in oklab, ${color} calc(${amount} * ${INTENSITY}), transparent)`;
 const HOLO_HUES = ["red", "yellow", "green", "cyan", "blue", "purple", "pink", "red"];
+const HOLO_SLOTS = HOLO_HUES.length - 1;
+const GLIMMER_POINTS = [
+	{ x: 18, y: 22, phase: 0 },
+	{ x: 72, y: 14, phase: 60 },
+	{ x: 44, y: 48, phase: 120 },
+	{ x: 86, y: 62, phase: 180 },
+	{ x: 24, y: 78, phase: 240 },
+	{ x: 62, y: 86, phase: 300 },
+];
+const glimmerSize = (phase: number): string => {
+	const extent = `calc(max(0, sin(var(--fx-glimmer-t) * 360deg + ${phase}deg + var(--fx-glimmer-seed, 0deg))) * ${own("glimmer", "size", "6px")})`;
+	return `${extent} ${extent}`;
+};
+const glimmerEach = (value: string): string => GLIMMER_POINTS.map(() => value).join(",");
+const AMBIENT_SURFACE = `content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;mix-blend-mode:var(--fx-ambient-blend, normal);background-image:var(--fx-glimmer-layer, ${glimmerEach("none")}),var(--fx-holo-layer, none);background-size:var(--fx-glimmer-sizes, ${glimmerEach("0 0")}),300% 300%;background-position:var(--fx-glimmer-positions, ${glimmerEach("0 0")}),var(--fx-holo-shift, 0%) 50%;background-repeat:${glimmerEach("no-repeat")},repeat;animation:var(--fx-glimmer-animation, none),var(--fx-holo-animation, none)`;
+const holoStop = (hue: string, index: number): string => `var(--fx-holo-color-${(index % HOLO_SLOTS) + 1}, var(--${hue}))`;
 /** A per-effect override property layered over the shared token, so `glow:...,pink` repaints one effect
  * without disturbing anything else on the element that also reads `--fx-color`. */
 const own = (effect: string, param: string, fallback: string): string => `var(--fx-${effect}-${param}, ${fallback})`;
@@ -422,18 +499,38 @@ const BUILT_INS: EffectDefinition[] = [
 	{
 		name: "holo",
 		since: "0.13.0",
-		description: "An iridescent foil that drifts through the named hues; stacks under `glare`.",
+		description: "An iridescent foil that drifts through the named hues, or through a palette of its own (`colors:[accent,info,bg-2]`); stacks under `glare`.",
 		tags: ["holo", "holographic", "foil", "iridescent", "rainbow", "shimmer", "rare"],
 		animated: true,
 		params: [
 			{ name: "amount", unit: "%" },
 			{ name: "angle", unit: "deg" },
 			{ name: "rate", property: "--fx-holo-duration", unit: "s" },
+			{ name: "colors", expands: Array.from({ length: HOLO_SLOTS }, (_, i) => `color-${i + 1}`), cycle: true },
+			...Array.from({ length: HOLO_SLOTS }, (_, i) => ({ name: `color-${i + 1}` })),
 		],
 		base: `position:relative;overflow:hidden;isolation:isolate`,
-		baseBefore: `content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;border-radius:inherit;mix-blend-mode:color-dodge;background:linear-gradient(${own("holo", "angle", "120deg")},${HOLO_HUES.map((hue) => washBy(own("holo", "amount", "35%"), `var(--${hue})`)).join(",")});background-size:300% 300%`,
-		activeBefore: `opacity:1;animation:xtyle-fx-holo ${own("holo", "duration", `calc(${DURATION} * 30)`)} linear infinite`,
-		extra: `@keyframes xtyle-fx-holo{from{background-position:0% 50%}to{background-position:300% 50%}}`,
+		baseBefore: AMBIENT_SURFACE,
+		activeBefore: `--fx-ambient-blend:color-dodge;--fx-holo-layer:linear-gradient(${own("holo", "angle", "120deg")},${HOLO_HUES.map((hue, index) => washBy(own("holo", "amount", "35%"), holoStop(hue, index))).join(",")});--fx-holo-animation:xtyle-fx-holo ${own("holo", "duration", `calc(${DURATION} * 30)`)} linear infinite`,
+		extra: `@property --fx-holo-shift{syntax:"<percentage>";inherits:false;initial-value:0%}@keyframes xtyle-fx-holo{to{--fx-holo-shift:300%}}`,
+	},
+	{
+		name: "glimmer",
+		since: "0.14.0",
+		description: "Points of light twinkling in and out across the box; stacks with `holo` and `glare`.",
+		tags: ["glimmer", "sparkle", "twinkle", "glint", "stars", "loot", "rare"],
+		animated: true,
+		params: [
+			{ name: "size", unit: "px" },
+			{ name: "rate", property: "--fx-glimmer-duration", unit: "s" },
+			{ name: "color" },
+			{ name: "amount", unit: "%" },
+			{ name: "seed", unit: "deg" },
+		],
+		base: `position:relative;overflow:hidden;isolation:isolate`,
+		baseBefore: AMBIENT_SURFACE,
+		activeBefore: `--fx-glimmer-layer:${GLIMMER_POINTS.map(() => `radial-gradient(closest-side,${washBy(own("glimmer", "amount", "90%"), `color-mix(in oklab, ${own("glimmer", "color", COLOR)} 25%, white)`)} 0 22%,${washBy(own("glimmer", "amount", "90%"), own("glimmer", "color", COLOR))} 45%,transparent)`).join(",")};--fx-glimmer-sizes:${GLIMMER_POINTS.map((point) => glimmerSize(point.phase)).join(",")};--fx-glimmer-positions:${GLIMMER_POINTS.map((point) => `${point.x}% ${point.y}%`).join(",")};--fx-glimmer-animation:xtyle-fx-glimmer ${own("glimmer", "duration", `calc(${DURATION} * 12)`)} linear infinite`,
+		extra: `@property --fx-glimmer-t{syntax:"<number>";inherits:false;initial-value:0}@keyframes xtyle-fx-glimmer{to{--fx-glimmer-t:1}}`,
 	},
 	{
 		name: "lift",
@@ -470,6 +567,17 @@ const BUILT_INS: EffectDefinition[] = [
 		base: `transition:opacity ${own("reveal", "duration", DURATION)} ${EASE},transform ${own("reveal", "duration", DURATION)} ${EASE}`,
 		active: `opacity:0;transform:translateY(calc(${own("reveal", "distance", "8px")} * ${INTENSITY}))`,
 		extra: `[data-fx][data-fx~="reveal"][data-fx-armed],[data-fx][data-fx^="reveal?"][data-fx-armed],[data-fx][data-fx*=" reveal?"][data-fx-armed]{opacity:0;transform:translateY(calc(${own("reveal", "distance", "8px")} * ${INTENSITY}))}`,
+	},
+	{
+		name: "fade",
+		since: "0.14.0",
+		description: "Fades in while its condition holds and back out when it lets go, from wherever it had got to: `fade@open` for a title card or a curtain.",
+		tags: ["fade", "opacity", "appear", "disappear", "curtain", "title card", "in", "out"],
+		animated: true,
+		scalesWithIntensity: false,
+		params: [{ name: "rate", property: "--fx-fade-duration", unit: "s" }],
+		base: `opacity:0;transition:opacity var(--fx-fade-duration, 1s) linear`,
+		active: `opacity:1`,
 	},
 	{
 		name: "shake",

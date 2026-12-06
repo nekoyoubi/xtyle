@@ -113,7 +113,7 @@ ${solidRules}
 	border-radius: var(--radius-sm);
 	padding: var(--space-1) var(--space-3);
 	margin-top: var(--space-1);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition:
@@ -149,7 +149,7 @@ ${solidRules}
 	background: transparent;
 	border: var(--border-thin) solid transparent;
 	border-radius: var(--radius-sm);
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	position: relative;
 	isolation: isolate;
 	transition:

@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import "../src/elements/tabs.js";
 import { loadFill } from "../src/elements/fragment-host.js";
 import { manifest, fragmentSources } from "../src/elements/fragments/tabs/source.generated.js";
+import { settle } from "./settle.js";
 
 beforeAll(async () => {
 	await loadFill(manifest, fragmentSources);
@@ -10,8 +11,6 @@ beforeAll(async () => {
 afterEach(() => {
 	document.body.innerHTML = "";
 });
-
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function mountUnkeyed(active: string): HTMLElement {
 	const el = document.createElement("xtyle-tabs");

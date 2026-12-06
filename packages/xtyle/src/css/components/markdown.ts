@@ -68,7 +68,7 @@ export const markdownCss = `
 	margin-block: var(--space-6) var(--space-3);
 	font-weight: var(--weight-semibold);
 	line-height: var(--leading-tight);
-	color: var(--fg-0);
+	color: var(--fg-heading, var(--fg-0));
 }
 .xtyle-markdown__body h1 { font-size: var(--text-2xl); }
 .xtyle-markdown__body h2 { font-size: var(--text-xl); }
@@ -100,7 +100,7 @@ export const markdownCss = `
 .xtyle-markdown__body a:not([href]) {
 	color: var(--fg-2);
 	text-decoration: none;
-	cursor: default;
+	cursor: var(--cursor-default, default);
 }
 .xtyle-markdown__body strong { font-weight: var(--weight-bold); }
 .xtyle-markdown__body em { font-style: italic; }
@@ -151,7 +151,7 @@ export const markdownCss = `
 	background-color: var(--bg-1);
 }
 .xtyle-markdown__body summary {
-	cursor: pointer;
+	cursor: var(--cursor-action, pointer);
 	color: var(--fg-1);
 	font-weight: var(--weight-semibold);
 }

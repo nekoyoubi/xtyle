@@ -1,5 +1,6 @@
 import type { Emitter, EmitFormat, EmitOptions, TokenRegister } from "../types.js";
 import { emitCss } from "./css.js";
+import { emitGodot } from "./godot.js";
 import { emitJson } from "./json.js";
 import { emitMonaco } from "./monaco.js";
 import { emitPrism } from "./prism.js";
@@ -24,6 +25,7 @@ const registry = new Map<string, RegisteredEmitter>([
 	["prism", { emit: emitPrism, since: SINCE_FLOOR }],
 	["monaco", { emit: emitMonaco, since: SINCE_FLOOR }],
 	["terminal", { emit: emitTerminal, since: SINCE_FLOOR }],
+	["godot", { emit: emitGodot, since: "0.14.0" }],
 ]);
 
 /** Register a format. `since` is the xtyle version it became available in; a third-party emitter
@@ -55,4 +57,4 @@ export function emit(
 	return emitter(register, opts);
 }
 
-export { emitCss, emitJson, emitMonaco, emitPrism, emitTerminal };
+export { emitCss, emitGodot, emitJson, emitMonaco, emitPrism, emitTerminal };
