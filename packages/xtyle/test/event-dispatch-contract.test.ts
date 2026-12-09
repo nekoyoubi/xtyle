@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const read = (path: string): string => (existsSync(path) ? readFileSync(path, "utf8") : "");
 const escape = (name: string): string => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const shared = read(resolve(here, "../src/elements/base.ts"));
+const shared = read(resolve(here, "../src/elements/base.ts")) + "\n" + read(resolve(here, "../src/scheme.ts"));
 
 /**
  * An event a manifest declares is a name a consumer writes into `addEventListener`, and a wrapper

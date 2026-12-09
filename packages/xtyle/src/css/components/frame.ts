@@ -37,24 +37,19 @@ export const frameCss = `
 	display: flex;
 	align-items: center;
 	box-sizing: border-box;
-	font-family: var(--font-display);
-	font-size: var(--text-xs);
+	font-size: var(--text-sm);
 	font-weight: var(--weight-semibold);
 	line-height: var(--leading-tight);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	white-space: nowrap;
 }
 .xtyle-frame--titled .xtyle-frame__title {
 	position: absolute;
 }
 .xtyle-frame--titled.xtyle-frame--unmeasured .xtyle-frame__title {
-	left: 0;
-	bottom: 0;
-	min-height: var(--space-6);
+	top: 0;
+	left: var(--space-4);
 	padding: 0 var(--space-2);
-	background: var(--accent);
-	color: var(--accent-fg);
+	color: var(--fg-1);
 }
 .xtyle-frame:not(.xtyle-frame--titled) .xtyle-frame__title {
 	margin-bottom: var(--space-2);

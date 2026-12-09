@@ -109,40 +109,42 @@ the art's own pixel size on both sides. Raster art is drawn as it is, since only
 
 ### Procedural frames
 
-A procedural kind (`titled`, `plate`, `brackets`, or one a mod registers) is drawn for each panel's box,
-so it can't be a style box. The emitter writes each one into the theme's `xtyle_frames` metadata instead,
-keyed by the frame's name:
+A procedural kind (`shape`, or one a project registers) is drawn for each panel's box, so it can't be a
+style box. The emitter writes each one into the theme's `xtyle_frames` metadata instead, keyed by the
+frame's name:
 
 ```
 metadata/xtyle_frames = {
-"titled": {
-"kind": "titled",
-"chamfer": 10.0,
-"tabHeight": 26.0,
-"line": "#5efdf7",
-"tab": "#ff5dcc",
-"tabStyle": "striped",
+"grouped": {
+"kind": "shape",
+"corners": "cut",
+"size": 8.0,
+"lineWidth": 1.0,
+"line": "#494b53",
+"headingStyle": "legend",
 ...
 }
 }
 ```
 
 Each entry is the frame's `kind` and **every** parameter the kind declares, resolved: a value the frame
-leaves out takes the kind's default, a number is clamped to its range, and a color (a token or a CSS
-color) is written as `#rrggbb`, or `#rrggbbaa` when it has alpha. The keys are the parameters' own
-camelCase names, so a game-side drawer that takes those names draws a titled frame with
-`frame.configure(theme.get_meta("xtyle_frames")["titled"])` and nothing to translate. A drawer should
-ignore keys it doesn't know (`kind`, `shade`, `shadeAlpha`).
+leaves out takes the kind's default, a number is clamped to its range, a length (a token, a rem, or
+pixels) is written in pixels, and a color (a token or a CSS color) is written as `#rrggbb`, or
+`#rrggbbaa` when it has alpha. The keys are the parameters' own camelCase names, so a game-side drawer
+that takes those names draws the frame with `frame.configure(theme.get_meta("xtyle_frames")["grouped"])`
+and nothing to translate. A drawer should ignore keys it doesn't know.
 
 | kind | keys |
 |---|---|
-| `titled` | `chamfer`, `tabHeight`, `gap`, `tabPadding`, `nudge`, `inset`, `padding`, `line`, `lineWidth`, `glowSize`, `glowStrength`, `fill`, `fillAlpha`, `scanlines`, `shade`, `shadeAlpha`, `tab`, `tabText`, `tabStyle`, `notch` |
-| `plate` | `chamfer`, `corners`, `inset`, `padding`, `gap`, `line`, `lineWidth`, `glowSize`, `glowStrength`, `fill`, `fillAlpha`, `scanlines`, `shade`, `shadeAlpha` |
-| `brackets` | `length`, `inset`, `padding`, `gap`, `line`, `lineWidth`, `glowSize`, `glowStrength`, `fill`, `fillAlpha`, `scanlines`, `shade`, `shadeAlpha` |
+| `shape` | `corners`, `size`, `edge`, `length`, `line`, `lineWidth`, `lineStyle`, `fill`, `fillAlpha`, `pattern`, `patternSpacing`, `patternColor`, `patternAlpha`, `headingStyle`, `headingEdge`, `headingAlign`, `headingPadding`, `headingColor`, `padding`, `gap` |
+
+A frame whose kind isn't registered where the theme is emitted (a game's own look, drawn by the game)
+is carried as written: its `kind`, and each parameter under its camelCase name, a token that names a
+length or a color in the register resolved to pixels or `#hex`, anything else kept as it is. The game's
+drawer for that kind reads it the same way.
 
 A frame's `targets` and `skins` are not carried: a procedural frame has no style box to route, and which
-panels wear it is the game's call. A frame whose kind isn't registered where the theme is emitted is left
-out.
+panels wear it is the game's call.
 
 ## Applying it
 

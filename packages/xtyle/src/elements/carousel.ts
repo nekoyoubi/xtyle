@@ -10,6 +10,7 @@ import {
 import { FragmentHost, type FragmentIntent } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/carousel/source.generated.js";
 import { iconBody } from "../icon-registry.js";
+import { CAROUSEL_DEFAULT_INTERVAL } from "../carousel-defaults.js";
 
 /** The glyphs a carousel can draw — the four directional arrows and the play/pause pair — resolved
  * against the live roster so a mod reskin of any of them reaches the sandbox. */
@@ -18,7 +19,6 @@ function carouselIconBodies(): Record<string, string | null> {
 	return Object.fromEntries(names.map((name) => [name, iconBody(name) ?? null]));
 }
 
-const DEFAULT_INTERVAL = 5000;
 const SETTLE_MS = 600;
 
 let carouselSeq = 0;
@@ -90,7 +90,7 @@ export class XtyleCarousel extends XtyleElement {
 
 	get interval(): number {
 		const raw = Number(this.getAttribute("interval"));
-		return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_INTERVAL;
+		return Number.isFinite(raw) && raw > 0 ? raw : CAROUSEL_DEFAULT_INTERVAL;
 	}
 	set interval(value: number) {
 		this.setAttribute("interval", String(value));

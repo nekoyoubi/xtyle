@@ -96,6 +96,27 @@ and a `poly` works as a `ko` knockout the same way a `circle` does.
 A run shorter than three pairs, an odd number of coordinates, or a name nobody registered draws the
 missing-primitive placeholder, so a typo shows on screen rather than emitting a malformed shape.
 
+### Curves through points
+
+`curve` and `curveline` take the same `pts` run and pass a smooth curve through every point instead of
+joining them with straight edges:
+
+```
+ghost--curve-pts50,5,85,25,90,95,70,80,50,95,30,80,10,95,15,25-c9
+wave--curveline-pts5,60,25,30,50,60,75,30,95,60-c6
+```
+
+`curve` closes and fills like `poly`; `curveline` stays open and strokes like `polyline`. The curve is a
+Catmull-Rom spline written out as cubic Béziers, so it touches each point with no corner and needs no
+handles in the name: the points alone shape it. A closed curve wraps its neighbors at the seam, and an
+open one repeats its endpoints. Every other flag rides along unchanged, and `registerIconPrimitives`
+takes `smooth: true` to mint a curved primitive from a point list.
+
+The Icon Builder draws all four on its canvas: place points with the pointer, drag them, insert at a
+midpoint, and switch between filled and line or straight and smooth, with the name updating as you go.
+`iconLayerTransform(composition, index)` and `iconViewBox(composition)` are what make that possible
+for any tool: an overlay wrapped in them lines up with a layer's own drawing space exactly.
+
 `pts` also takes a **registered name**, for a shape worth reusing:
 
 ```
@@ -140,7 +161,20 @@ toolchain validates it before it runs.
 | polygons | `pentagon`, `octagon`, `trapezoid`, `ramp` a right triangle, `squircle`, `gem` |
 | markers | `banner`, `tag`, `bubble` a speech balloon, `chevron` a solid band, `arrow` a solid arrow |
 | stars & seals | `star`, `star4` (alias `sparkle`), `star6`, `star8`, `burst` a spiky seal, `seal` a scalloped rosette |
-| pen-strokes | `line`, `arc` a semicircle curve, `corner` an L-bracket, `vee` a chevron |
+| things | `crown`, `key`, `lock` (alias `padlock`), `bell`, `flask` (alias `potion`), `skull`, `sword` (alias `blade`), `hourglass`, `house` (alias `home`), `person` (alias `user`), `pine` (alias `tree`), `envelope` (alias `mail`), `pin` (alias `marker`), `puzzle`, `cog`, `paw`, `tower`, `pillar` |
+| pen-strokes | `line`, `arc` a semicircle curve, `corner` an L-bracket, `vee` a chevron, `spiral`, `squiggle` a wavy line |
+
+The things are solid silhouettes rather than line icons, so they stack the way every other solid
+does: a `flask` with a `water` level clipped to it is a potion, two `sword`s at `r45` and `r-45` are
+a battle mark, and a `person` clipped to a `circle` is an avatar. `cog` is the solid gear; the
+`gear` keyword still reaches the line glyph.
+
+### Worked examples as data
+
+`ICON_EXAMPLES` (from `@xtyle/core` and `@xtyle/core/icons`) is the library of finished marks the
+Icon Builder opens with: each entry is a name, a plain-words title, the palette it reads best in, and
+search tags. They're ordinary names, so any of them renders anywhere a name does and makes a starting
+point for a new mark. The `xtyle_icons` MCP tool hands them to agents beside the grammar.
 
 `cylinder` is the shape a database icon is made of: stack a `disc` on top of one and you have the
 classic drum. They all take the layer's `c` color like any shape and rotate to any angle (a `wedge`

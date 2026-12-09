@@ -299,6 +299,8 @@
     text: "text",
     grab: "grab",
     grabbing: "grabbing",
+    crosshair: "crosshair",
+    copy: "copy",
     default: "default"
   };
   var TEXT_LIGHT = { l: 0.98, c: 0, h: 0, alpha: 1 };
@@ -449,6 +451,7 @@
     add("--scrim", "color");
     add("--surface-overlay", "color");
     add("--surface-overlay-border", "color");
+    add("--surface-glass", "color");
     for (let i = 0; i <= 3; i++)
       add(`--fg-${i}`, "color");
     add("--fg-disabled", "color");
@@ -1078,6 +1081,7 @@
     lit("--scrim", formatCss(oklch(scheme === "dark" ? 0 : 0.1, 0, 0, 0.6)));
     const overlayBase = withLightness(bg0, scheme === "dark" ? bg0.l + 0.07 : bg0.l + 0.03);
     lit("--surface-overlay", formatCss(overlayBase), refIfPinned("--bg-0"));
+    lit("--surface-glass", formatCss(withAlpha(overlayBase, extreme ? 1 : scheme === "dark" ? 0.62 : 0.68)), ["--surface-overlay"]);
     lit("--surface-overlay-border", formatCss(withAlpha(withLightness(bg0, scheme === "dark" ? bg0.l + 0.25 : bg0.l - 0.2), 0.6)), refIfPinned("--bg-0"));
     const fg0 = pinned["--fg-0"] ? toOklchColor(pinned["--fg-0"]) : extreme ? bestTruePole(formatCss(bg0)) : enforceContrastFloor(withLightness(fgAnchor, scheme === "dark" ? Math.max(fgAnchor.l, 0.9) : Math.min(fgAnchor.l, 0.2)), bg0, scheme, floor);
     lit("--fg-0", formatCss(fg0), refIfPinned("--bg-0", "--fg-0"));

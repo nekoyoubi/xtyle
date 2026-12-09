@@ -44,6 +44,4 @@ const composed = await renderFragmentLight("bottom-nav", { tabs, value, label })
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

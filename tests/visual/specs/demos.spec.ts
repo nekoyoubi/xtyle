@@ -28,6 +28,8 @@ async function prepareForShot(page: Page) {
 	}
 }
 
+const LIVE_CLOCK_DEMOS = new Set(["theme-scope"]);
+
 test.describe("component demos", () => {
 	for (const id of COMPONENTS) {
 		test(id, async ({ page, context }, testInfo) => {
@@ -51,6 +53,8 @@ test.describe("component demos", () => {
 				(isResourceError(text) ? resourceWarnings : jsErrors).push(text);
 			});
 			page.on("pageerror", (err) => jsErrors.push(String(err)));
+
+			if (LIVE_CLOCK_DEMOS.has(id)) await page.clock.setFixedTime(new Date(2026, 0, 1, 21, 30));
 
 			await page.goto(`/components/${id}`);
 

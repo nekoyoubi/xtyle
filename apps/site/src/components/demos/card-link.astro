@@ -12,6 +12,13 @@ const entries = [
 	{ name: "Field", blurb: "A labelled input with help text and validation." },
 	{ name: "Dialog", blurb: "A modal surface that traps focus and renders its body." },
 ];
+
+const toned = [
+	{ id: "alert", name: "Alert", blurb: "A message that needs attention.", tone: "danger" },
+	{ id: "progress", name: "Progress", blurb: "How far along a task is.", tone: "success" },
+	{ id: "tour", name: "Tour", blurb: "A guided walk through an interface.", tone: "accent" },
+	{ id: "rating", name: "Rating", blurb: "A score out of a few marks.", tone: "warn" },
+] as const;
 ---
 
 <Stack gap={6}>
@@ -23,6 +30,18 @@ const entries = [
 					<Heading slot="header" level={2} size="sm">{e.name}</Heading>
 					<Text size="sm" tone="muted">{e.blurb}</Text>
 					<Text slot="footer" size="xs" tone="accent">View component →</Text>
+				</CardLink>
+			))}
+		</Grid>
+	</Stack>
+
+	<Stack gap={3}>
+		<Eyebrow tone="muted">Toned destinations</Eyebrow>
+		<Grid minColWidth="12rem" gap={4}>
+			{toned.map((e) => (
+				<CardLink href={`/components/${e.id}`} tone={e.tone}>
+					<Heading slot="header" level={2} size="sm">{e.name}</Heading>
+					<Text size="sm" tone="muted">{e.blurb}</Text>
 				</CardLink>
 			))}
 		</Grid>

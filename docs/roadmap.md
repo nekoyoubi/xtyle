@@ -11,6 +11,12 @@ The layer that _defines_ the product, algorithms as xript plugins, is **largely 
 1. ✅ **The importable surface reaches the canonical mod.** `@xtyle/core/algorithms` now exports `resolveAlgorithm` / `snapshotAlgorithm` (re-exported from the shipped `@xtyle/core/host/bundle`), so a plain `import { resolveAlgorithm } from "@xtyle/core/algorithms"` derives through the *same* sandboxed mod the CLI and site do, proven byte-identical to baked across the suite. `getAlgorithm` stays alongside as the synchronous baked oracle and the first-paint fallback for the window before the async resolve settles.
 2. **Retire baked-as-default outside the oracle.** The importable/browser canonical resolver reads the *embedded* mod bundle (`algorithms-bundle.generated.ts`), which ships in the published package, so it resolves from a plain install; the Node-side `resolveAlgorithm` (`src/host/registry`) still walks the repo for `algorithms/` (the in-repo CLI path). Baked remains reachable as `getAlgorithm`; the last step is making the hosted path the *default* everywhere a caller doesn't opt out, leaving baked purely as the byte-identical oracle.
 
+## queued for the next release
+
+Fixes landed after the last release and owed to the next one, patch or minor. This list empties when a release cuts.
+
+Nothing queued.
+
 ## milestones
 
 ### 1. algorithms as real xript plugins: the spine (top priority)

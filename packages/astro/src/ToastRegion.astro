@@ -34,6 +34,4 @@ const shadow = `<style>${toastRegionHostCss}${toastCss}</style>${toastRegionMark
 >
 	<template shadowrootmode="open" set:html={shadow}></template>
 	<slot />
-</xtyle-toast-region>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-toast-region>{!isStatic && <script>import "@xtyle/core/elements";</script>}

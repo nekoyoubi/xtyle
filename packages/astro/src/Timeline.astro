@@ -27,6 +27,4 @@ const light = await renderFragmentLight("timeline", {
 const composed = events.reduce((html, event, index) => fillRegion(html, `event-${index}`, event.html), light);
 ---
 
-<xtyle-timeline events={fromData ? JSON.stringify(eventData) : undefined} class:list={["xtyle-timeline", extra]} set:html={composed} {...rest} />
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+<xtyle-timeline events={fromData ? JSON.stringify(eventData) : undefined} class:list={["xtyle-timeline", extra]} set:html={composed} {...rest} />{!isStatic && <script>import "@xtyle/core/elements";</script>}

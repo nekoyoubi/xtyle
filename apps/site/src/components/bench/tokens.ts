@@ -20,6 +20,7 @@ const EXPLICIT_GROUPS: TokenGroup[] = [
 			"--bg-3",
 			"--surface-overlay",
 			"--surface-overlay-border",
+			"--surface-glass",
 			"--scrim",
 		],
 	},

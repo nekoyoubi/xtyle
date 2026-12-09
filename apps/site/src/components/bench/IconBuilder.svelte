@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type Palette, composeIcon, embedFontsInSvg, iconFontImports, isFontLoaded, loadGoogleFont, primitiveSince, primitiveTags, resolveIconMark, resolvePalette, seriesPalette, suggestGoogleFonts, PALETTES, PALETTE_TOKENS } from "@xtyle/core";
+	import { type Palette, iconExamples, POINT_KEYWORDS, composeIcon, iconComposition, iconLayerTransform, iconViewBox, resolveIconPoints, embedFontsInSvg, iconFontImports, isFontLoaded, loadGoogleFont, primitiveSince, primitiveTags, resolveIconMark, resolvePalette, seriesPalette, suggestGoogleFonts, PALETTES, PALETTE_TOKENS } from "@xtyle/core";
 	import { AppShell, Button, Cluster, ColorPicker, Dock, Icon, Segment, Segmented, Slider, Swatch, Switch, Toolbar } from "@xtyle/svelte";
 	import { isNewComponent } from "../../data/newness.ts";
 	import { ACTIVE_CHANGED_EVENT } from "../../lib/theme-active.ts";
@@ -55,16 +55,17 @@
 	const CODE_LOCK: Record<string, string> = Object.fromEntries(Object.entries(LOCK_CODE).map(([k, v]) => [v, k]));
 
 	const PRIMITIVE_GROUPS: { group: string; keywords: string[] }[] = [
-		{ group: "Shapes", keywords: ["circle", "square", "square1", "square2", "square3", "shield", "hex", "diamond", "triangle", "pentagon", "octagon", "oval", "pill", "squircle", "trapezoid", "ramp", "half", "quarter", "wedge", "arch", "gem"] },
+		{ group: "Shapes", keywords: ["circle", "square", "square1", "square2", "square3", "shield", "hex", "diamond", "triangle", "pentagon", "octagon", "oval", "pill", "squircle", "trapezoid", "ramp", "slant", "half", "quarter", "wedge", "arch", "gem"] },
 		{ group: "Curves", keywords: ["wave", "water", "swish", "blob", "lens", "leaf", "drop", "egg", "cloud", "mountain", "sun", "flame"] },
 		{ group: "Volume", keywords: ["disc", "cylinder", "cone"] },
+		{ group: "Things", keywords: ["crown", "key", "lock", "bell", "flask", "skull", "sword", "hourglass", "house", "person", "pine", "envelope", "pin", "puzzle", "cog", "paw", "tower", "pillar"] },
 		{ group: "Markers", keywords: ["banner", "tag", "bubble", "chevron", "arrow"] },
-		{ group: "Strokes", keywords: ["line", "arc", "corner", "vee"] },
+		{ group: "Strokes", keywords: ["line", "arc", "corner", "vee", "spiral", "squiggle"] },
 		{ group: "Frames", keywords: ["ring", "border", "divider"] },
 		{ group: "Bars", keywords: ["top", "row", "column", "diagonal", "cross"] },
-		{ group: "Symbols", keywords: ["star", "star4", "star6", "star8", "burst", "seal", "heart", "crescent", "bolt", "dot"] },
+		{ group: "Symbols", keywords: ["star", "star4", "star6", "star8", "burst", "seal", "heart", "crescent", "bolt", "snowflake", "dot"] },
 		{ group: "Text", keywords: ["letter"] },
-		{ group: "Custom", keywords: ["poly", "polyline"] },
+		{ group: "Drawn", keywords: ["poly", "polyline", "curve", "curveline"] },
 		{ group: "Glyphs", keywords: ["check", "close", "plus", "minus", "search", "menu", "info", "warning", "error", "success", "play", "pause", "stop", "loader"] },
 		{ group: "Objects", keywords: ["gear", "folder", "pencil", "trash", "eye", "copy", "palette", "bookmark", "download"] },
 	];
@@ -76,7 +77,27 @@
 		{ label: "Pennant", pts: "pennant" },
 		{ label: "Chevron", pts: "0,0,60,50,0,100,25,50" },
 		{ label: "Zigzag", pts: "0,80,25,20,50,80,75,20,100,80" },
+		{ label: "Ghost", pts: "50,5,85,25,90,95,70,80,50,95,30,80,10,95,15,25" },
 	];
+
+	const POINT_KINDS: { keyword: string; closed: boolean; smooth: boolean }[] = [
+		{ keyword: "poly", closed: true, smooth: false },
+		{ keyword: "polyline", closed: false, smooth: false },
+		{ keyword: "curve", closed: true, smooth: true },
+		{ keyword: "curveline", closed: false, smooth: true },
+	];
+
+	function isPointLayer(keyword: string): boolean {
+		return POINT_KEYWORDS.has(keyword);
+	}
+
+	function pointKind(keyword: string): { closed: boolean; smooth: boolean } {
+		return POINT_KINDS.find((k) => k.keyword === keyword) ?? { closed: true, smooth: false };
+	}
+
+	function pointKeyword(closed: boolean, smooth: boolean): string {
+		return POINT_KINDS.find((k) => k.closed === closed && k.smooth === smooth)?.keyword ?? "poly";
+	}
 
 	/** Match a palette keyword against a search string: its own name or any of its tags. */
 	function primitiveMatches(kw: string, query: string): boolean {
@@ -147,45 +168,12 @@
 		};
 	}
 
-	const EXAMPLES: { name: string; scheme: Palette }[] = [
-		{ name: "Crest--shield-c1--star-s45-cf", scheme: "accents" },
-		{ name: "Bolt-badge--circle-c2--bolt-s52-cb", scheme: "accents" },
-		{ name: "dice-1--square3-c1-o1c2--dot-s20-c2---d3p8s1t20--pc1-e2e0e0--pc2-2d3038--pc3-000000", scheme: "accents" },
-		{ name: "dice-2--square3-c1-o1c2--dot-p7-x16-y-16-s20-c2--dot-p3-x-16-y16-s20-c2---d3p8s1t20--pc1-e2e0e0--pc2-2d3038--pc3-000000", scheme: "accents" },
-		{ name: "dice-3--square3-c1-o1c2--dot-p7-x12-y-12-s20-c2--dot-s20-c2--dot-p3-x-12-y12-s20-c2---d3p8s1t20--pc1-e2e0e0--pc2-2d3038--pc3-000000", scheme: "accents" },
-		{ name: "dice-4--square3-c1-o1c2--dot-p7-x16-y-16-s20-c2--dot-p1-x16-y16-s20-c2--dot-p3-x-16-y16-s20-c2--dot-p9-x-16-y-16-s20-c2---d3p8s1t20--pc1-e2e0e0--pc2-2d3038--pc3-000000", scheme: "accents" },
-		{ name: "dice-5--square3-c1-o1c2--dot-p7-x12-y-12-s20-c2--dot-p1-x12-y12-s20-c2--dot-s20-c2--dot-p3-x-12-y12-s20-c2--dot-p9-x-12-y-12-s20-c2---d3p8s1t20--pc1-e2e0e0--pc2-2d3038--pc3-000000", scheme: "accents" },
-		{ name: "dice-6--square3-c1-o1c2--dot-p7-x14-y-10-s20-c2--dot-p1-x14-y10-s20-c2--dot-p4-x14-s20-c2--dot-p6-x-14-s20-c2--dot-p3-x-14-y10-s20-c2--dot-p9-x-14-y-10-s20-c2---d3p8s1t20--pc1-e2e0e0--pc2-2d3038--pc3-000000", scheme: "accents" },
-		{ name: "Target--ring-c1--dot-s28-c2", scheme: "statuses" },
-		{ name: "Heart-seal--circle-c3--heart-s48-cf", scheme: "skittles" },
-		{ name: "Star-hex--hex-c1--star-s50-cb", scheme: "accents" },
-		{ name: "Gear-badge--circle-c2--gear-s54-cb", scheme: "accents" },
-		{ name: "Eye-shield--shield-c4--eye-s46-cf", scheme: "skittles" },
-		{ name: "Check-ring--ring-c1--check-s40-c1", scheme: "statuses" },
-		{ name: "Warn-diamond--diamond-c2--warning-s44-cb", scheme: "statuses" },
-		{ name: "play-circle--circle-c1--play-s75-cb", scheme: "accents" },
-		{ name: "Moon--circle-c3--crescent-s60-cf", scheme: "skittles" },
-		{ name: "Cross-shield--shield-c1--cross-s70-cf", scheme: "accents" },
-		{ name: "Folder-tab--square-c2--folder-s52-cb", scheme: "accents" },
-		{ name: "Bookmark--square1-c3--bookmark-s50-cf", scheme: "skittles" },
-		{ name: "Palette-badge--circle-c4--palette-s50-cb", scheme: "skittles" },
-		{ name: "Search-lens--circle-c1--search-s44-cb", scheme: "accents" },
-		{ name: "Bolt-diamond--diamond-c5--bolt-s54-cf", scheme: "skittles" },
-		{ name: "Alert-triangle--triangle-c2--warning-s34-cb", scheme: "statuses" },
-		{ name: "Twin-star--star-c1--star-s55-r180-c2", scheme: "accents" },
-		{ name: "Pencil-note--square2-c3--pencil-s52-cf", scheme: "skittles" },
-		{ name: "Download-badge--circle-c1--download-s48-cb", scheme: "accents" },
-		{ name: "heartbeat--heart-c5--heart-s60-cb-ko---d5p8s1t60", scheme: "skittles" },
-		{ name: "Gear-hex--hex-c4--gear-s58-cf", scheme: "skittles" },
-		{ name: "Dot-grid--square-c1--dot-p1-s16-cf--dot-p3-s16-cf--dot-p7-s16-cf--dot-p9-s16-cf", scheme: "accents" },
-		{ name: "shield-column--shield-c1--column-s80-cf", scheme: "accents" },
-		{ name: "Thermal-ring--ring-c1--dot-s26-c5", scheme: "thermal" },
-		{ name: "Copy-badge--square3-c2--copy-s50-cb", scheme: "accents" },
-		{ name: "Crescent-star--circle-c4--crescent-s52-cf--star-p3-s18-cb", scheme: "skittles" },
-		{ name: "Trash-badge--circle-c2--trash-s50-cb", scheme: "statuses" },
-		{ name: "Thermal-chip--hex-c1--dot-s30-c9---ps-thermal", scheme: "accents" },
-		{ name: "Skittle-crest--shield-c1--star-s45-c5---ps-skittles", scheme: "accents" },
-	];
+	const EXAMPLES: { name: string; scheme: Palette; title: string; tags: readonly string[] }[] = iconExamples().map((ex) => ({
+		name: ex.name,
+		scheme: ex.palette,
+		title: ex.title,
+		tags: ex.tags,
+	}));
 
 	function loadIcon(name: string, sch: Palette): void {
 		scheme = sch;
@@ -205,7 +193,7 @@
 	function exampleMatches(ex: (typeof EXAMPLES)[number]): boolean {
 		const q = exampleQuery.trim().toLowerCase();
 		if (!q) return true;
-		return ex.name.toLowerCase().includes(q) || ex.scheme.includes(q);
+		return ex.name.toLowerCase().includes(q) || ex.scheme.includes(q) || ex.title.toLowerCase().includes(q) || ex.tags.some((tag) => tag.includes(q));
 	}
 	const shownExamples = $derived(EXAMPLES.filter(exampleMatches).sort(byIconName));
 
@@ -359,6 +347,163 @@
 
 	const selected = $derived(layers.find((l) => l.id === selectedId) ?? null);
 
+	type Point = [number, number];
+	const GRID_UNITS = 24;
+	const SNAP_STEP = 5;
+
+	let drawing = $state(false);
+	let snap = $state(true);
+	let penSurface = $state<SVGSVGElement | undefined>();
+	let penFrame = $state<SVGGElement | undefined>();
+	let penMatrix = $state<DOMMatrix | null>(null);
+	let dragIndex: number | null = null;
+
+	const penLayer = $derived(drawing && selected && isPointLayer(selected.keyword) ? selected : null);
+	const penFrameSpec = $derived.by(() => {
+		if (!penLayer || !iconName) return null;
+		const index = layers.indexOf(penLayer);
+		const composition = iconComposition(iconName);
+		return { viewBox: iconViewBox(composition), transform: iconLayerTransform(composition, index) };
+	});
+
+	function pointsOf(pts: string): Point[] {
+		const flat = resolveIconPoints(pts) ?? (pts.match(/[\d.]+/g) ?? []).map(Number);
+		const out: Point[] = [];
+		for (let i = 0; i + 1 < flat.length; i += 2) out.push([flat[i] as number, flat[i + 1] as number]);
+		return out;
+	}
+
+	const penPoints = $derived(penLayer ? pointsOf(penLayer.pts) : []);
+	const penClosed = $derived(penLayer ? pointKind(penLayer.keyword).closed : false);
+
+	function writePoints(points: Point[]): void {
+		if (penLayer) penLayer.pts = points.map(([x, y]) => `${x},${y}`).join(",");
+	}
+
+	function settlePoint(value: number): number {
+		const step = snap ? SNAP_STEP : 1;
+		return Math.max(0, Math.min(100, Math.round(value / step) * step));
+	}
+
+	function onScreen([x, y]: Point): Point {
+		if (!penMatrix) return [(x / 100) * GRID_UNITS, (y / 100) * GRID_UNITS];
+		const at = new DOMPoint((x / 100) * GRID_UNITS, (y / 100) * GRID_UNITS).matrixTransform(penMatrix);
+		return [at.x, at.y];
+	}
+
+	function fromPointer(event: PointerEvent): Point | null {
+		const screen = penFrame?.getScreenCTM();
+		if (!screen) return null;
+		const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(screen.inverse());
+		return [settlePoint((local.x / GRID_UNITS) * 100), settlePoint((local.y / GRID_UNITS) * 100)];
+	}
+
+	$effect(() => {
+		void penFrameSpec;
+		if (!penSurface || !penFrame) {
+			penMatrix = null;
+			return;
+		}
+		const surface = penSurface.getScreenCTM();
+		const frame = penFrame.getScreenCTM();
+		penMatrix = surface && frame ? surface.inverse().multiply(frame) : null;
+	});
+
+	function startPointDrag(event: PointerEvent, index: number): void {
+		dragIndex = index;
+		penSurface?.setPointerCapture(event.pointerId);
+	}
+
+	function addPointAt(event: PointerEvent): void {
+		if (event.button !== 0) return;
+		const at = fromPointer(event);
+		if (!at) return;
+		const index = penPoints.length;
+		writePoints([...penPoints, at]);
+		startPointDrag(event, index);
+	}
+
+	function insertPointAfter(event: PointerEvent, index: number): void {
+		event.stopPropagation();
+		const at = fromPointer(event);
+		if (!at) return;
+		const next = [...penPoints];
+		next.splice(index + 1, 0, at);
+		writePoints(next);
+		startPointDrag(event, index + 1);
+	}
+
+	function grabPoint(event: PointerEvent, index: number): void {
+		event.stopPropagation();
+		startPointDrag(event, index);
+	}
+
+	function movePoint(event: PointerEvent): void {
+		if (dragIndex === null) return;
+		const at = fromPointer(event);
+		if (!at) return;
+		const next = [...penPoints];
+		next[dragIndex] = at;
+		writePoints(next);
+	}
+
+	function endPointDrag(event: PointerEvent): void {
+		if (dragIndex === null) return;
+		dragIndex = null;
+		if (penSurface?.hasPointerCapture(event.pointerId)) penSurface.releasePointerCapture(event.pointerId);
+	}
+
+	function removePoint(index: number): void {
+		writePoints(penPoints.filter((_, i) => i !== index));
+	}
+
+	function nudgePoint(event: KeyboardEvent, index: number): void {
+		const step = event.shiftKey ? 10 : 1;
+		const delta: Record<string, Point> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+		if (event.key === "Delete" || event.key === "Backspace") {
+			event.preventDefault();
+			removePoint(index);
+			return;
+		}
+		const move = delta[event.key];
+		if (!move) return;
+		event.preventDefault();
+		const next = [...penPoints];
+		const [x, y] = next[index] as Point;
+		next[index] = [Math.max(0, Math.min(100, x + move[0])), Math.max(0, Math.min(100, y + move[1]))];
+		writePoints(next);
+	}
+
+	function midpoints(points: Point[], closed: boolean): Array<{ after: number; at: Point }> {
+		const out: Array<{ after: number; at: Point }> = [];
+		const segments = closed && points.length > 2 ? points.length : points.length - 1;
+		for (let i = 0; i < segments; i++) {
+			const a = points[i] as Point;
+			const b = points[(i + 1) % points.length] as Point;
+			out.push({ after: i, at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] });
+		}
+		return out;
+	}
+
+	function setPointKind(closed: boolean, smooth: boolean): void {
+		if (selected && isPointLayer(selected.keyword)) selected.keyword = pointKeyword(closed, smooth);
+	}
+
+	function startPath(): void {
+		if (selected && isPointLayer(selected.keyword)) {
+			drawing = !drawing;
+			return;
+		}
+		const l = makeLayer("curve", { pts: "", c: layers.length === 0 ? 1 : null });
+		layers = [...layers, l];
+		selectedId = l.id;
+		drawing = true;
+	}
+
+	function stopDrawingOnEscape(event: KeyboardEvent): void {
+		if (event.key === "Escape" && drawing) drawing = false;
+	}
+
 	function isLocked(l: MarkLayer, key: string): boolean {
 		return l.locks[key] === true;
 	}
@@ -389,7 +534,7 @@
 			parts.push(l.glyph || "A");
 			if (l.font) parts.push(`f${l.font}`);
 		}
-		if (l.keyword === "poly" || l.keyword === "polyline") parts.push(`pts${(l.pts || "").replace(/\s+/g, ",")}`);
+		if (isPointLayer(l.keyword)) parts.push(`pts${(l.pts || "").replace(/\s+/g, ",")}`);
 		if (l.p !== 5) parts.push(`p${l.p}`);
 		if (l.x) parts.push(`x${l.x}`);
 		if (l.y) parts.push(`y${l.y}`);
@@ -605,7 +750,7 @@
 				rest = rest.slice(lm[0].length);
 			}
 		}
-		if (keyword === "poly" || keyword === "polyline") {
+		if (isPointLayer(keyword)) {
 			const pm = /^-pts([a-z0-9.,]+)/.exec(rest);
 			if (pm) {
 				over.pts = pm[1];
@@ -871,7 +1016,7 @@
 	function layerSummary(l: MarkLayer): string {
 		const parts: string[] = [];
 		if (l.keyword === "letter") parts.push(`"${l.glyph}"${l.font ? ` f${l.font}` : ""}`);
-		if (l.keyword === "poly" || l.keyword === "polyline") {
+		if (isPointLayer(l.keyword)) {
 			const pairs = ((l.pts || "").match(/[\d.]+/g)?.length ?? 0) >> 1;
 			parts.push(pairs > 0 ? `${pairs} pts` : l.pts || "no pts");
 		}
@@ -1196,6 +1341,8 @@
 	}
 </script>
 
+<svelte:window onkeydown={stopDrawingOnEscape} />
+
 {#snippet lockGlyph(mode: "on" | "off" | "some")}
 	<svg class="ib__lock-svg" viewBox="0 0 24 24" aria-hidden="true">
 		<path class="ib__lock-shackle" d="M8 10V7a4 4 0 0 1 8 0v3" />
@@ -1375,9 +1522,42 @@
 						</div>
 					</div>
 
-					{#if l.keyword === "poly" || l.keyword === "polyline"}
+					{#if isPointLayer(l.keyword)}
 						<div class="ib__prop ib__prop--stack">
 							<div class="ib__prop-body">
+								<div class="ib__field ib__field--wide">
+									<span class="ib__field-label">Draw</span>
+									<Cluster gap={2} align="center">
+										<Button size="sm" variant={drawing ? "solid" : "subtle"} pressed={drawing} onclick={() => (drawing = !drawing)}>
+											<Icon name="pencil" size="sm" /> {drawing ? "Drawing on the canvas" : "Draw on the canvas"}
+										</Button>
+										<Switch bind:checked={snap} label="Snap" labelSide="end" />
+									</Cluster>
+								</div>
+								<div class="ib__field ib__field--wide">
+									<span class="ib__field-label">Path</span>
+									<Cluster gap={2}>
+										<Segmented value={pointKind(l.keyword).closed ? "filled" : "line"} onchange={(e) => setPointKind((e.target as HTMLInputElement).value === "filled", pointKind(l.keyword).smooth)} aria-label="Closed and filled, or open and stroked">
+											<Segment value="filled" label="Filled" />
+											<Segment value="line" label="Line" />
+										</Segmented>
+										<Segmented value={pointKind(l.keyword).smooth ? "smooth" : "straight"} onchange={(e) => setPointKind(pointKind(l.keyword).closed, (e.target as HTMLInputElement).value === "smooth")} aria-label="Straight edges or a smooth curve">
+											<Segment value="straight" label="Straight" />
+											<Segment value="smooth" label="Smooth" />
+										</Segmented>
+									</Cluster>
+								</div>
+								{#if drawing}
+									<p class="ib__hint">
+										Click the canvas to add a point and drag to place it. Drag a point to move it, click a
+										midpoint to insert one, and double-click a point (or focus it and press Delete) to
+										remove it. Arrow keys nudge a focused point; Escape stops drawing.
+									</p>
+									<Cluster gap={1}>
+										<Button size="sm" variant="subtle" disabled={penPoints.length === 0} onclick={() => removePoint(penPoints.length - 1)}>Remove last point</Button>
+										<Button size="sm" variant="subtle" disabled={penPoints.length === 0} onclick={() => writePoints([])}>Clear</Button>
+									</Cluster>
+								{/if}
 								<div class="ib__field ib__field--wide">
 									<span class="ib__field-label">Points</span>
 									<input
@@ -1528,12 +1708,59 @@
 
 	<div class="ib__content">
 		<section class="ib__stage" aria-label="Composed mark" style={`background-color: var(${previewBg})`}>
-			<div class="ib__canvas" data-grid>
+			<div class="ib__canvas" data-grid class:ib__canvas--drawing={!!penFrameSpec}>
 				{#if iconName}
 					{#key themeTick}<Icon name={iconName} colors={scheme} size="xl" label={slug(label) || undefined} />{/key}
 				{:else}
 					<p class="ib__empty">Add a primitive to start building.</p>
 				{/if}
+				{#if penFrameSpec}
+					<svg
+						class="ib__pen"
+						viewBox={penFrameSpec.viewBox}
+						bind:this={penSurface}
+						role="application"
+						aria-label="Path editor. Click to add a point, drag a point to move it, click a midpoint to insert one. Arrow keys nudge a focused point and Delete removes it."
+						onpointerdown={addPointAt}
+						onpointermove={movePoint}
+						onpointerup={endPointDrag}
+						onpointercancel={endPointDrag}
+					>
+						<g bind:this={penFrame} transform={penFrameSpec.transform}></g>
+						{#if penPoints.length > 1}
+							<polyline
+								class="ib__pen-path"
+								points={[...penPoints, ...(penClosed && penPoints.length > 2 ? [penPoints[0] as Point] : [])].map((p) => onScreen(p).join(",")).join(" ")}
+							/>
+						{/if}
+						{#each midpoints(penPoints, penClosed) as mid (mid.after)}
+							{@const [mx, my] = onScreen(mid.at)}
+							<circle class="ib__pen-mid" cx={mx} cy={my} r="0.45" onpointerdown={(e) => insertPointAfter(e, mid.after)} />
+						{/each}
+						{#each penPoints as point, index (index)}
+							{@const [px, py] = onScreen(point)}
+							<circle
+								class="ib__pen-point"
+								class:ib__pen-point--first={index === 0}
+								cx={px}
+								cy={py}
+								r="0.7"
+								tabindex="0"
+								role="button"
+								aria-label={`Point ${index + 1} at ${point[0]}, ${point[1]}`}
+								onpointerdown={(e) => grabPoint(e, index)}
+								onkeydown={(e) => nudgePoint(e, index)}
+								ondblclick={() => removePoint(index)}
+							/>
+						{/each}
+					</svg>
+				{/if}
+			</div>
+			<div class="ib__pen-bar">
+				<Button size="sm" variant={penFrameSpec ? "solid" : "subtle"} pressed={!!penFrameSpec} onclick={startPath}>
+					<Icon name="pencil" size="sm" />
+					{penFrameSpec ? "Stop drawing" : selected && isPointLayer(selected.keyword) ? "Draw this path" : "Draw a path"}
+				</Button>
 			</div>
 			<div class="ib__preview-foot">
 				<div class="ib__sizes">
@@ -1851,8 +2078,8 @@
 						<button
 							type="button"
 							class="ib__example"
-							title={exampleLabel(ex.name)}
-							aria-label={`Load ${exampleLabel(ex.name)}`}
+							title={ex.title}
+							aria-label={`Load ${ex.title}`}
 							onclick={() => loadIcon(ex.name, ex.scheme)}
 						>
 							{#key themeTick}<Icon name={ex.name} colors={ex.scheme} />{/key}
@@ -2056,6 +2283,7 @@
 		transition: background-color 0.15s ease;
 	}
 	.ib__canvas {
+		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -2099,6 +2327,53 @@
 	.ib__canvas :global(xtyle-icon) {
 		/* xl doubles this, so 7.5rem → a 15rem mark that exactly fills the 15rem canvas. */
 		font-size: 7.5rem;
+	}
+	.ib__canvas--drawing {
+		cursor: var(--cursor-crosshair);
+	}
+	.ib__pen {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		touch-action: none;
+	}
+	.ib__pen-path {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: var(--border-thin);
+		stroke-dasharray: 4 3;
+		vector-effect: non-scaling-stroke;
+		pointer-events: none;
+	}
+	.ib__pen-point,
+	.ib__pen-mid {
+		vector-effect: non-scaling-stroke;
+		cursor: var(--cursor-grab);
+	}
+	.ib__pen-point {
+		fill: var(--bg-0);
+		stroke: var(--accent);
+		stroke-width: var(--border-thick);
+	}
+	.ib__pen-point--first {
+		fill: var(--accent);
+	}
+	.ib__pen-point:focus-visible {
+		outline: none;
+		stroke: var(--ring);
+		stroke-width: calc(var(--border-thick) * 2);
+	}
+	.ib__pen-mid {
+		fill: var(--accent);
+		fill-opacity: 0.45;
+		stroke: none;
+		cursor: var(--cursor-copy);
+	}
+	.ib__pen-bar {
+		display: flex;
+		justify-content: center;
 	}
 
 	.ib__preview-foot {

@@ -1,35 +1,22 @@
 import {
-	bracketArms,
-	chamferOutline,
+	boxVertices,
+	breakOutline,
+	cornerMarks,
+	cornerOutline,
 	fillLayer,
-	frameCorners,
-	framedShape,
-	glowLayers,
+	frameCornerStyles,
+	getFrameCorner,
 	hatchPath,
 	lineLayer,
+	offsetVertices,
 	polygonPath,
 	polylinePath,
-	titledGeometry,
-	type FramedShapeStyle,
+	type FrameCornerStyle,
+	type FrameCornerStyles,
+	type FrameGap,
+	type FrameVertex,
 } from "./primitives.js";
-import type { FrameBox, FrameDrawing, FrameInsets, FrameKindDefinition, FrameLayer, FrameParam, FrameParams, FrameRect } from "./types.js";
-
-/** The line every procedural kind draws: its color, width, and glow. */
-export const FRAME_LINE_PARAMS: readonly FrameParam[] = [
-	{ name: "line", type: "color", default: "line-strong", description: "The line's color: a token or a CSS color." },
-	{ name: "lineWidth", type: "number", default: 2, min: 0, description: "The line's width, in pixels." },
-	{ name: "glowSize", type: "number", default: 0, min: 0, description: "How far the line's glow spreads, in pixels; 0 draws none." },
-	{ name: "glowStrength", type: "number", default: 0.7, min: 0, max: 1, description: "How bright the glow is, from 0 to 1." },
-];
-
-/** The fill every procedural kind can draw: its color, opacity, and scanlines. */
-export const FRAME_BODY_PARAMS: readonly FrameParam[] = [
-	{ name: "fill", type: "color", default: "bg-2", description: "The fill's color: a token or a CSS color." },
-	{ name: "fillAlpha", type: "number", default: 0.88, min: 0, max: 1, description: "How opaque the fill is." },
-	{ name: "scanlines", type: "integer", default: 3, min: 0, description: "Pixels between the fill's scanlines; 0 draws none." },
-	{ name: "shade", type: "color", default: "scrim", description: "The scanlines' color." },
-	{ name: "shadeAlpha", type: "number", default: 0.18, min: 0, max: 1, description: "How strong the scanlines are." },
-];
+import type { FrameBox, FrameDrawing, FrameInsets, FrameKindDefinition, FrameLayer, FrameParam, FrameParams, FramePathLayer, FramePoint, FrameRect, FrameTitle } from "./types.js";
 
 function num(params: FrameParams, name: string): number {
 	const value = params[name];
@@ -41,212 +28,272 @@ function text(params: FrameParams, name: string): string {
 	return typeof value === "string" ? value : String(value ?? "");
 }
 
-function shapeStyle(params: FrameParams): FramedShapeStyle {
-	return {
-		line: text(params, "line"),
-		lineWidth: num(params, "lineWidth"),
-		fill: text(params, "fill"),
-		fillAlpha: num(params, "fillAlpha"),
-		scanlines: num(params, "scanlines"),
-		shade: text(params, "shade"),
-		shadeAlpha: num(params, "shadeAlpha"),
-		inset: num(params, "inset"),
-		glowSize: num(params, "glowSize"),
-		glowStrength: num(params, "glowStrength"),
-	};
-}
-
-function bleed(params: FrameParams): number {
-	return num(params, "glowSize") + num(params, "lineWidth");
-}
-
-function px(value: number): string {
-	return `${Math.round(value * 100) / 100}px`;
-}
-
-function darkened(paint: string, amount: number): string {
-	return `color-mix(in srgb, ${paint} ${Math.round((1 - amount) * 1000) / 10}%, black)`;
-}
-
 function translucent(paint: string, alpha: number): string {
 	if (alpha >= 1) return paint;
 	return `color-mix(in srgb, ${paint} ${Math.round(alpha * 1000) / 10}%, transparent)`;
 }
 
-function clipPolygon(cut: number, corners: readonly string[]): string {
-	const c = px(cut);
-	const has = (corner: string): boolean => cut > 0 && corners.includes(corner);
-	const points = [
-		...(has("tl") ? [`0 ${c}`, `${c} 0`] : ["0 0"]),
-		...(has("tr") ? [`calc(100% - ${c}) 0`, `100% ${c}`] : ["100% 0"]),
-		...(has("br") ? [`100% calc(100% - ${c})`, `calc(100% - ${c}) 100%`] : ["100% 100%"]),
-		...(has("bl") ? [`${c} 100%`, `0 calc(100% - ${c})`] : ["0 100%"]),
-	];
-	return `clip-path: polygon(${points.join(", ")});`;
-}
+/** Where a shape frame sets its heading: leading the content, in the line, or in a tab raised from the edge. */
+export const FRAME_HEADING_STYLES = ["inside", "legend", "tab"] as const;
 
-function shapeFallback(params: FrameParams, corners: readonly string[]): string {
-	const background = num(params, "fillAlpha") > 0 ? ` background: ${translucent(text(params, "fill"), num(params, "fillAlpha"))};` : "";
-	const line = num(params, "lineWidth") > 0 ? ` box-shadow: inset 0 0 0 ${px(num(params, "lineWidth"))} ${text(params, "line")};` : "";
-	return `${clipPolygon(num(params, "chamfer"), corners)}${background}${line}`;
-}
+const PATTERN_ANGLES: Record<string, readonly number[]> = {
+	none: [],
+	horizontal: [0],
+	vertical: [90],
+	diagonal: [45],
+	grid: [0, 90],
+	crosshatch: [45, -45],
+};
 
-const TITLED_PARAMS: readonly FrameParam[] = [
-	{ name: "chamfer", type: "number", default: 10, min: 0, description: "How far each chamfered corner cuts in, in pixels." },
-	{ name: "tabHeight", type: "number", default: 26, min: 1, description: "The tab's height, and the footer's; it grows to fit taller actions." },
-	{ name: "gap", type: "number", default: 6, min: 0, description: "The space between the tab and the step, and between the step and the content." },
-	{ name: "tabPadding", type: "number", default: 6, min: 0, description: "The space either side of the title inside the tab." },
-	{ name: "nudge", type: "number", default: 8, description: "How far the tab reaches past its slot, so it nests against the step." },
-	{ name: "inset", type: "number", default: 4, min: 0, description: "How far inside the line the inner outline runs; 0 draws none." },
-	{ name: "padding", type: "number", default: 12, min: 0, description: "The padding round the content." },
-	...FRAME_LINE_PARAMS,
-	...FRAME_BODY_PARAMS,
-	{ name: "tab", type: "color", default: "accent", description: "The tab's color." },
-	{ name: "tabText", type: "color", default: "accent-fg", description: "The title's color." },
-	{ name: "tabStyle", type: "enum", default: "solid", options: ["solid", "striped"], description: "`solid` fills the tab; `striped` draws the frame's fill under stripes in the tab color, outlined." },
-	{ name: "notch", type: "color", default: "line", description: "The notch mark's color." },
+/** The parameters a `shape` frame takes. Every length and color names a token by default, so an unconfigured frame wears the theme. */
+export const SHAPE_PARAMS: readonly FrameParam[] = [
+	{
+		name: "corners",
+		type: "text",
+		default: "round",
+		description: "How each corner is drawn: one to four corner styles (`square`, `round`, `cut`, `notch`, `scoop`, or one added with `registerFrameCorner`), top-left first, filled in as `border-radius` fills its corners.",
+	},
+	{ name: "size", type: "length", default: "radius-lg", fallback: 8, min: 0, description: "How far each corner reaches along its sides: pixels or a token." },
+	{ name: "edge", type: "enum", default: "full", options: ["full", "corners", "none"], description: "`full` draws the line all the way round, `corners` only where it turns, and `none` draws no line." },
+	{ name: "length", type: "length", default: 16, min: 0, description: "How far a `corners` edge reaches along each side from the corner." },
+	{ name: "line", type: "color", default: "line", description: "The line's color: a token or a CSS color." },
+	{ name: "lineWidth", type: "length", default: "border-thin", fallback: 1, min: 0, description: "The line's width: pixels or a token." },
+	{ name: "lineStyle", type: "enum", default: "solid", options: ["solid", "dashed", "dotted", "double"], description: "How the line is drawn." },
+	{ name: "fill", type: "color", default: "bg-0", description: "The fill's color: a token or a CSS color." },
+	{ name: "fillAlpha", type: "number", default: 1, min: 0, max: 1, description: "How opaque the fill is." },
+	{ name: "pattern", type: "enum", default: "none", options: Object.keys(PATTERN_ANGLES), description: "Lines hatched across the fill." },
+	{ name: "patternSpacing", type: "length", default: 6, min: 2, description: "Pixels from one hatched line to the next." },
+	{ name: "patternColor", type: "color", default: "line", description: "The hatched lines' color." },
+	{ name: "patternAlpha", type: "number", default: 0.35, min: 0, max: 1, description: "How strong the hatched lines are." },
+	{
+		name: "headingStyle",
+		type: "enum",
+		default: "inside",
+		options: FRAME_HEADING_STYLES,
+		description: "`inside` leads the content with the heading, `legend` sets it in the line, breaking it, and `tab` raises a tab from the edge to hold it.",
+	},
+	{ name: "headingEdge", type: "enum", default: "top", options: ["top", "bottom"], description: "The edge a `legend` or `tab` heading sits on." },
+	{ name: "headingAlign", type: "enum", default: "start", options: ["start", "center", "end"], description: "Where along its edge a `legend` or `tab` heading sits." },
+	{ name: "headingPadding", type: "length", default: "space-2", fallback: 8, min: 0, description: "The space round a `legend` or `tab` heading." },
+	{ name: "headingColor", type: "color", default: "fg-1", description: "The color of a `legend` or `tab` heading." },
+	{ name: "padding", type: "length", default: "space-4", fallback: 16, min: 0, description: "The padding round the content, inside the line." },
+	{ name: "gap", type: "length", default: "space-3", fallback: 12, min: 0, description: "The space between the content and the actions." },
 ];
 
-function titledTitleWidth(box: FrameBox, params: FrameParams): number {
-	return box.titleWidth > 0 ? box.titleWidth + num(params, "tabPadding") * 2 : 0;
+function tabVertices(width: number, height: number, tab: FrameRect, corners: FrameCornerStyles, size: number): FrameVertex[] {
+	const vertex = (x: number, y: number, corner: FrameCornerStyle): FrameVertex => ({ at: [x, y], corner, size });
+	const left = tab.x;
+	const right = tab.x + tab.width;
+	const top = tab.height;
+	const vertices: FrameVertex[] =
+		left <= 0.5 ? [vertex(0, 0, corners[0])] : [vertex(0, top, corners[0]), vertex(left, top, "square"), vertex(left, 0, corners[0])];
+	vertices.push(...(right >= width - 0.5 ? [vertex(width, 0, corners[1])] : [vertex(right, 0, corners[1]), vertex(right, top, "square"), vertex(width, top, corners[1])]));
+	vertices.push(vertex(width, height, corners[2]), vertex(0, height, corners[3]));
+	return vertices;
 }
 
-function drawTitled(box: FrameBox, params: FrameParams): FrameDrawing {
+function alongEdge(align: string, room: number, span: number, inset: number): number {
+	if (align === "center") return (room - span) / 2;
+	return align === "end" ? room - inset - span : inset;
+}
+
+interface ShapePlan {
+	vertices: FrameVertex[];
+	title: FrameRect | null;
+	headActions: FrameRect | null;
+	gaps: FrameGap[];
+	head: number;
+}
+
+function actionsSpan(box: FrameBox, align: string, title: FrameRect, inset: number, pad: number): { x: number; span: number } | null {
+	if (box.headActionsWidth <= 0) return null;
+	const span = box.headActionsWidth + pad * 2;
+	const x = align === "end" ? inset : box.width - inset - span;
+	const clear = x + span <= title.x || x >= title.x + title.width;
+	return clear && x >= 0 ? { x, span } : null;
+}
+
+function headActionsAt(box: FrameBox, x: number, y: number): FrameRect {
+	return { x, y, width: box.headActionsWidth, height: box.headActionsHeight };
+}
+
+function flipped<T extends FrameRect>(rect: T, h: number): T {
+	return { ...rect, y: h - rect.y - rect.height };
+}
+
+function plan(box: FrameBox, params: FrameParams, corners: FrameCornerStyles, half: number): ShapePlan {
 	const { width: w, height: h } = box;
-	const padding = num(params, "padding");
-	const gap = num(params, "gap");
-	const chamfer = num(params, "chamfer");
-	const strip = Math.max(num(params, "tabHeight"), box.actionsHeight);
-	const titleWidth = titledTitleWidth(box, params);
-	const shape = titledGeometry({ width: w, height: h, chamfer, titleWidth, strip, gap, nudge: num(params, "nudge"), inset: num(params, "inset") });
-	const layers: FrameLayer[] = framedShape(shape.outline, shapeStyle(params));
-	if (shape.notch.length === 3) layers.push(lineLayer(polygonPath(shape.notch), text(params, "notch"), 1.5));
-	if (shape.tab.length >= 3) {
-		const striped = text(params, "tabStyle") === "striped";
-		const tabPath = polygonPath(shape.tab);
-		const tab = text(params, "tab");
-		layers.push(striped ? fillLayer(tabPath, text(params, "fill"), num(params, "fillAlpha")) : fillLayer(tabPath, tab));
-		const scanlines = num(params, "scanlines");
-		const stripes = hatchPath(shape.tab, { every: striped && scanlines > 0 ? scanlines : 3, start: h - strip + 2, end: h - 1 });
-		if (stripes) layers.push(striped ? lineLayer(stripes, tab, 1, 0.5) : lineLayer(stripes, darkened(tab, 0.2), 1, 0.6));
-		if (striped) layers.push(lineLayer(tabPath, tab, Math.max(1, num(params, "lineWidth") / 2)));
+	const size = num(params, "size");
+	const style = text(params, "headingStyle");
+	const align = text(params, "headingAlign");
+	const pad = num(params, "headingPadding");
+	const room = box.titleWidth + pad * 2;
+	if (box.titleWidth > 0 && style === "tab") {
+		const span = Math.min(room, w);
+		const height = Math.max(box.titleHeight + pad, box.headActionsHeight);
+		const tab = { x: alongEdge(align, w, span, 0), y: 0, width: span, height };
+		const across = actionsSpan(box, align, tab, Math.max(size, num(params, "padding")), 0);
+		const headActions = across ? headActionsAt(box, across.x, (height - box.headActionsHeight) / 2) : null;
+		return { vertices: tabVertices(w, h, tab, corners, size), title: tab, headActions, gaps: [], head: tab.height };
 	}
-	const hasTitle = titleWidth > 0;
-	const footer: FrameRect | null = hasTitle
-		? (() => {
-				const left = titleWidth + gap + strip + gap + gap;
-				return { x: left, y: h - strip, width: Math.max(0, w - chamfer - left), height: strip };
-			})()
-		: box.actionsHeight > 0
-			? { x: padding, y: h - strip - padding, width: Math.max(0, w - padding * 2), height: strip }
-			: null;
-	const bottom = hasTitle ? strip + gap + padding : padding + (box.actionsHeight > 0 ? strip + padding : 0);
-	return {
-		layers,
-		padding: [padding, padding, bottom, padding],
-		title: hasTitle
-			? { x: 0, y: h - strip, width: titleWidth + num(params, "nudge"), height: strip, color: text(params, "tabText"), align: "center", padding: num(params, "tabPadding") }
-			: null,
-		footer,
-		bleed: bleed(params),
-	};
-}
-
-/** The titled frame: a panel whose title is a tab nested in a notch of its own frame, with a footer for actions beside it. */
-export const titledKind: FrameKindDefinition = {
-	name: "titled",
-	description: "A chamfered panel whose title is a tab nested in a notch of the frame, its footer holding the actions beside it.",
-	params: TITLED_PARAMS,
-	titled: true,
-	draw: drawTitled,
-	fallback: (params) => shapeFallback(params, ["tl", "tr", "br"]),
-	since: "0.14.0",
-};
-
-const PLATE_PARAMS: readonly FrameParam[] = [
-	{ name: "chamfer", type: "number", default: 10, min: 0, description: "How far each cut corner reaches in, in pixels." },
-	{ name: "corners", type: "text", default: "all", description: "The corners cut: `all`, or any of `tl tr br bl`." },
-	{ name: "inset", type: "number", default: 4, min: 0, description: "How far inside the line the inner outline runs; 0 draws none." },
-	{ name: "padding", type: "number", default: 12, min: 0, description: "The padding round the content." },
-	{ name: "gap", type: "number", default: 8, min: 0, description: "The space between the content and the actions." },
-	...FRAME_LINE_PARAMS,
-	...FRAME_BODY_PARAMS,
-];
-
-function actionsFooter(box: FrameBox, padding: number): FrameRect | null {
-	return box.actionsHeight > 0 ? { x: padding, y: box.height - padding - box.actionsHeight, width: Math.max(0, box.width - padding * 2), height: box.actionsHeight } : null;
-}
-
-function actionsPadding(box: FrameBox, padding: number, gap: number): FrameInsets {
-	return [padding, padding, padding + (box.actionsHeight > 0 ? box.actionsHeight + gap : 0), padding];
-}
-
-/** The plate: a cut-corner panel with the titled frame's line, glow, fill and scanlines, and no tab. */
-export const plateKind: FrameKindDefinition = {
-	name: "plate",
-	description: "A cut-corner panel: the titled frame's line, glow, fill and scanlines, with no tab.",
-	params: PLATE_PARAMS,
-	draw(box, params) {
-		const outline = chamferOutline(box.width, box.height, num(params, "chamfer"), frameCorners(text(params, "corners")));
-		const padding = num(params, "padding");
+	if (box.titleWidth > 0 && style === "legend") {
+		const line = Math.max(box.titleHeight / 2, box.headActionsHeight / 2, half);
+		const inset = Math.max(size, num(params, "padding"));
+		const span = Math.max(0, Math.min(room, w - inset * 2));
+		const x = alongEdge(align, w, span, inset);
+		const title = { x, y: line - box.titleHeight / 2, width: span, height: box.titleHeight };
+		const across = actionsSpan(box, align, title, inset, pad);
+		const gaps: FrameGap[] = [{ y: line, from: x, to: x + span }];
+		if (across) gaps.push({ y: line, from: across.x, to: across.x + across.span });
 		return {
-			layers: framedShape(outline, shapeStyle(params)),
-			padding: actionsPadding(box, padding, num(params, "gap")),
-			title: null,
-			footer: actionsFooter(box, padding),
-			bleed: bleed(params),
+			vertices: boxVertices({ x: 0, y: line - half, width: w, height: h - line + half }, corners, size),
+			title,
+			headActions: across ? headActionsAt(box, across.x + pad, line - box.headActionsHeight / 2) : null,
+			gaps,
+			head: line - half,
 		};
-	},
-	fallback: (params) => shapeFallback(params, frameCorners(text(params, "corners"))),
-	since: "0.14.0",
-};
+	}
+	return { vertices: boxVertices({ x: 0, y: 0, width: w, height: h }, corners, size), title: null, headActions: null, gaps: [], head: 0 };
+}
 
-const BRACKETS_PARAMS: readonly FrameParam[] = [
-	{ name: "length", type: "number", default: 14, min: 0, description: "How far each bracket's arms reach along the edges, in pixels." },
-	{ name: "inset", type: "number", default: 0, min: 0, description: "How far in from the box the brackets sit." },
-	{ name: "padding", type: "number", default: 12, min: 0, description: "The padding round the content." },
-	{ name: "gap", type: "number", default: 8, min: 0, description: "The space between the content and the actions." },
-	{ ...FRAME_LINE_PARAMS[0]!, default: "accent" },
-	...FRAME_LINE_PARAMS.slice(1),
-	...FRAME_BODY_PARAMS.map((param) => (param.name === "fillAlpha" ? { ...param, default: 0 } : param.name === "scanlines" ? { ...param, default: 0 } : param)),
-];
+function lineDash(style: string, width: number): Pick<FramePathLayer, "dash" | "cap"> {
+	if (style === "dashed") return { dash: [width * 3, width * 2] };
+	if (style === "dotted") return { dash: [0, width * 2], cap: "round" };
+	return {};
+}
 
-/** Corner brackets: an L at each corner and nothing between, the HUD look for an overlay, a target, or a card. */
-export const bracketsKind: FrameKindDefinition = {
-	name: "brackets",
-	description: "Corner brackets: an L at each corner and nothing between, over an optional fill.",
-	params: BRACKETS_PARAMS,
-	draw(box, params) {
-		const style = shapeStyle(params);
-		const body = chamferOutline(box.width, box.height, 0);
-		const layers: FrameLayer[] = [];
-		if (style.fillAlpha > 0) {
-			layers.push(...framedShape(body, { ...style, lineWidth: 0, glowSize: 0, inset: 0 }));
+function strokeOf(points: readonly FramePoint[], gaps: readonly FrameGap[]): string {
+	if (gaps.length === 0) return polygonPath(points);
+	return breakOutline(points, gaps).map(polylinePath).join(" ");
+}
+
+function mirror(points: readonly FramePoint[], height: number): FramePoint[] {
+	return points.map(([x, y]) => [x, height - y] as FramePoint);
+}
+
+function drawShape(box: FrameBox, params: FrameParams): FrameDrawing {
+	const { width: w, height: h } = box;
+	const edge = text(params, "edge");
+	const lineWidth = edge === "none" ? 0 : num(params, "lineWidth");
+	const half = lineWidth / 2;
+	const style = text(params, "lineStyle");
+	const double = style === "double" && edge === "full";
+	const bottom = text(params, "headingEdge") === "bottom";
+	const given = frameCornerStyles(text(params, "corners"));
+	const corners: FrameCornerStyles = bottom ? [given[3], given[2], given[1], given[0]] : given;
+	const shape = plan(box, params, corners, half);
+	const lined = half > 0 ? offsetVertices(shape.vertices, half) : shape.vertices;
+	const flip = (points: readonly FramePoint[]): FramePoint[] => (bottom ? mirror(points, h) : [...points]);
+	const outline = flip(cornerOutline(lined));
+	const gaps = bottom ? shape.gaps.map((gap) => ({ ...gap, y: h - gap.y })) : shape.gaps;
+	const layers: FrameLayer[] = [];
+	if (outline.length >= 3) {
+		const area = polygonPath(outline);
+		const fillAlpha = num(params, "fillAlpha");
+		if (fillAlpha > 0) layers.push(fillLayer(area, text(params, "fill"), fillAlpha));
+		for (const angle of PATTERN_ANGLES[text(params, "pattern")] ?? []) {
+			const hatch = hatchPath(outline, { every: num(params, "patternSpacing"), angle });
+			if (hatch) layers.push(lineLayer(hatch, text(params, "patternColor"), 1, num(params, "patternAlpha")));
 		}
-		const arms = bracketArms(box.width, box.height, num(params, "length"), num(params, "inset") + style.lineWidth / 2);
-		const d = arms.map(polylinePath).join(" ");
-		layers.push(...glowLayers(d, { paint: style.line, width: style.lineWidth, size: style.glowSize, strength: style.glowStrength }));
-		if (style.lineWidth > 0) layers.push({ ...lineLayer(d, style.line, style.lineWidth), cap: "square" });
-		const padding = num(params, "padding");
-		return { layers, padding: actionsPadding(box, padding, num(params, "gap")), title: null, footer: actionsFooter(box, padding), bleed: bleed(params) };
-	},
-	fallback(params) {
+	}
+	if (lineWidth > 0 && outline.length >= 3) {
 		const paint = text(params, "line");
-		const width = px(num(params, "lineWidth"));
-		const length = px(num(params, "length"));
-		const inset = px(num(params, "inset"));
-		const corners = [
-			[`left ${inset}`, `top ${inset}`],
-			[`right ${inset}`, `top ${inset}`],
-			[`right ${inset}`, `bottom ${inset}`],
-			[`left ${inset}`, `bottom ${inset}`],
-		];
-		const arms = corners.flatMap(([x, y]) => [`linear-gradient(${paint}, ${paint}) ${x} ${y} / ${width} ${length} no-repeat`, `linear-gradient(${paint}, ${paint}) ${x} ${y} / ${length} ${width} no-repeat`]);
-		const fill = num(params, "fillAlpha") > 0 ? `, linear-gradient(${translucent(text(params, "fill"), num(params, "fillAlpha"))}, ${translucent(text(params, "fill"), num(params, "fillAlpha"))})` : "";
-		return `background: ${arms.join(", ")}${fill};`;
-	},
-	since: "0.14.0",
+		const dash = lineDash(style, lineWidth);
+		if (edge === "corners") {
+			const marks = cornerMarks(lined, num(params, "length")).map((mark) => polylinePath(flip(mark)));
+			layers.push({ ...lineLayer(marks.join(" "), paint, lineWidth), ...dash });
+		} else {
+			layers.push({ ...lineLayer(strokeOf(outline, gaps), paint, lineWidth), ...dash });
+			if (double) {
+				const inner = flip(cornerOutline(offsetVertices(shape.vertices, half + lineWidth * 2)));
+				const innerGaps = gaps.map((gap) => ({ ...gap, y: gap.y + (bottom ? -lineWidth * 2 : lineWidth * 2) }));
+				if (inner.length >= 3) layers.push(lineLayer(strokeOf(inner, innerGaps), paint, lineWidth));
+			}
+		}
+	}
+	const padding = num(params, "padding");
+	const clear = lineWidth * (double ? 3 : 1) + padding;
+	const near = shape.head + clear;
+	const sides: [number, number, number, number] = bottom ? [clear, clear, near, clear] : [near, clear, clear, clear];
+	const footer: FrameRect | null = box.actionsHeight > 0 ? { x: sides[3], y: h - sides[2] - box.actionsHeight, width: Math.max(0, w - sides[1] - sides[3]), height: box.actionsHeight } : null;
+	if (footer) sides[2] += box.actionsHeight + num(params, "gap");
+	const title: FrameTitle | null = shape.title
+		? {
+				...(bottom ? flipped(shape.title, h) : shape.title),
+				color: text(params, "headingColor"),
+				align: "center",
+				padding: num(params, "headingPadding"),
+			}
+		: null;
+	const headActions = shape.headActions && bottom ? flipped(shape.headActions, h) : shape.headActions;
+	return { layers, padding: sides, title, footer, headActions, bleed: 0 };
+}
+
+const CSS_CORNERS = [
+	{ edge: ["0", "0"], into: [0, -1], out: [1, 0] },
+	{ edge: ["100%", "0"], into: [1, 0], out: [0, 1] },
+	{ edge: ["100%", "100%"], into: [0, 1], out: [-1, 0] },
+	{ edge: ["0", "100%"], into: [-1, 0], out: [0, -1] },
+] as const;
+
+const CSS_CLIP_SEGMENTS = 4;
+
+function cssAlong(edge: string, by: number, size: string): string {
+	const step = Math.round(Math.abs(by) * 1000) / 1000;
+	if (step === 0) return edge;
+	const reach = step === 1 ? size : `${step} * ${size}`;
+	if (edge === "0") return by > 0 && step === 1 ? size : `calc(${by < 0 ? "-1 * " : ""}${reach})`;
+	return `calc(100% ${by < 0 ? "-" : "+"} ${reach})`;
+}
+
+function clipCorner(corner: FrameCornerStyle, size: string, at: number): string[] {
+	const { edge, into, out } = CSS_CORNERS[at]!;
+	const definition = getFrameCorner(corner);
+	const profile = !definition || definition.radius ? [[0, 0] as const] : definition.profile(CSS_CLIP_SEGMENTS);
+	return profile.map(([p, q]) => `${cssAlong(edge[0], into[0] * p + out[0] * q, size)} ${cssAlong(edge[1], into[1] * p + out[1] * q, size)}`);
+}
+
+function shapeFallback(params: FrameParams, css: Readonly<Record<string, string>>): string {
+	const corners = frameCornerStyles(text(params, "corners"));
+	const size = css.size ?? "0px";
+	const declarations = [`border-radius: ${corners.map((corner) => (getFrameCorner(corner)?.radius ? size : "0")).join(" ")}`];
+	if (corners.some((corner) => corner !== "square" && !getFrameCorner(corner)?.radius)) {
+		const points = corners.flatMap((corner, at) => clipCorner(corner, size, at));
+		declarations.push(`clip-path: polygon(${points.join(", ")})`);
+	}
+	const fill = num(params, "fillAlpha") > 0 ? translucent(text(params, "fill"), num(params, "fillAlpha")) : null;
+	const width = css.lineWidth ?? "1px";
+	const paint = text(params, "line");
+	const edge = text(params, "edge");
+	if (edge === "corners") {
+		const length = css.length ?? "16px";
+		const arms = (["left top", "right top", "right bottom", "left bottom"] as const).flatMap((at) => [
+			`linear-gradient(${paint}, ${paint}) ${at} / ${width} ${length} no-repeat`,
+			`linear-gradient(${paint}, ${paint}) ${at} / ${length} ${width} no-repeat`,
+		]);
+		declarations.push(`background: ${[...arms, ...(fill ? [`linear-gradient(${fill}, ${fill})`] : [])].join(", ")}`);
+	} else {
+		if (fill) declarations.push(`background: ${fill}`);
+		if (edge === "full" && num(params, "lineWidth") > 0) declarations.push(`box-shadow: inset 0 0 0 ${width} ${paint}`);
+	}
+	return `${declarations.join("; ")};`;
+}
+
+/**
+ * The shape frame: a box whose corners are each drawn their own way, its line full, at the corners only, or none,
+ * solid, dashed, dotted or double, over a fill that may be hatched, with the heading leading the content, set in
+ * the line, or raised in a tab. Its lengths and colors default to tokens, so with nothing set it wears the theme.
+ */
+export const shapeKind: FrameKindDefinition = {
+	name: "shape",
+	description: "A box whose corners, line, fill, and heading placement are each chosen: the general-purpose frame, wearing the theme by default.",
+	params: SHAPE_PARAMS,
+	titled: (params) => text(params, "headingStyle") !== "inside",
+	draw: drawShape,
+	fallback: shapeFallback,
+	since: "0.15.0",
 };
+
 
 /** Reads CSS-style edges (`8`, `"8 20"`, `"4 6 8 10"`, `[4, 6, 8, 10]`) in pixels as top, right, bottom and left; null for anything else. */
 export function frameInsets(value: unknown): FrameInsets | null {
@@ -321,4 +368,4 @@ export const sliceKind: FrameKindDefinition = {
 };
 
 /** The frame kinds xtyle registers before anything else, so a later registration of the same name replaces one. */
-export const BUILT_IN_FRAME_KINDS: readonly FrameKindDefinition[] = [sliceKind, titledKind, plateKind, bracketsKind];
+export const BUILT_IN_FRAME_KINDS: readonly FrameKindDefinition[] = [sliceKind, shapeKind];

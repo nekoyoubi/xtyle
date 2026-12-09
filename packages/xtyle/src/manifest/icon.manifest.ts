@@ -71,21 +71,31 @@ const libraryHtmlExample = `<!-- a database: the square-edged oval, capped with 
 
 <!-- filled art stacks; there is no line work to line up -->
 <xtyle-icon name="weather--sun-c4-x-18-y-16-s70--cloud-cf-s90-y8" size="xl"></xtyle-icon>
-<xtyle-icon name="spark--seal-c2--star4-s45-cf" size="xl"></xtyle-icon>`;
+<xtyle-icon name="spark--seal-c2--star4-s45-cf" size="xl"></xtyle-icon>
+
+<!-- things are solids too: a water level clipped to a flask is a potion -->
+<xtyle-icon name="potion--flask-cf-a30--water-c8-y8--flask-i-ko" size="xl"></xtyle-icon>
+
+<!-- nothing close in the library? draw it: a smooth curve through eight points -->
+<xtyle-icon name="ghost--curve-pts50,5,85,25,90,95,70,80,50,95,30,80,10,95,15,25-c9--dot-s12-x-8-y-8-cb--dot-s12-x8-y-8-cb" size="xl"></xtyle-icon>`;
 
 const librarySvelteExample = `<script lang="ts">
 	import { Icon } from "@xtyle/svelte";
 </script>
 
 <Icon name="database--cylinder-c1--disc-y-25-c3--disc-y-2-c2-a70" size="xl" />
-<Icon name="sea--circle-cb--water-c1--circle-i-ko" size="xl" />`;
+<Icon name="sea--circle-cb--water-c1--circle-i-ko" size="xl" />
+<Icon name="potion--flask-cf-a30--water-c8-y8--flask-i-ko" size="xl" />
+<Icon name="wave--curveline-pts5,60,25,30,50,60,75,30,95,60-c6" size="xl" />`;
 
 const libraryAstroExample = `---
 import Icon from "@xtyle/astro/Icon.astro";
 ---
 
 <Icon name="database--cylinder-c1--disc-y-25-c3--disc-y-2-c2-a70" size="xl" />
-<Icon name="sea--circle-cb--water-c1--circle-i-ko" size="xl" />`;
+<Icon name="sea--circle-cb--water-c1--circle-i-ko" size="xl" />
+<Icon name="potion--flask-cf-a30--water-c8-y8--flask-i-ko" size="xl" />
+<Icon name="wave--curveline-pts5,60,25,30,50,60,75,30,95,60-c6" size="xl" />`;
 
 const transformHtmlExample = `<!-- sx / sy stretch one layer out of its authored proportion, on top of s -->
 <xtyle-icon name="wide--circle-c2-sx150-sy60" size="xl"></xtyle-icon>
@@ -332,7 +342,7 @@ export const iconManifest: ComponentManifest = {
 			id: "primitive-library",
 			title: "The primitive library",
 			description:
-				"The library is mostly filled art rather than line work: solids you stack into a mark. Curves and nature (`wave`, `water`, `swish`, `blob`, `lens`, `leaf`, `cloud`, `mountain`, `sun`, `flame`, `drop`), volume (`disc`, `cylinder`, `cone`, `half`, `quarter`, `wedge`, `oval`, `pill`, `egg`, `arch`), polygons (`pentagon`, `octagon`, `trapezoid`, `ramp`, `squircle`, `gem`), markers (`banner`, `tag`, `bubble`, `chevron`, `arrow`), and stars (`star4` / `star6` / `star8`, `burst`, `seal`). `cylinder` is the square-edged oval a database icon is made of: stack a `disc` cap on one and you have the drum.",
+				"The library is mostly filled art rather than line work: solids you stack into a mark. Curves and nature (`wave`, `water`, `swish`, `blob`, `lens`, `leaf`, `cloud`, `mountain`, `sun`, `flame`, `drop`), volume (`disc`, `cylinder`, `cone`, `half`, `quarter`, `wedge`, `oval`, `pill`, `egg`, `arch`), polygons (`pentagon`, `octagon`, `trapezoid`, `ramp`, `squircle`, `gem`), markers (`banner`, `tag`, `bubble`, `chevron`, `arrow`), stars (`star4` / `star6` / `star8`, `burst`, `seal`), and things (`crown`, `key`, `lock`, `bell`, `flask`, `skull`, `sword`, `hourglass`, `house`, `person`, `pine`, `envelope`, `pin`, `puzzle`, `cog`, `paw`). `cylinder` is the square-edged oval a database icon is made of: stack a `disc` cap on one and you have the drum. When nothing in the library is close, `poly` / `polyline` join a `-pts` run of points with straight edges and `curve` / `curveline` pass a smooth curve through them, and `ICON_EXAMPLES` carries dozens of finished marks to start from. That library is open: `registerIconExamples` adds marks (or replaces one by name), a mod adds them through the `xtyle.icon-examples` slot, and `iconExamples()` answers the library as it stands.",
 			source: { html: libraryHtmlExample, svelte: librarySvelteExample, astro: libraryAstroExample },
 		},
 		{

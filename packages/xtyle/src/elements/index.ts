@@ -13,6 +13,7 @@ export {
 	type SerializedEvent,
 } from "./fragment-host.js";
 export { loadFrameKinds, unloadFrameKinds, FRAME_KIND_SLOT, type FrameKindFill, type FrameKindManifest } from "./frame-kinds.js";
+export { loadLiveSources, unloadLiveSources, LIVE_SOURCE_SLOT, type LiveSourceFill, type LiveSourceManifest } from "./live-sources.js";
 export { allowUriSchemes, allowedUriSchemes } from "./uri-schemes.js";
 export { registerBbcodeTags, defineBbcodeVocabulary } from "./bbcode-registry.js";
 export {

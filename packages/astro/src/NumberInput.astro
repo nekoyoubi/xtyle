@@ -94,6 +94,4 @@ const light = await renderFragmentLight("number-input", bindings);
 	class={extra}
 	{...rest}
 	set:html={light}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

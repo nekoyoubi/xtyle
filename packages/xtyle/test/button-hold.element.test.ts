@@ -61,6 +61,17 @@ describe("<xtyle-button hold>", () => {
 		expect(el.style.getPropertyValue("--xtyle-button-hold-progress")).toBe("");
 	});
 
+	it("completes on performance.now even when the frame clock runs behind it", () => {
+		const { el, heard } = make();
+		now = 1394;
+		el.push();
+		now = 1894;
+		const pending = frames;
+		frames = [];
+		for (const cb of pending) cb(562);
+		expect(heard).toEqual(["holdstart", "click"]);
+	});
+
 	it("cancels when let go early, and fires nothing", () => {
 		const { el, heard } = make();
 		el.push();

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { derive, listEffects, listConditions, effectsCss, EFFECT_TOKENS } from "../index.js";
-import { iconPrimitiveRoster, iconComposition, composeIcon } from "../index.js";
+import { iconPrimitiveRoster, iconComposition, composeIcon, iconExamples } from "../index.js";
 import { paletteNames } from "../series.js";
 import { ICON_GRAMMAR } from "./icon-grammar.js";
 import { auditRegister } from "../audit.js";
@@ -325,7 +325,7 @@ export function registerTools(server: McpServer, buildInfo: ServerBuildInfo): vo
 		{
 			title: "Speak the icon-name grammar: roster, rules, and render",
 			description:
-				"An icon name is its own spec — a short name is a known glyph, a longer name (`badge--circle-c2--star-s55-cf`) is a terse description of a mark composed to SVG on the fly. Without arguments, return everything needed to write one fluently: the full grammar (spec structure, object flags, the color-nibble palette, finish flags, the render model), the primitive roster (every primitive with its grammar keywords, aliases, family, description, and tags), the series palettes, and worked examples. Pass `primitive` to detail one primitive. Pass `name` to **compose that spec to SVG** and see the mark it produces — the fastest way to check a name renders what you meant.",
+				"An icon name is its own spec — a short name is a known glyph, a longer name (`badge--circle-c2--star-s55-cf`) is a terse description of a mark composed to SVG on the fly. Without arguments, return everything needed to write one fluently: the full grammar (spec structure, object flags, the color-nibble palette, finish flags, the render model), the primitive roster (every primitive with its grammar keywords, aliases, family, description, and tags), the series palettes, worked examples, and `library`: dozens of finished marks (badges, objects, game pieces, curves drawn point by point), each with a title, its palette, and tags, to render as-is or start from. Pass `primitive` to detail one primitive. Pass `name` to **compose that spec to SVG** and see the mark it produces — the fastest way to check a name renders what you meant.",
 			inputSchema: {
 				name: z.string().optional().describe("A full icon name/spec to compose to SVG, e.g. `database--cylinder-c1--disc-y-25-c3`. Returns the rendered SVG."),
 				primitive: z.string().optional().describe("A primitive keyword or library name to detail, e.g. `cylinder`. Omit both to get the full grammar and roster."),
@@ -359,6 +359,7 @@ export function registerTools(server: McpServer, buildInfo: ServerBuildInfo): vo
 				palettes: paletteNames(),
 				primitiveCount: roster.length,
 				primitives: roster,
+				library: iconExamples(),
 			});
 		},
 	);
@@ -425,6 +426,7 @@ export function registerTools(server: McpServer, buildInfo: ServerBuildInfo): vo
 				const opts = {
 					level,
 					largeText,
+					pinned: Object.keys(constraints),
 					...(ringFloor === undefined ? {} : { focusRingFloor: ringFloor }),
 				};
 				const native = derive(resolved, { constraints, knobs: target.knobs });

@@ -67,6 +67,4 @@ const composed = composeFallbackSlot(light, "icon", iconHtml)
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

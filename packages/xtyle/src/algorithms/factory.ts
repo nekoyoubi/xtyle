@@ -212,6 +212,8 @@ const CURSORS = {
 	text: "text",
 	grab: "grab",
 	grabbing: "grabbing",
+	crosshair: "crosshair",
+	copy: "copy",
 	default: "default",
 } as const;
 
@@ -478,6 +480,7 @@ function buildProduces(): { produces: string[]; categories: TokenCategories } {
 	add("--scrim", "color");
 	add("--surface-overlay", "color");
 	add("--surface-overlay-border", "color");
+	add("--surface-glass", "color");
 
 	for (let i = 0; i <= 3; i++) add(`--fg-${i}`, "color");
 	add("--fg-disabled", "color");
@@ -1459,6 +1462,7 @@ function buildGraphUncached(preset: PresetDefaults, opts: DeriveOptions): TokenN
 
 	const overlayBase = withLightness(bg0, scheme === "dark" ? bg0.l + 0.07 : bg0.l + 0.03);
 	lit("--surface-overlay", formatCss(overlayBase), refIfPinned("--bg-0"));
+	lit("--surface-glass", formatCss(withAlpha(overlayBase, extreme ? 1 : scheme === "dark" ? 0.62 : 0.68)), ["--surface-overlay"]);
 	lit(
 		"--surface-overlay-border",
 		formatCss(

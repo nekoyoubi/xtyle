@@ -182,11 +182,16 @@ xtyle-image { display: block; }
  * Escape, backdrop-click-to-close, and its own body-portal. These rules re-skin that dialog into an
  * immersive viewer through the `.xtyle-lightbox` host class and `::part`-adjacent slot styling — the
  * same override surface any app can use — so the lightbox is no longer a closed, hand-rolled box.
- * They live in the shared component sheet the dialog's shadow adopts, so `:host()` and `::slotted()`
- * resolve inside it; composed into `imageCss` below so the coverage lint still sees every token.
+ * Every rule is written twice: as `:host()` / `::slotted()` for the hydrated dialog's shadow, and as
+ * `xtyle-dialog.xtyle-lightbox …` for the server-rendered one a static page opens, where the shared sheet
+ * is a document stylesheet and a `:host` rule matches nothing. Composed into `imageCss` below so the
+ * coverage lint still sees every token.
  */
+const lightbox = (part: string): string => `:host(.xtyle-lightbox) ${part},\nxtyle-dialog.xtyle-lightbox ${part}`;
+const lightboxSlotted = (part: string): string => `:host(.xtyle-lightbox) ::slotted(${part}),\nxtyle-dialog.xtyle-lightbox ${part}`;
+
 export const imageLightboxCss = `
-:host(.xtyle-lightbox) .xtyle-dialog {
+${lightbox(".xtyle-dialog")} {
 	/* A definite viewport-relative size, not a max: a shrink-to-fit modal collapses to 0 around an
 	   image with only an intrinsic ratio and no intrinsic size (an SVG with a viewBox but no
 	   width/height), so the frame fills the capped area and the image is contained within it. */
@@ -199,7 +204,7 @@ export const imageLightboxCss = `
 	box-shadow: none;
 	overflow: visible;
 }
-:host(.xtyle-lightbox) .xtyle-dialog__header {
+${lightbox(".xtyle-dialog__header")} {
 	position: absolute;
 	top: var(--space-2);
 	right: var(--space-2);
@@ -207,12 +212,12 @@ export const imageLightboxCss = `
 	padding: 0;
 	border: 0;
 }
-:host(.xtyle-lightbox) .xtyle-dialog__close {
+${lightbox(".xtyle-dialog__close")} {
 	${cornerButton}
 	position: static;
 	cursor: var(--cursor-action, pointer);
 }
-:host(.xtyle-lightbox) .xtyle-dialog__body {
+${lightbox(".xtyle-dialog__body")} {
 	padding: 0;
 	display: flex;
 	align-items: center;
@@ -221,20 +226,20 @@ export const imageLightboxCss = `
 	   to the dialog (which closes on a self-click), keeping click-outside-to-dismiss. */
 	pointer-events: none;
 }
-:host(.xtyle-lightbox) .xtyle-dialog__footer {
+${lightbox(".xtyle-dialog__footer")} {
 	justify-content: center;
 	padding: var(--space-3) 0 0;
 	border: 0;
 	pointer-events: none;
 }
-:host(.xtyle-lightbox) ::slotted(.xtyle-image__full) {
+${lightboxSlotted(".xtyle-image__full")} {
 	display: block;
 	max-width: 100%;
 	max-height: 100%;
 	object-fit: contain;
 	pointer-events: none;
 }
-:host(.xtyle-lightbox) ::slotted(.xtyle-image__lightbox-caption) {
+${lightboxSlotted(".xtyle-image__lightbox-caption")} {
 	max-width: 72ch;
 	margin: 0;
 	color: var(--fg-1);

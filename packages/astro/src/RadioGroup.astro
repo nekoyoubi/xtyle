@@ -39,6 +39,4 @@ const shadow = `<style>${radioGroupHostCss}${radioCss}</style>${radioGroupMarkup
 >
 	<template shadowrootmode="open" shadowrootdelegatesfocus set:html={shadow}></template>
 	<slot />
-</xtyle-radio-group>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-radio-group>{!isStatic && <script>import "@xtyle/core/elements";</script>}

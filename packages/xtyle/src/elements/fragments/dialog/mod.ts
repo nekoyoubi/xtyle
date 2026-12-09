@@ -14,6 +14,7 @@ interface DialogBindings {
 	labelledby?: string | null;
 	closeLabel?: string | null;
 	noCloseButton?: boolean;
+	hasHeader?: boolean;
 	hasFooter?: boolean;
 	elementId?: string;
 	frame?: WornFrameArtBindings | null;
@@ -80,7 +81,10 @@ function inner(b: DialogBindings): string {
 	const frame = b.frame ? `<span class="xtyle-dialog__frame xtyle-frame__layer" part="frame" aria-hidden="true">${frameArtHtml(b.frame)}</span>` : "";
 	const surfaceStyle = frameSurface(b);
 
-	const header = `<header class="xtyle-dialog__header" part="header"><slot name="header">${titleMarkup}</slot>${closeButton}</header>`;
+	const header =
+		b.hasHeader !== false
+			? `<header class="xtyle-dialog__header" part="header"><slot name="header">${titleMarkup}</slot>${closeButton}</header>`
+			: "";
 
 	const footer = b.hasFooter
 		? `<footer class="xtyle-dialog__footer" part="footer" data-slot="footer"><slot name="footer"></slot></footer>`

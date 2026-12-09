@@ -65,7 +65,7 @@ out of the box.
 - **Accent surface/text**: `--accent-bg` `--accent-text` (contrast-tuned; ≠ fill)
 - **Form / field**: `--field-bg` `--field-border` `--line-strong` `--placeholder`
 - **Disabled content**: `--fg-disabled`
-- **Overlay surface**: `--surface-overlay` `--surface-overlay-border`
+- **Overlay surface**: `--surface-overlay` `--surface-overlay-border` `--surface-glass`
   (menus / popovers / tooltips / modals; distinct from the `bg-*` ladder)
 - **Links**: `--link` `--link-hover`
 

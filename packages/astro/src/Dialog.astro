@@ -13,7 +13,8 @@ interface Props {
 	labelledby?: string;
 	closeLabel?: string;
 	noCloseButton?: boolean;
-	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
+	/** Render without the element runtime: the native `<dialog>` is drawn at build time and a small static
+	 * controller opens it (from any `[data-xtyle-dialog-open="<id>"]` trigger, or the `open` attribute) and closes it. */
 	static?: boolean;
 	class?: string;
 	/** A theme frame to wear, by name; left out, it wears whatever frame the theme targets at it. */
@@ -51,6 +52,7 @@ const bindings = {
 	labelledby: labelledby ?? null,
 	closeLabel: closeLabel ?? null,
 	noCloseButton,
+	hasHeader: heading != null || !noCloseButton || hasHeader,
 	hasFooter,
 	elementId,
 };
@@ -75,6 +77,13 @@ const composed = composeFallbackSlot(light, "header", headerHtml)
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{
+	isStatic ? (
+		<script>
+			import { wireDialogs } from "@xtyle/core/static-controllers";
+			wireDialogs();
+		</script>
+	) : (
+		<script>import "@xtyle/core/elements";</script>
+	)
+}

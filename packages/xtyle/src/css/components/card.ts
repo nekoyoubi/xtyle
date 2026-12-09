@@ -7,6 +7,7 @@ export const cardCss = `
 .xtyle-card {
 	display: flex;
 	flex-direction: column;
+	flex: 1 1 auto;
 	font-family: var(--font-sans);
 	font-size: var(--text-body);
 	line-height: var(--leading-normal);
@@ -25,7 +26,7 @@ export const cardCss = `
 .xtyle-card--depth-md { --card-shadow: var(--elevation-1); --card-shadow-hover: var(--elevation-2); }
 .xtyle-card--depth-lg { --card-shadow: var(--elevation-2); --card-shadow-hover: var(--elevation-3); }
 .xtyle-card--overlay {
-	background: var(--surface-overlay);
+	background: var(--surface-glass, var(--surface-overlay));
 	border-color: var(--surface-overlay-border);
 }
 .xtyle-card--compact {

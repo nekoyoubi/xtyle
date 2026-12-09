@@ -1,9 +1,16 @@
 import type { ComponentManifest } from "./types.js";
+import { FULL_TONES } from "../vocab.js";
 
 const htmlExample = `<xtyle-card-link href="/components/button" interactive>
 	<strong slot="header">Button</strong>
 	The thing people click: variants, tones, and sizes.
 	<span slot="footer">View component →</span>
+</xtyle-card-link>
+
+<!-- a toned destination: the same leading accent bar Card takes -->
+<xtyle-card-link href="/components/alert" tone="danger">
+	<strong slot="header">Alert</strong>
+	A message that needs attention.
 </xtyle-card-link>`;
 
 const svelteExample = `<script lang="ts">
@@ -14,6 +21,11 @@ const svelteExample = `<script lang="ts">
 	{#snippet header()}<strong>Button</strong>{/snippet}
 	The thing people click: variants, tones, and sizes.
 	{#snippet footer()}<span>View component →</span>{/snippet}
+</CardLink>
+
+<CardLink href="/components/alert" tone="danger">
+	{#snippet header()}<strong>Alert</strong>{/snippet}
+	A message that needs attention.
 </CardLink>`;
 
 const astroExample = `---
@@ -24,6 +36,11 @@ import { CardLink } from "@xtyle/astro";
 	<strong slot="header">Button</strong>
 	The thing people click: variants, tones, and sizes.
 	<span slot="footer">View component →</span>
+</CardLink>
+
+<CardLink href="/components/alert" tone="danger">
+	<strong slot="header">Alert</strong>
+	A message that needs attention.
 </CardLink>`;
 
 export const cardLinkManifest: ComponentManifest = {
@@ -83,7 +100,7 @@ export const cardLinkManifest: ComponentManifest = {
 			name: "overlay",
 			type: "boolean",
 			default: "false",
-			description: "The overlay surface: a translucent fill over whatever sits behind it.",
+			description: "The translucent `--surface-glass` surface, a fill that lets whatever sits behind it show through.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -92,6 +109,14 @@ export const cardLinkManifest: ComponentManifest = {
 			default: "false",
 			description: "Tighter padding and gap for dense lists of link cards.",
 			bindings: ["html", "svelte", "astro"],
+		},
+		{
+			name: "tone",
+			type: "FullTone",
+			description:
+				"Adds the same leading-edge accent bar `Card` takes, in the chosen tone (any semantic role, accent variant, or named hue), so a grid of destinations can be told apart at a glance. Omit it for the plain neutral surface.",
+			bindings: ["html", "svelte", "astro"],
+			options: [...FULL_TONES],
 		},
 	],
 	variants: [],

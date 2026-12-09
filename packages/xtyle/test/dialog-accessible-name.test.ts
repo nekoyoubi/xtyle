@@ -48,6 +48,20 @@ describe("dialog: a re-labelled dialog announces its current name", () => {
 		expect(close()?.getAttribute("aria-label")).toBe("Close panel");
 	});
 
+	it("leaves the header out when nothing would fill it", () => {
+		const header = (el: HTMLElement) => (el.shadowRoot ?? el).querySelector(".xtyle-dialog__header");
+		const el = make({ label: "Confirm", "no-close-button": "" });
+		expect(header(el)).toBeNull();
+		expect(inner(el)?.getAttribute("aria-label")).toBe("Confirm");
+
+		el.setAttribute("heading", "Confirm");
+		expect(header(el)).not.toBeNull();
+
+		el.removeAttribute("heading");
+		el.removeAttribute("no-close-button");
+		expect(header(el)?.querySelector(".xtyle-dialog__close")).not.toBeNull();
+	});
+
 	it("lets a heading own the name, and keeps `aria-label` off it", () => {
 		const el = make({ heading: "Relic" });
 		expect(inner(el)?.getAttribute("aria-label")).toBeNull();

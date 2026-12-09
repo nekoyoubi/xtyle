@@ -11,6 +11,12 @@ interface Props {
 	reverse?: boolean;
 	variant?: string;
 	size?: string;
+	/**
+	 * Skip the element runtime: the toggle and its button render as static markup, and a few hundred
+	 * bytes of `@xtyle/core/scheme` flip the scheme, persist it, and fire `xtyle:scheme-change`. A page
+	 * that loads the elements anyway (a theme scope, any interactive component) upgrades it as usual.
+	 */
+	static?: boolean;
 	class?: string;
 	/** Any other attribute (`storage-key`, `id`, `data-*`, …) passes through to the element. */
 	[key: string]: unknown;
@@ -25,6 +31,7 @@ const {
 	reverse = false,
 	variant = "ghost",
 	size,
+	static: isStatic = false,
 	class: extra,
 	...rest
 } = Astro.props;
@@ -44,7 +51,14 @@ const hostClass = [schemeToggleHostClass({ scheme, reverse }), extra].filter(Boo
 	reverse={reverse || undefined}
 	{...rest}
 >
-	<Button iconOnly variant={variant} size={size} aria-label={name} title={name} set:html={glyphs} />
-</xtyle-scheme-toggle>
-
-<script>import "@xtyle/core/elements";</script>
+	<Button iconOnly variant={variant} size={size} aria-label={name} title={name} static={isStatic} set:html={glyphs} />
+</xtyle-scheme-toggle>{
+	isStatic ? (
+		<script>
+			import { wireSchemeToggles } from "@xtyle/core/scheme";
+			wireSchemeToggles();
+		</script>
+	) : (
+		<script>import "@xtyle/core/elements";</script>
+	)
+}

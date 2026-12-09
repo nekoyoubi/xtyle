@@ -1,4 +1,6 @@
 export { escapeHtml, escapeAttr, escapeCssUrl } from "./escape.js";
+export { lightboxViewerImage, lightboxViewerCaption, fillLightboxViewer } from "./lightbox-viewer.js";
+export type { LightboxTarget } from "./lightbox-viewer.js";
 export { cardHostCss } from "./card.js";
 export { badgeHostCss } from "./badge.js";
 export { dotHostCss, dotClass } from "./dot.js";

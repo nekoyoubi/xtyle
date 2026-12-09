@@ -134,6 +134,4 @@ const light = await renderFragmentLight("combobox", bindings);
 	class={extra}
 	set:html={light}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements/combobox.js";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements/combobox.js";</script>}

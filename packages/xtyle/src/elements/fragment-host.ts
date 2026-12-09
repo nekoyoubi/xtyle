@@ -3,6 +3,7 @@ import componentHost from "./fragments/component-host.json" with { type: "json" 
 import { sandboxInitOptions } from "../sandbox.js";
 import { builtInFillFor } from "./built-in-fills.js";
 import { flowKey } from "./flow-key.js";
+import { applyOps, collectHandlers, type HandlerDecl } from "../fill-ops.js";
 import { withHostHidden } from "./host-hidden.js";
 import { forwardAccessibleName } from "./accessible-name.js";
 
@@ -88,13 +89,8 @@ export interface FragmentIntent {
 	selectMode?: "replace" | "toggle" | "range";
 }
 
-/** One delegated handler a fill declares: the element inside its markup, the DOM event, and the sandbox
- * export that answers it with a {@link FragmentIntent}. */
-export interface HandlerDecl {
-	selector: string;
-	on: string;
-	handler: string;
-}
+export type { HandlerDecl } from "../fill-ops.js";
+export { collectHandlers } from "../fill-ops.js";
 
 /** One fill a mod declares for a component slot: which fragment it fills, the markup source file that
  * replaces the built-in's, and the handlers that wire that markup back to the sandbox. */
@@ -142,6 +138,10 @@ export interface FragmentBinding {
 	 * forward to repair only IDREFs that cross the shadow boundary. Defaults to `true`. */
 	hostName?: boolean;
 }
+
+/** The component host manifest every fill runs against, for a module that reads its declarations. */
+export const componentHostManifest: { capabilities?: Record<string, unknown>; formats?: Record<string, { schemes?: string[] }> } =
+	componentHost;
 
 const grantedCapabilities = Object.keys(
 	(componentHost as { capabilities?: Record<string, unknown> }).capabilities ?? {},
@@ -500,49 +500,7 @@ function serializeEvent(el: HTMLElement, event: Event): SerializedEvent {
 	};
 }
 
-/**
- * Apply a fill's op buffer to a live root — the browser half of the pair whose other half is
- * `applyOpsToHtml` in `elements/fragment-ssr`. A component renders through both over its life
- * (the build-time string rewrite, then this against the DOM), so the two must agree on every op:
- * a divergence shows up only for a reader who never reaches the second one.
- */
-export function applyOps(root: ShadowRoot | HTMLElement, ops: FragmentOp[]): void {
-	for (const op of ops) {
-		for (const el of root.querySelectorAll(op.selector)) {
-			applyOp(el, op);
-		}
-	}
-}
-
-function applyOp(el: Element, op: FragmentOp): void {
-	switch (op.op) {
-		case "replaceChildren":
-			el.innerHTML = String(op.value ?? "");
-			break;
-		case "setProp":
-		case "setAttr": {
-			const prop = op.prop ?? op.attr;
-			if (prop) {
-				const value = String(op.value ?? "");
-				if (value === "") el.removeAttribute(prop);
-				else el.setAttribute(prop, value);
-			}
-			break;
-		}
-		case "toggle":
-			(el as HTMLElement).hidden = !op.value;
-			break;
-		case "addClass":
-			el.classList.add(String(op.value));
-			break;
-		case "removeClass":
-			el.classList.remove(String(op.value));
-			break;
-		case "setText":
-			el.textContent = String(op.value ?? "");
-			break;
-	}
-}
+export { applyOps } from "../fill-ops.js";
 
 /** A region's consumer-provided nodes: its captured children minus the fill's own fallback
  * (`[data-slot-fallback]`) and the `<!--xtyle:slot-->` composition marker comment. So `hasSlotted`
@@ -928,13 +886,3 @@ export function fillSource(manifest: unknown, fragmentId: string): string {
 	return "";
 }
 
-function collectHandlers(manifest: unknown): HandlerDecl[] {
-	const fills = (manifest as { fills?: Record<string, Array<{ handlers?: HandlerDecl[] }>> }).fills ?? {};
-	const out: HandlerDecl[] = [];
-	for (const list of Object.values(fills)) {
-		for (const fill of list) {
-			if (fill.handlers) out.push(...fill.handlers);
-		}
-	}
-	return out;
-}

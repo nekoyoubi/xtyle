@@ -32,6 +32,43 @@ describe("binding parity", () => {
 		expect(missing.map((c) => c.id)).toEqual([]);
 	});
 
+	it("a manifest lists `static` exactly when its Astro wrapper accepts it", () => {
+		const astroSrc = resolve(here, "../..", "astro", "src");
+		const wrapperFile = new Map(
+			readdirSync(astroSrc)
+				.filter((f) => f.endsWith(".astro"))
+				.map((f) => [key(f.slice(0, -".astro".length)), f]),
+		);
+		const disagree = components
+			.filter((c) => c.bindings.includes("astro"))
+			.filter((c) => {
+				const file = wrapperFile.get(key(c.id));
+				if (!file) return false;
+				const accepts = /\bstatic\?:\s*boolean/.test(readFileSync(resolve(astroSrc, file), "utf8"));
+				const listed = c.props.some((p) => p.name === "static" && p.bindings.includes("astro"));
+				return accepts !== listed;
+			});
+		expect(disagree.map((c) => c.id)).toEqual([]);
+	});
+
+	it("a manifest's static mode matches whether its Astro wrapper ships a controller", () => {
+		const astroSrc = resolve(here, "../..", "astro", "src");
+		const wrapperFile = new Map(
+			readdirSync(astroSrc)
+				.filter((f) => f.endsWith(".astro"))
+				.map((f) => [key(f.slice(0, -".astro".length)), f]),
+		);
+		const disagree = components
+			.filter((c) => c.bindings.includes("astro") && c.static !== false)
+			.filter((c) => {
+				const file = wrapperFile.get(key(c.id));
+				if (!file) return false;
+				const ships = /@xtyle\/core\/(static-controllers|scheme)["']|from "\.\/Lightbox\.astro"/.test(readFileSync(resolve(astroSrc, file), "utf8"));
+				return ships !== (c.static === "controller");
+			});
+		expect(disagree.map((c) => c.id)).toEqual([]);
+	});
+
 	it("every Svelte wrapper file is re-exported from the @xtyle/svelte barrel", () => {
 		const svelteSrc = resolve(here, "../..", "svelte", "src");
 		const files = readdirSync(svelteSrc).filter((f) => f.endsWith(".svelte"));
@@ -119,5 +156,16 @@ describe("binding parity", () => {
 			})
 			.filter(Boolean);
 		expect(gaps).toEqual([]);
+	});
+
+	it("no Astro wrapper renders whitespace after its element, so an inline one sits flush against punctuation", () => {
+		const astroSrc = resolve(here, "../..", "astro", "src");
+		const trailing = readdirSync(astroSrc)
+			.filter((f) => f.endsWith(".astro"))
+			.filter((f) => {
+				const template = readFileSync(resolve(astroSrc, f), "utf8").split(/^---$/m).slice(2).join("---");
+				return /(\/>|<\/[a-z-]+>)\s+(\{\s*!?isStatic|<script>)/.test(template);
+			});
+		expect(trailing).toEqual([]);
 	});
 });

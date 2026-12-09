@@ -67,6 +67,4 @@ const light = await renderFragmentLight("markdown", bindings);
 	class={extra}
 	set:html={light}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

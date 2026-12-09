@@ -79,6 +79,4 @@ const composed = decorateTable(authored, tableParts, tableClasses, ariaLabel);
 	class:list={[tableParts.wrap, extra]}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

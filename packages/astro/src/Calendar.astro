@@ -154,6 +154,4 @@ const light = await renderFragmentLight("calendar", bindings as unknown as Recor
 	class={extra}
 	set:html={light}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

@@ -131,12 +131,13 @@ const TONE_GROUPS = [
 	</Stack>
 
 	<div class="demo-card__overlay-stage">
-		<Card overlay class="demo-card__overlay">
+		<Card overlay data-fx="frost" class="demo-card__overlay">
 			<Stack gap={2}>
 				<Heading level={2} size="md">Overlay surface</Heading>
 				<Text tone="muted" size="sm">
-					The translucent variant for cards that float over content — popovers,
-					menus, command palettes.
+					The translucent variant, on <code>--surface-glass</code>: whatever sits
+					behind the card shows through. Here it also wears <code>data-fx="frost"</code>,
+					which blurs the stripes under it and follows the card's rounded corners.
 				</Text>
 				<Separator size="thin" />
 				<Cluster gap={2} justify="end">
@@ -149,9 +150,9 @@ const TONE_GROUPS = [
 	<Stack gap={3}>
 		<Text tone="subtle" size="sm">
 			A card wears a theme frame by name with <code>frame</code>, or the frame its theme targets at <code>card</code>: here a
-			<code>plate</code> cut at two corners, drawn for the card's own box in place of its fill and border.
+			<code>shape</code> frame cut at two corners, drawn for the card's own box in place of its fill and border.
 		</Text>
-		<Card frame="demo-plate">
+		<Card frame="demo-notched">
 			<Heading slot="header" level={3} size="sm">Quartermaster</Heading>
 			<Text size="sm">Three crates of arrows, one of salt.</Text>
 		</Card>

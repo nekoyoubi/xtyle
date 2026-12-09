@@ -2,6 +2,7 @@ import { XtyleElement, define, type StyleMode } from "./base.js";
 import { cardLinkHostCss } from "../markup/index.js";
 import { FragmentHost } from "./fragment-host.js";
 import { manifest, fragmentSources } from "./fragments/card-link/source.generated.js";
+import { resolveOptionalTone } from "../vocab.js";
 
 export class XtyleCardLink extends XtyleElement {
 	static override readonly delegatesFocus = true;
@@ -14,7 +15,14 @@ export class XtyleCardLink extends XtyleElement {
 	}
 
 	static get observedAttributes(): string[] {
-		return ["href", "target", "rel", "interactive", "overlay", "compact"];
+		return ["href", "target", "rel", "interactive", "overlay", "compact", "tone"];
+	}
+
+	get tone(): string | null {
+		return resolveOptionalTone(this.getAttribute("tone"));
+	}
+	set tone(value: string | null | undefined) {
+		this.reflectString("tone", value);
 	}
 
 	get href(): string | null {
@@ -57,6 +65,7 @@ export class XtyleCardLink extends XtyleElement {
 			interactive: this.interactive,
 			overlay: this.overlay,
 			compact: this.compact,
+			tone: this.tone,
 			hasHeader: this.fragment.hasSlotted("header"),
 			hasFooter: this.fragment.hasSlotted("footer"),
 			ariaLabel: this.getAttribute("aria-label") ?? this.slottedName("header") ?? this.slottedName(),

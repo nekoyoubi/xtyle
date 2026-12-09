@@ -26,6 +26,7 @@
       parts.push(`stroke:${layer.stroke}`, `stroke-width:${number(layer.width ?? 1)}`);
       if (layer.join) parts.push(`stroke-linejoin:${layer.join}`);
       if (layer.cap) parts.push(`stroke-linecap:${layer.cap}`);
+      if (layer.dash?.length) parts.push(`stroke-dasharray:${layer.dash.map(number).join(" ")}`);
     }
     if (layer.opacity !== void 0 && layer.opacity < 1) parts.push(`opacity:${number(Math.max(0, layer.opacity))}`);
     return parts.join(";");
@@ -173,7 +174,9 @@
   function isCollapsible(b) {
     return (b.variant ?? "default") === "collapsible";
   }
-  var ACTIONS_SLOT = `<span class="xtyle-slot" data-slot="actions"><slot name="actions"></slot></span>`;
+  function actionsSlot(style = "") {
+    return `<span class="xtyle-slot xtyle-panel__actions" data-slot="actions" data-panel-actions${style ? ` data-placed="true" style="${escapeAttr(style)}"` : ""}><slot name="actions"></slot></span>`;
+  }
   function hasHeader(b) {
     return (b.heading ?? "") !== "" || b.hasActions === true;
   }
@@ -198,17 +201,20 @@
     const uid = b.titleId ?? "xtyle-panel";
     if (isCollapsible(b)) {
       const expanded = b.open ? "true" : "false";
-      return `<div class="xtyle-panel__header xtyle-panel__header--toggle" part="header"><button class="xtyle-panel__toggle" part="toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeAttr(uid)}-region">${marker(b)}<span class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}">${escapeHtml(b.heading ?? "")}</span></button>${ACTIONS_SLOT}</div><div class="xtyle-panel__collapse" part="collapse" id="${escapeAttr(uid)}-region" role="region" aria-labelledby="${escapeAttr(uid)}"${b.open ? "" : " hidden"}>${body(b)}</div>`;
+      return `<div class="xtyle-panel__header xtyle-panel__header--toggle" part="header"><button class="xtyle-panel__toggle" part="toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeAttr(uid)}-region">${marker(b)}<span class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}">${escapeHtml(b.heading ?? "")}</span></button>${actionsSlot()}</div><div class="xtyle-panel__collapse" part="collapse" id="${escapeAttr(uid)}-region" role="region" aria-labelledby="${escapeAttr(uid)}"${b.open ? "" : " hidden"}>${body(b)}</div>`;
     }
     const tag = `h${level(b)}`;
     const headingText = b.frame?.titled ? `<span class="xtyle-panel__title-text" data-panel-title-text>${escapeHtml(b.heading ?? "")}</span>` : escapeHtml(b.heading ?? "");
     const headingHtml = b.heading ? `<${tag} class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}"${frameTitle(b) ? ` style="${escapeAttr(frameTitle(b))}"` : ""}>${headingText}</${tag}>` : "";
-    const header = hasHeader(b) ? `<header class="xtyle-panel__header" part="header">${headingHtml}<span class="xtyle-panel__spacer" part="spacer"></span>${ACTIONS_SLOT}</header>` : "";
+    const header = hasHeader(b) ? `<header class="xtyle-panel__header" part="header">${headingHtml}<span class="xtyle-panel__spacer" part="spacer"></span>${actionsSlot(frameActions(b))}</header>` : "";
     const frame = b.frame ? `<span class="xtyle-panel__frame xtyle-frame__layer" part="frame" aria-hidden="true" data-panel-frame>${frameArtHtml(b.frame)}</span>` : "";
     return `${frame}${header}${body(b)}`;
   }
   function frameTitle(b) {
     return b.frame?.titled && b.frame.measured ? frameTitleStyle(b.frame.drawing?.title) : "";
+  }
+  function frameActions(b) {
+    return b.frame?.titled && b.frame.measured ? frameRectStyle(b.frame.drawing?.headActions) : "";
   }
   function frameSurface(b) {
     return isCollapsible(b) ? "" : wornPaddingStyle(b.frame, b.framePadding);
@@ -233,6 +239,8 @@
       ops.setAttr(".xtyle-panel", "style", frameSurface(bindings));
       ops.replaceChildren(".xtyle-panel__frame", frameArtHtml(bindings.frame));
       ops.setAttr(".xtyle-panel__title", "style", frameTitle(bindings));
+      ops.setAttr(".xtyle-panel__actions", "style", frameActions(bindings));
+      ops.setAttr(".xtyle-panel__actions", "data-placed", frameActions(bindings) ? "true" : "");
     }
     if (isCollapsible(bindings)) {
       const open = bindings.open === true;

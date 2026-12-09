@@ -1,6 +1,7 @@
 <script lang="ts">
 	import "@xtyle/core/elements/card-link.js";
 	import type { Snippet } from "svelte";
+	import type { FullTone as Tone } from "@xtyle/core";
 
 	interface Props {
 		href?: string;
@@ -9,6 +10,7 @@
 		interactive?: boolean;
 		overlay?: boolean;
 		compact?: boolean;
+		tone?: Tone;
 		header?: Snippet;
 		footer?: Snippet;
 		children?: Snippet;
@@ -23,6 +25,7 @@
 		interactive = true,
 		overlay = false,
 		compact = false,
+		tone,
 		header,
 		footer,
 		children,
@@ -38,6 +41,7 @@
 	interactive={interactive ? "true" : "false"}
 	overlay={overlay || undefined}
 	compact={compact || undefined}
+	{tone}
 >
 	{#if header}<span slot="header">{@render header()}</span>{/if}
 	{@render children?.()}

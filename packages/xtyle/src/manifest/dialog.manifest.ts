@@ -56,11 +56,23 @@ import { Button, Dialog } from "@xtyle/astro";
 	document.getElementById("cancel-confirm")?.addEventListener("click", () => dialog?.close());
 </script>`;
 
-const frameHtmlExample = "<xtyle-dialog id=\"expedition\" frame=\"hud\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t<xtyle-button slot=\"footer\" data-close>Set out</xtyle-button>\n</xtyle-dialog>";
+const frameHtmlExample = "<xtyle-dialog id=\"expedition\" frame=\"outlined\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t<xtyle-button slot=\"footer\" data-close>Set out</xtyle-button>\n</xtyle-dialog>";
 
-const frameSvelteExample = "<script lang=\"ts\">\n\timport { Dialog, Button } from \"@xtyle/svelte\";\n\tlet open = $state(false);\n</script>\n\n<Dialog bind:open frame=\"hud\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t{#snippet footer()}<Button onclick={() => (open = false)}>Set out</Button>{/snippet}\n</Dialog>";
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Dialog, Button } from \"@xtyle/svelte\";\n\tlet open = $state(false);\n</script>\n\n<Dialog bind:open frame=\"outlined\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t{#snippet footer()}<Button onclick={() => (open = false)}>Set out</Button>{/snippet}\n</Dialog>";
 
-const frameAstroExample = "---\nimport Dialog from \"@xtyle/astro/Dialog.astro\";\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Dialog id=\"expedition\" frame=\"hud\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t<Button slot=\"footer\" data-close>Set out</Button>\n</Dialog>";
+const frameAstroExample = "---\nimport Dialog from \"@xtyle/astro/Dialog.astro\";\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Dialog id=\"expedition\" frame=\"outlined\" heading=\"Expedition\" size=\"sm\">\n\tReady to set out?\n\t<Button slot=\"footer\" data-close>Set out</Button>\n</Dialog>";
+
+const staticAstroExample = `---
+import Dialog from "@xtyle/astro/Dialog.astro";
+import Button from "@xtyle/astro/Button.astro";
+---
+
+<Button static data-xtyle-dialog-open="newsletter">Subscribe</Button>
+
+<Dialog static id="newsletter" heading="Stay in the loop">
+	<p>One email a month, nothing else.</p>
+	<Button static slot="footer" variant="ghost" tone="neutral" data-xtyle-dialog-close>Not now</Button>
+</Dialog>`;
 
 export const dialogManifest: ComponentManifest = {
 	id: "dialog",
@@ -73,6 +85,7 @@ export const dialogManifest: ComponentManifest = {
 	description:
 		"Dialog is a centered modal that wraps the platform `<dialog>` element, so the native modal machinery (the top-layer scrim, the focus trap, focus restore on close, `Escape` to dismiss, and the `role`/`aria-modal` semantics) all comes from the browser rather than re-implemented JavaScript. Open and close it imperatively with `showModal()` / `close()` (or the reactive `open` prop in the framework wrappers). It lays out a header, a scrolling body, and a footer via named slots, and ships a close button by default. The header is wired to the dialog with `aria-labelledby` whenever a `heading` (or explicit `labelledby`) is supplied; a dialog that brings its own `header` slot instead names itself with `label`, since `aria-labelledby` cannot reach a slotted title across the shadow boundary. Five sizes (sm, md, lg, xl, full) cap its width while it stays responsive on small screens; `xl` (64rem) and `full` cover editor-class content, and the inner panel is exposed as `::part(dialog)` so a consumer can size or style it to an exact width directly.",
 	bindings: ["html", "svelte", "astro"],
+	static: "controller",
 	render: "auto",
 	exposedParts: ["body", "close", "dialog", "footer", "frame", "header"],
 	anatomy: [
@@ -141,7 +154,7 @@ export const dialogManifest: ComponentManifest = {
 			name: "frame",
 			type: "string",
 			description:
-				"A theme frame to wear, by name (`frame=\"hud\"`). A `slice` frame is drawn as `border-image` over the dialog by the theme's skin; a procedural kind (`titled`, `plate`, `brackets`, or one a mod registered) is drawn for the dialog's box, padding the content clear of it, and a `titled` frame sets the `heading` in its tab. Left out, the dialog wears whatever frame the theme targets at `dialog`.",
+				"A theme frame to wear, by name (`frame=\"outlined\"`). A `slice` frame is drawn as `border-image` over the dialog by the theme's skin; a procedural kind (`shape`, or one a mod registered) is drawn for the dialog's box, padding the content clear of it, and a frame that sets its heading in its line or a tab sets the `heading` there. Left out, the dialog wears whatever frame the theme targets at `dialog`.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -149,7 +162,7 @@ export const dialogManifest: ComponentManifest = {
 			type: "\"auto\" | \"none\"",
 			default: "auto",
 			description:
-				"How a procedural frame pads the dialog. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter, plus the tab strip for a `titled` frame). `none` draws the frame and leaves the header, body, and footer their own padding. To correct the result, set `--xtyle-dialog-frame-padding` to any `padding` value on the dialog or an ancestor; it replaces the frame's padding outright.",
+				"How a procedural frame pads the dialog. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter, plus room for a heading set in its line or a tab). `none` draws the frame and leaves the header, body, and footer their own padding. To correct the result, set `--xtyle-dialog-frame-padding` to any `padding` value on the dialog or an ancestor; it replaces the frame's padding outright.",
 			bindings: ["html", "svelte", "astro"],
 			options: ["auto", "none"],
 		},
@@ -197,7 +210,8 @@ export const dialogManifest: ComponentManifest = {
 			name: "noCloseButton",
 			type: "boolean",
 			default: "false",
-			description: "Suppresses the built-in close button when the dialog supplies its own dismiss control.",
+			description:
+				"Suppresses the built-in close button when the dialog supplies its own dismiss control. With no `heading` and nothing in the `header` slot either, the header band is left out entirely, so a `label`-named confirm opens straight onto its body.",
 			bindings: ["html", "svelte", "astro"],
 		},
 	],
@@ -273,7 +287,7 @@ export const dialogManifest: ComponentManifest = {
 	],
 	consumedTokens: [
 		"--cursor-action",
-		"--text-xs",
+		"--text-sm",
 		"--font-sans",
 		"--text-body",
 		"--text-lg",
@@ -314,6 +328,7 @@ export const dialogManifest: ComponentManifest = {
 		"For a wide, editor-class host (a code editor, a multi-column form), reach for `size=\"xl\"` (64rem) or `size=\"full\"`; for an exact width or any other panel styling, target `::part(dialog)` from the consumer's own stylesheet (`xtyle-dialog::part(dialog) { width: min(1100px, 96vw); }`).",
 	],
 	a11y: [
+		"A `static` Astro dialog keeps every one of these: its native `<dialog>` is drawn at build time and `wireDialogs` from `@xtyle/core/static-controllers` opens it with `showModal()`, so the focus trap, scrim, top layer, and `Escape` are the browser's, and `close` fires with the same `detail.reason`.",
 		"The host's `aria-label` / `aria-labelledby` names the inner `<dialog>`, ahead of the component's own naming; `aria-labelledby` ids are read from the host's own tree.",
 		"Built on the native `<dialog>` element, so `role=\"dialog\"`, `aria-modal=\"true\"`, the focus trap, focus restore on close, and `Escape`-to-dismiss all come from the browser.",
 		"`showModal()` places the dialog in the top layer and renders the `::backdrop` scrim; a click on the backdrop closes it.",
@@ -332,8 +347,14 @@ export const dialogManifest: ComponentManifest = {
 		{
 			id: "frame",
 			title: "Wearing a theme frame",
-			description: "With a theme whose `frames` hold a `titled` frame named `hud`, the dialog draws it for its own box and sets its heading in the tab.",
+			description: "With a theme whose `frames` hold a `shape` frame named `outlined`, the dialog draws it for its own box in place of its own fill and border.",
 			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
+		},
+		{
+			id: "static",
+			title: "On a static page",
+			description: "No element runtime: any `[data-xtyle-dialog-open]` naming the dialog's id opens it, and the close button, the backdrop, Escape, or a `[data-xtyle-dialog-close]` inside it closes it.",
+			source: { astro: staticAstroExample },
 		},
 	],
 };

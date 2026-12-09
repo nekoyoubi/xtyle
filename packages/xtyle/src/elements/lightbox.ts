@@ -1,5 +1,7 @@
 import { XtyleDecoratorElement, define } from "./base.js";
 import "./dialog.js";
+import { lightboxTarget } from "../static-controllers/lightbox.js";
+import { fillLightboxViewer, lightboxViewerCaption, lightboxViewerImage } from "../markup/lightbox-viewer.js";
 
 export interface LightboxOptions {
 	/** Accessible name for the opened image. */
@@ -24,9 +26,7 @@ function buildDialog(): DialogElement {
 	const el = document.createElement("xtyle-dialog") as DialogElement;
 	el.className = "xtyle-lightbox";
 	el.setAttribute("label", "Image viewer");
-	el.innerHTML =
-		`<img class="xtyle-image__full" src="" alt="" />` +
-		`<figcaption slot="footer" class="xtyle-image__lightbox-caption" hidden></figcaption>`;
+	el.innerHTML = lightboxViewerImage + lightboxViewerCaption;
 	document.body.appendChild(el);
 	dialog = el;
 	return el;
@@ -45,16 +45,7 @@ function ensureDialog(): DialogElement {
  */
 export function openLightbox(src: string, opts: LightboxOptions = {}): void {
 	const el = ensureDialog();
-	const img = el.querySelector<HTMLImageElement>(".xtyle-image__full");
-	if (img) {
-		img.setAttribute("src", src);
-		img.setAttribute("alt", opts.alt ?? "");
-	}
-	const caption = el.querySelector<HTMLElement>(".xtyle-image__lightbox-caption");
-	if (caption) {
-		caption.textContent = opts.caption ?? "";
-		caption.hidden = !opts.caption;
-	}
+	fillLightboxViewer(el, { src, alt: opts.alt ?? "", caption: opts.caption });
 	el.showModal();
 }
 
@@ -65,20 +56,6 @@ export function closeLightbox(): void {
 }
 
 const TRIGGER_SELECTOR = "[data-xtyle-lightbox]";
-
-/** Resolve the `{ src, alt, caption }` a delegated trigger opens: explicit `data-lightbox-*` overrides
- * first (a full-res source distinct from the thumbnail), then the trigger's own `<img>` (or a nested
- * one). Returns `null` when no source can be found, so a bare marker without an image is a no-op. */
-function resolveTrigger(trigger: Element): { src: string; alt: string; caption?: string } | null {
-	const img = trigger.matches("img") ? (trigger as HTMLImageElement) : trigger.querySelector<HTMLImageElement>("img");
-	const src = trigger.getAttribute("data-lightbox-src") ?? img?.currentSrc ?? img?.getAttribute("src") ?? "";
-	if (!src) return null;
-	return {
-		src,
-		alt: trigger.getAttribute("data-lightbox-alt") ?? img?.getAttribute("alt") ?? "",
-		caption: trigger.getAttribute("data-lightbox-caption") ?? undefined,
-	};
-}
 
 /**
  * `<xtyle-lightbox>` — a mount-once, delegated lightbox controller. It picks up clicks on any
@@ -138,7 +115,7 @@ export class XtyleLightbox extends XtyleDecoratorElement {
 	}
 
 	private openFromTrigger(trigger: Element, event: Event): void {
-		const resolved = resolveTrigger(trigger);
+		const resolved = lightboxTarget(trigger);
 		if (!resolved) return;
 		event.preventDefault();
 		openLightbox(resolved.src, { alt: resolved.alt, caption: resolved.caption });

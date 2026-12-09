@@ -66,6 +66,4 @@ const composed = light.replace("<slot></slot>", () => contentHtml);
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

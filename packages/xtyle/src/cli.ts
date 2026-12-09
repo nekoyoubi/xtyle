@@ -264,11 +264,12 @@ function auditSchemes(
 	opts: ContrastAuditOptions,
 ): Array<{ scheme: string; result: ContrastAudit }> {
 	const constraints = constraintsFrom(args);
+	const pinnedOpts: ContrastAuditOptions = { ...opts, pinned: Object.keys(constraints) };
 	const grade = (o: Parameters<typeof derive>[1]): ContrastAudit =>
-		auditRegister(derive(algorithm, o), opts);
+		auditRegister(derive(algorithm, o), pinnedOpts);
 	const native = derive(algorithm, { constraints, knobs, invert: args.invert });
 	const nativeScheme = String(native["--scheme"] ?? "dark");
-	const rows = [{ scheme: nativeScheme, result: auditRegister(native, opts) }];
+	const rows = [{ scheme: nativeScheme, result: auditRegister(native, pinnedOpts) }];
 	if (knobs.scheme) return rows;
 
 	const counterpart = nativeScheme === "light" ? "dark" : "light";
@@ -289,6 +290,10 @@ function whyOneScheme(knobs: Knobs): string {
 		"  graded one scheme: no --bg seed, and this algorithm states anchors for one scheme only; " +
 		"pass --bg to grade both, or declare the other half in the algorithm"
 	);
+}
+
+function pinnedNote(pinned: readonly string[] | undefined): string {
+	return pinned?.length ? `  (pinned ${pinned.join(", ")}, held as given)` : "";
 }
 
 function separationAxisNote(entry: RoleSeparationEntry): string {
@@ -323,7 +328,7 @@ function auditSummary(result: ContrastAudit, algorithm: string, scheme?: string)
 		pad(
 			"contrast",
 			`${result.tallies.total} pairs`,
-			worstPair ? `weakest ${worstPair.ratio}:1  ${worstPair.pair}${result.tallies.fail ? `  (${result.tallies.fail} failing)` : ""}` : "nothing graded",
+			worstPair ? `weakest ${worstPair.ratio}:1  ${worstPair.pair}${pinnedNote(worstPair.pinned)}${result.tallies.fail ? `  (${result.tallies.fail} failing)` : ""}` : "nothing graded",
 		),
 	);
 
@@ -351,7 +356,7 @@ function auditSummary(result: ContrastAudit, algorithm: string, scheme?: string)
 		pad(
 			"fill/surface",
 			`${result.fillSurface.length} pairs`,
-			weakestFill ? `weakest ${weakestFill.ratio}:1  ${weakestFill.pair}  (floor ${result.fillSurfaceFloor}${fillUnder ? `, ${fillUnder} under` : ""})` : "nothing graded",
+			weakestFill ? `weakest ${weakestFill.ratio}:1  ${weakestFill.pair}${pinnedNote(weakestFill.pinned)}  (floor ${result.fillSurfaceFloor}${fillUnder ? `, ${fillUnder} under` : ""})` : "nothing graded",
 		),
 	);
 

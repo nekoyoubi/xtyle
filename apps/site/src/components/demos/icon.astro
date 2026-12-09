@@ -7,7 +7,8 @@ import Cluster from "@xtyle/astro/Cluster.astro";
 import Grid from "@xtyle/astro/Grid.astro";
 import Heading from "@xtyle/astro/Heading.astro";
 import Text from "@xtyle/astro/Text.astro";
-import { ICON_NAMES } from "@xtyle/core";
+import Link from "@xtyle/astro/Link.astro";
+import { ICON_EXAMPLES, ICON_NAMES } from "@xtyle/core";
 ---
 
 <Stack gap={6}>
@@ -85,7 +86,9 @@ import { ICON_NAMES } from "@xtyle/core";
 					{ label: "Volume", keywords: ["disc", "cylinder", "cone", "half", "quarter", "wedge", "oval", "pill", "egg", "arch"] },
 					{ label: "Polygons", keywords: ["triangle", "diamond", "pentagon", "hex", "octagon", "trapezoid", "ramp", "squircle", "gem", "shield"] },
 					{ label: "Markers", keywords: ["banner", "tag", "bubble", "chevron", "arrow", "cross", "divider"] },
-					{ label: "Stars & seals", keywords: ["star", "star4", "star6", "star8", "burst", "seal", "heart", "crescent", "bolt"] },
+					{ label: "Stars & seals", keywords: ["star", "star4", "star6", "star8", "burst", "seal", "heart", "crescent", "bolt", "snowflake"] },
+					{ label: "Things", keywords: ["crown", "key", "lock", "bell", "flask", "skull", "sword", "hourglass", "house", "person", "pine", "envelope", "pin", "puzzle", "cog", "paw", "tower", "pillar"] },
+					{ label: "Pen strokes", keywords: ["line", "arc", "corner", "vee", "spiral", "squiggle"] },
 				].map((family) => (
 					<Stack gap={2}>
 						<Text tone="muted" size="xs" style="text-transform: uppercase; letter-spacing: 0.08em;">{family.label}</Text>
@@ -113,6 +116,10 @@ import { ICON_NAMES } from "@xtyle/core";
 					{ name: "weather--sun-c4-x-18-y-16-s70--cloud-cf-s90-y8", tag: "sun behind cloud" },
 					{ name: "spark--seal-c2--star4-s45-cf", tag: "seal + star4" },
 					{ name: "hot--flame-c6--flame-s45-c3-y12", tag: "flame in flame" },
+					{ name: "potion--flask-cf-a30--water-c8-y8--flask-i-ko", tag: "water, clipped to a flask" },
+					{ name: "battle--circle-c1--sword-r45-s70-cb--sword-r-45-s70-cb", tag: "two swords, crossed" },
+					{ name: "profile--circle-c6--person-s70-y10-cb--circle-i-ko", tag: "a person, clipped round" },
+					{ name: "machine--cog-c6-s75-x-12-y-12--cog-c3-s50-x18-y18-r22", tag: "two cogs, meshed" },
 				].map((mark) => (
 					<Stack gap={1} align="center" style="text-align: center;">
 						<Icon name={mark.name} size="xl" colors="skittles" />
@@ -121,6 +128,53 @@ import { ICON_NAMES } from "@xtyle/core";
 				))
 				}
 			</Cluster>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Drawn point by point</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				When the library has nothing close, draw it. <code>poly</code> and <code>polyline</code> join a run
+				of points with straight edges; <code>curve</code> and <code>curveline</code> pass a smooth curve
+				through the same points. The run is <code>x,y</code> pairs in a 0–100 space after <code>-pts</code>,
+				so a whole ghost is one layer. The <Link href="/bench/icons">Icon Builder</Link> draws these on its canvas:
+				place points, drag them, and switch straight for smooth.
+			</Text>
+			<Cluster gap={5} align="center">
+				{
+				[
+					{ name: "zig--polyline-pts0,80,25,20,50,80,75,20,100,80-c4", tag: "polyline" },
+					{ name: "wave--curveline-pts0,80,25,20,50,80,75,20,100,80-c4", tag: "curveline, same points" },
+					{ name: "flag--poly-pts10,5,95,25,10,45-c1--line-r90-s95-x-38", tag: "poly + line" },
+					{ name: "ghost--curve-pts50,5,85,25,90,95,70,80,50,95,30,80,10,95,15,25-c9--dot-s12-x-8-y-8-cb--dot-s12-x8-y-8-cb", tag: "curve + two dots" },
+				].map((mark) => (
+					<Stack gap={1} align="center" style="text-align: center;">
+						<Icon name={mark.name} size="xl" colors="skittles" />
+						<Text tone="muted" size="xs" mono style="word-break: break-all;">{mark.tag}</Text>
+					</Stack>
+				))
+				}
+			</Cluster>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">A library to start from</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				<code>ICON_EXAMPLES</code> is the set of finished marks the Icon Builder opens with, as data: a name,
+				a title, the palette it reads best in, and search tags. Render one as-is or load it in the builder and
+				change it.
+			</Text>
+			<Grid minColWidth="5rem" gap={3}>
+				{ICON_EXAMPLES.filter((ex) => !ex.name.startsWith("dice-")).slice(-24).map((ex) => (
+					<Stack gap={1} align="center" style="text-align: center; padding: 0.5rem 0;">
+						<Icon name={ex.name} size="xl" colors={ex.palette} label={ex.title} />
+						<Text tone="muted" size="xs">{ex.title}</Text>
+					</Stack>
+				))}
+			</Grid>
 		</Stack>
 	</Card>
 

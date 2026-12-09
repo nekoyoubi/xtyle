@@ -1616,11 +1616,41 @@
 		},
 		{
 			"id": "xtyle.frame-kinds",
-			"description": "Frame kinds: a data fill of entries keyed by `name`, each { name, draw, params?, description?, titled?, fallback? }: a named way to draw a frame whose drawing is the mod's `draw` export, called with the measured box and the resolved parameters. Last-wins on the name, so a mod can add a shape nobody has asked for yet or replace a built-in one (`slice`, `titled`, `plate`, `brackets`).",
+			"description": "Frame kinds: a data fill of entries keyed by `name`, each { name, draw, params?, description?, titled?, fallback? }: a named way to draw a frame whose drawing is the mod's `draw` export, called with the measured box and the resolved parameters, and answering its layers, padding, and where the `title`, the `footer`, and the heading's `headActions` sit. `titled` is a boolean or the name of an export answering it for the parameters. Last-wins on the name, so a mod can add a shape nobody has asked for yet or replace a built-in one (`shape`, `slice`).",
 			"accepts": [
 				"application/json"
 			],
 			"capability": "xtyle.frame-kinds",
+			"multiple": true,
+			"style": "inherit"
+		},
+		{
+			"id": "xtyle.frame-corners",
+			"description": "Corner styles for the shape frame: a data fill of entries keyed by `name`, each { name, points, description? }, each a fixed profile of [p, q] points in the corner's own frame, in units of its size (p along the side coming in, q along the side going out). A name registered here is a word `corners` takes beside square, round, cut, notch, and scoop; naming a built-in replaces it while the mod is loaded.",
+			"accepts": [
+				"application/json"
+			],
+			"capability": "xtyle.frame-corners",
+			"multiple": true,
+			"style": "inherit"
+		},
+		{
+			"id": "xtyle.icon-examples",
+			"description": "Finished marks for the icon library: a data fill of { examples: [{ name, title, palette, tags }] } keyed by `name`, each name a full icon spec. They join ICON_EXAMPLES in the Icon Builder and the MCP icon library, and one named like a built-in replaces it.",
+			"accepts": [
+				"application/json"
+			],
+			"capability": "xtyle.icon-examples",
+			"multiple": true,
+			"style": "inherit"
+		},
+		{
+			"id": "xtyle.live-sources",
+			"description": "Live sources a knob can follow: a data fill of entries keyed by `name`, each { name, read, description? }, each read by the mod's `read` export, called with the moment as epoch milliseconds and the local timezone offset in minutes, answering a number. A knob whose spec declares `live: name` follows it in a theme scope given \"live\" and under followClock. Last-wins on the name, so a mod can replace the built-in hour.",
+			"accepts": [
+				"application/json"
+			],
+			"capability": "xtyle.live-sources",
 			"multiple": true,
 			"style": "inherit"
 		}
@@ -2108,7 +2138,8 @@
 						"rel": {},
 						"interactive": {},
 						"overlay": {},
-						"compact": {}
+						"compact": {},
+						"tone": {}
 					}
 				},
 				"xtyle-carousel": {
@@ -2727,28 +2758,27 @@
 								"object"
 							]
 						},
-						"chamfer": {},
 						"corners": {},
-						"tab-height": {},
-						"tab-padding": {},
-						"tab": {},
-						"tab-text": {},
-						"tab-style": {},
-						"notch": {},
-						"nudge": {},
-						"gap": {},
-						"inset": {},
-						"padding": {},
+						"size": {},
+						"edge": {},
 						"length": {},
 						"line": {},
 						"line-width": {},
-						"glow-size": {},
-						"glow-strength": {},
+						"line-style": {},
 						"fill": {},
 						"fill-alpha": {},
-						"scanlines": {},
-						"shade": {},
-						"shade-alpha": {},
+						"pattern": {},
+						"pattern-spacing": {},
+						"pattern-color": {},
+						"pattern-alpha": {},
+						"heading-style": {},
+						"heading-edge": {},
+						"heading-align": {},
+						"heading-padding": {},
+						"heading-color": {},
+						"gap": {},
+						"inset": {},
+						"padding": {},
 						"src": {
 							"type": "string",
 							"sink": "image-uri"
@@ -5369,6 +5399,18 @@
 		},
 		"xtyle.frame-kinds": {
 			"description": "Permits a mod to add frame kinds, or replace built-in ones, drawn by its own exports.",
+			"risk": "low"
+		},
+		"xtyle.frame-corners": {
+			"description": "Permits a mod to add corner styles to the shape frame, or replace built-in ones.",
+			"risk": "low"
+		},
+		"xtyle.icon-examples": {
+			"description": "Permits a mod to add finished marks to the icon library, or replace built-in ones.",
+			"risk": "low"
+		},
+		"xtyle.live-sources": {
+			"description": "Permits a mod to add live sources a knob can follow, or replace the built-in ones, read by its own exports.",
 			"risk": "low"
 		}
 	},

@@ -1,8 +1,9 @@
 # Frames
 
 A frame is chrome a border can't draw: sliced art that keeps its corners at any size, or a shape that depends on
-the box it's in (a chamfered HUD panel whose title tab grows with the title). Frames live in a theme by name, the
-components wear them, and the Godot emitter carries them to a game, so a theme pack and its Godot theme agree.
+the box it's in (a heading set in the line, breaking it exactly as wide as the heading). Frames live in a theme by
+name, the components wear them, and the Godot emitter carries them to a game, so a theme pack and its Godot theme
+agree.
 
 ## The schema
 
@@ -12,14 +13,14 @@ A theme's `frames` is keyed by **name**. Each entry names a **kind**, the kind's
 "frames": {
   "panel":        { "src": "panel.svg", "slice": "30", "outset": "14", "inset": "20", "fill": true, "repeat": "stretch repeat", "skins": ["PanelContainer/panel"] },
   "button_hover": { "src": "button_hover.svg", "slice": "17", "inset": "8 20", "fill": true, "skins": ["Button/hover"], "targets": ["button:hover"] },
-  "titled":       { "kind": "titled", "chamfer": 10, "tabHeight": 26, "line": "#5efdf7", "tab": "accent", "tabStyle": "striped", "glowSize": 5, "targets": ["panel", "dialog"] }
+  "grouped":      { "kind": "shape", "headingStyle": "legend", "corners": "cut", "size": 8, "targets": ["panel", "dialog"] }
 }
 ```
 
 | field | meaning |
 |---|---|
 | `kind` | The frame kind that draws it. Left out, an entry with a `src` is `slice`. |
-| *parameters* | Whatever the kind declares (`src`, `slice`, `chamfer`, `tabHeight`, `line`, …), camelCase. |
+| *parameters* | Whatever the kind declares (`src`, `slice`, `corners`, `headingStyle`, `line`, …), camelCase. |
 | `skins` | Godot theme items it skins, each `"Type/item"`, exactly as a pack writes them. |
 | `targets` | xtyle components it dresses, each a component id with an optional state: `button`, `button:hover`, `panel`, `card`, `dialog`, `field`, `menu`, `popover`, `tooltip`, `command-palette`, or `overlay` for the overlay family. The web's counterpart of `skins`. |
 | `states` | How it draws in a state when worn by name: `hover`, `pressed`, `focus`, `disabled`, each another frame's name or parameters laid over this one's. |
@@ -27,7 +28,7 @@ A theme's `frames` is keyed by **name**. Each entry names a **kind**, the kind's
 It is a superset of the `frames.json` a theme pack already ships: a pack's file loads unchanged, its `slice`
 strings (`"30"`, `"8 20"`, `"stretch repeat"`) read as written, and its `skins` route the same style boxes. A
 frame is worn three ways: wherever its `targets` say, by name on a `Button`, `Panel`, `Card` or `Dialog`
-(`frame="titled"`), and by name on a `Frame` (`<xtyle-frame name="titled">`).
+(`frame="grouped"`), and by name on a `Frame` (`<xtyle-frame name="grouped">`).
 
 ## Kinds are a registry
 
@@ -37,44 +38,74 @@ registered last-wins on the name, with owner-scoped layers, exactly as effects a
 restating the rest, and taking an owner back restores what it displaced. There is no switch over kind names
 anywhere: the frame component, the wearers, and the Godot emitter all go through the registry.
 
-A parameter declares its name, type (`number`, `integer`, `color`, `enum`, `boolean`, `text`), default, and range.
-`resolveFrameParams` reads a frame's values against it from camelCase, kebab-case, or snake_case keys, clamps
-numbers, and falls back to the default for anything unreadable, reporting what it couldn't take. A `color` takes a
-token (`accent`, `line-strong`, `--bg-1`) or a CSS color, a bare word reading as a token; on the web a
-token draws as `var(--token)`, so a drawn frame follows the theme as it changes, and for Godot it resolves against
-the register.
+A parameter declares its name, type (`number`, `integer`, `length`, `color`, `enum`, `boolean`, `text`), default,
+and range. `resolveFrameParams` reads a frame's values against it from camelCase, kebab-case, or snake_case keys,
+clamps numbers, and falls back to the default for anything unreadable, reporting what it couldn't take. A `color`
+takes a token (`accent`, `line-strong`, `--bg-1`) or a CSS color, a bare word reading as a token; on the web a token
+draws as `var(--token)`, so a drawn frame follows the theme as it changes, and for Godot it resolves against the
+register. A `length` takes pixels (`8`, `"8px"`), a rem, or a token (`radius-lg`, `space-4`); on the web the token
+is read from the computed style of the element wearing the frame, for Godot from the register, and where neither is
+available (a server render) the parameter's declared `fallback` draws. A frame redraws when a theme is applied, so a
+theme that changes its radii changes its frames' corners.
 
 ### The built-in kinds
 
 - **`slice`**: nine-patch art (`src`, `slice`, `width`, `outset`, `inset`, `repeat`, `fill`, `tint`), what
   `<xtyle-nine-patch>` draws.
-- **`titled`**: a chamfered panel whose title sits in a tab nested in a notch of its own frame, with a footer for
-  actions beside the tab. Its parameters, defaults, and geometry are the contract a game-side drawer implements, so
-  the same frame draws alike in a browser and in an engine.
-- **`plate`**: the titled frame's line, glow, fill, and scanlines with no tab, cutting whichever `corners` it names
-  (`all`, or any of `tl tr br bl`). The most common sci-fi panel, and the shape the titled frame is when it has no
-  title.
-- **`brackets`**: an L at each corner and nothing between, over an optional fill. The HUD framing for an overlay,
-  a target, or a card.
+- **`shape`**: the general-purpose frame, and the default. Every length and color it takes defaults to a token
+  (`radius-lg`, `border-thin`, `space-4`, `line`, `bg-0`), so with nothing set it draws the theme's own panel.
 
-`plate` and `brackets` are the neighbors `titled` implies: they share its parameter names, so one palette dresses
-all three, and they share its primitives, so they cost a few lines each.
+| parameter | takes |
+|---|---|
+| `corners` | One to four of `square`, `round`, `cut`, `notch`, `scoop`, top-left first, filled in as `border-radius` fills its corners. |
+| `size` | How far each corner reaches along its sides. |
+| `edge` | `full` (the line all the way round), `corners` (only where it turns, reaching `length` along each side), or `none`. |
+| `line`, `lineWidth`, `lineStyle` | The line's color, width, and `solid`, `dashed`, `dotted`, or `double`. |
+| `fill`, `fillAlpha` | The fill's color and opacity. |
+| `pattern`, `patternSpacing`, `patternColor`, `patternAlpha` | Lines hatched across the fill: `horizontal`, `vertical`, `diagonal`, `grid`, or `crosshatch`. |
+| `headingStyle` | `inside` leads the content with the heading; `legend` sets it in the line, breaking it as wide as the heading; `tab` raises a tab from the edge to hold it. |
+| `headingEdge`, `headingAlign` | The edge (`top`, `bottom`) and place along it (`start`, `center`, `end`) of a `legend` or `tab` heading. |
+| `headingPadding`, `headingColor` | The space round a `legend` or `tab` heading, and its color. |
+| `padding`, `gap` | The padding inside the line, and the space between the content and the actions. |
+
+The line is drawn inside the box, the way a CSS border is, so a frame never reaches past what it frames. A glow is
+not a frame parameter: put the effect layer on the frame (`data-fx="glow@hover"`), whose `drop-shadow` follows the
+drawn shape and whose strength is each algorithm's policy.
 
 ### The drawing and its primitives
 
-`draw` returns a `FrameDrawing`: path layers (SVG path data with fill, stroke, width, opacity) and nine-patch
-layers in paint order, the content padding, the title's rect and color for a titled kind, the footer's rect for
-actions, and how far the drawing bleeds past the box for a glow.
+`draw` returns a `FrameDrawing`: path layers (SVG path data with fill, stroke, width, opacity, dash) and nine-patch
+layers in paint order, the content padding, the heading's rect and color when the kind sets it in its chrome, the
+footer's rect for actions, the rect for the actions that share the heading's edge (a panel header's buttons), and
+how far the drawing bleeds past the box. A kind's `titled` says whether it sets the heading in its chrome: always,
+never, or, as `shape` does, depending on its parameters.
 
-The built-ins are made of primitives exported from `@xtyle/core/frames`: `chamferOutline`, `offsetPolygon` (a
-mitered inset, as Godot's `Geometry2D.offset_polygon`), `spanAt` and `hatchPath` (scanlines and stripes across any
-polygon), `glowLayers` (the ring falloff Godot draws, with no filter to support), `framedShape` (glow, fill,
-scanlines, line, inner line: the stack most frames are), `bracketArms`, and `titledGeometry`. **This is the seam for
-shapes nobody has asked for yet**: a new kind composes the same primitives, returns a drawing, and every surface that
-can wear a frame can wear it.
+`shape` sets a panel's header actions across the edge from a `legend` heading, breaking the line there too, or rests
+them on the edge beside a `tab`. Where they would collide with the heading it returns no rect, and they stay in the
+header row. `breakOutline` takes any number of gaps for this. A kind that ignores `headActionsWidth` /
+`headActionsHeight` leaves the actions in the header row, so existing kinds keep working.
 
-A kind may also declare a `fallback(params)`: plain CSS (a clip path for the chamfered kinds, gradient arms for the
-brackets) that holds the shape before a frame is measured, on a server render, and with no script.
+`shape` is made of primitives exported from `@xtyle/core/frames`: `boxVertices` and `cornerOutline` (an outline
+through any run of vertices, each corner drawn its own way, turning either way so a tab is one outline),
+`offsetVertices` and `offsetPolygon` (a mitered inset, as Godot's `Geometry2D.offset_polygon`), `cornerMarks` (the
+corners alone), `breakOutline` (the line broken where a heading sits in it), `hatchPath` (parallel lines across any
+polygon at any angle), and `fillLayer` / `lineLayer`. `glowLayers` draws a glow as widening rings, for a kind that
+must look the same in an engine with no blur. **This is the seam for looks xtyle doesn't ship**: a new kind composes
+the same primitives, returns a drawing, and every surface that can wear a frame can wear it. A look that belongs to
+one project (a game's HUD, a brand's signature panel) is that project's kind, registered by its own code or mod,
+not a built-in.
+
+Corner styles are a registry of their own, last-wins on the name like kinds. `registerFrameCorner` adds one as a
+`profile`: the corner's points in its own frame, in units of the corner's size, `[p, q]` sitting `p` sizes along the
+side coming into the corner and `q` along the side going out (`cut` is `[[-1, 0], [0, 1]]`). The same profile draws
+the outline, the corner marks, and the unmeasured clip path, so a new corner reaches every `shape` frame, on the web
+and in Godot, without re-registering the kind. A mod adds corners as data through the `xtyle.frame-corners` slot
+(`registerFrameCornerFills`), and `unregisterFrameCorners(owner)` restores what each displaced.
+
+A kind may also declare a `fallback(params, css)`: plain CSS that holds the shape before a frame is measured, on a
+server render, and with no script. `css` carries each `length` parameter as a CSS value (`var(--radius-lg, 8px)`),
+so the fallback follows the theme too. `shape`'s is corner radii and a clip path for its cut corners, or gradient
+arms for a corners-only line.
 
 ## Mods add kinds
 
@@ -91,8 +122,10 @@ The `xtyle.frame-kinds` slot takes a data fill of entries keyed by `name`, each 
 `loadFrameKinds(manifest, sources)` loads the mod into the same sandboxed runtime the fills run in and registers
 each entry owned by the mod's name, its drawing the export called in the sandbox with the measured box and the
 resolved parameters. The export builds its drawing from `@xtyle/core/frames`, bundled into the mod by
-`xtyleModPlugin`. What comes back is held to the drawing's shape before anything renders it, and the fill's output
-is sanitized like any other. `unloadFrameKinds(name)` takes them back.
+`xtyleModPlugin`. What comes back is held to the drawing's shape before anything renders it, heading actions
+included, and the fill's output is sanitized like any other. An entry's `titled` is `true`, or the name of an
+export that answers it for the parameters, as `shape`'s own does; `fallback` names the export for the unmeasured
+CSS. `unloadFrameKinds(name)` takes them back.
 
 ## On the web
 
@@ -111,20 +144,27 @@ The wearers split by kind:
 - A **procedural** frame is drawn per instance. `FrameWear` resolves the frame a `Panel`, `Card`, `Dialog`, or
   `Button` wears (its `frame` attribute, else the theme's target), measures the component's own surface, and hands
   the drawing to the component's fill, which paints it on a layer behind the content, pads the content clear of it
-  (see [Padding](#padding)), and, for a titled kind, sets the heading in its tab. A `Button` draws one layer per state the frame names and
-  shows the one its state calls for.
+  (see [Padding](#padding)), and, when the kind sets the heading in its chrome, places the heading there. A `Button`
+  draws one layer per state the frame names and shows the one its state calls for.
+
+Each wearer lays its own surface's tokens under the frame's parameters, so a frame that names only its shape
+still looks like the component it dresses: a `Card` fills with `bg-1` and pads by `space-5`, a `Dialog` fills
+with `surface-overlay` and lines with `surface-overlay-border`, and a `Button` pads by 0. Anything the frame sets
+wins.
 
 ### Padding
 
-A procedural frame pads the component that wears it, so its line, glow, and tab never sit on the content.
+A procedural frame pads the component that wears it, so its line and any heading set in its chrome never sit on
+the content.
 
-- **`Panel`, `Card`, `Dialog`** take the drawing's `padding`: the frame's `padding` parameter (12 by default),
-  plus the tab strip for a `titled` frame, replacing the surface's own.
+- **`Panel`, `Card`, `Dialog`** take the drawing's `padding`: the frame's `padding` parameter (the theme's
+  `space-4` by default, `space-5` on a `Card`), plus room for a heading set in the line or a tab, replacing the
+  surface's own.
 - **`Button`** has a size to keep, so it pads by the frame's **clearance** and only where the size's padding falls
-  short. Clearance is, side by side, the larger of how far the line and glow reach in from the edge (the drawing's
-  `bleed`) and the frame's own `padding`, taken across every state it draws so a heavier hover never shifts the
-  label. A frame that sets no `padding` asks only for its reach, so a 2px line leaves a `md` button the height of a
-  plain one, while a 4px line with an 8px glow grows it. Setting `padding` on the frame asks for at least that much.
+  short. Clearance is, side by side, the larger of the drawing's `padding` and its `bleed`, taken across every
+  state it draws so a heavier hover never shifts the label. On a button a frame's `padding` defaults to 0, so a frame
+  that sets none asks only for its line: a 1px line leaves a `md` button the height of a plain one, while a 4px
+  double line grows it. Setting `padding` on the frame asks for at least that much.
 
 Two knobs correct it when the default reads wrong, the same on every wearer:
 

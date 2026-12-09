@@ -132,6 +132,18 @@ import Carousel from "@xtyle/astro/Carousel.astro";
 	</Carousel>
 </Image>`;
 
+const staticLightboxAstroExample = `---
+import Image from "@xtyle/astro/Image.astro";
+import Lightbox from "@xtyle/astro/Lightbox.astro";
+---
+
+<Image static lightbox src="/photo.jpg" alt="A city skyline at dusk" ratio="4/3" caption="Downtown at dusk" />
+
+<Lightbox static />
+<article>
+	<img src="/thumb.jpg" alt="The harbor" data-xtyle-lightbox data-lightbox-src="/full.jpg" />
+</article>`;
+
 export const imageManifest: ComponentManifest = {
 	id: "image",
 	name: "Image",
@@ -143,6 +155,7 @@ export const imageManifest: ComponentManifest = {
 	description:
 		"Image wraps a picture in a frame that holds its shape while it loads: give it a `ratio` and the box reserves the space so the page never reflows when the pixels arrive, and a shimmer placeholder fills the frame until they do, fading the image in on load. It stays honest with JavaScript off; the image renders at full opacity with no shimmer to hide it, and the blur-up is a progressive enhancement layered on top, never a curtain that traps the image behind a script that failed to run. `fit` chooses cover or contain, `radius` rounds the frame off the scale, an optional `caption` renders a `figcaption`, and native `loading=\"lazy\"` defers off-screen images for free. Set `lightbox` and the frame becomes a control that opens the full image in a top-layer dialog: a scrim, a close button, backdrop and Escape to dismiss, and focus handled by the platform, all wired only when the runtime is present so the static markup stays inert and safe. By default the whole frame is the zoom target; where that sits next to selectable prose, `trigger=\"button\"` moves the affordance onto a dedicated zoom button that reveals on hover and focus, so a click meant for the surrounding text never trips the modal. The per-`<Image>` lightbox is the common case; for images the component never rendered (a `marked`/CMS body injected as raw `{@html}`, a gallery of mixed sources), the same lightbox is available standalone: mount one `<xtyle-lightbox>` and it opens any `[data-xtyle-lightbox]` element in its scope (promoting non-interactive ones to keyboard-operable), or call the imperative `openLightbox(src, { alt, caption })` from `@xtyle/core/elements` from any click handler. One controller, one dialog, every image source.",
 	bindings: ["html", "svelte", "astro"],
+	static: "controller",
 	render: "auto",
 	exposedParts: ["audio", "caption", "error", "figure", "frame", "hover", "image", "placeholder", "zoom"],
 	anatomy: [
@@ -242,7 +255,7 @@ export const imageManifest: ComponentManifest = {
 			name: "lightbox",
 			type: "boolean",
 			default: "false",
-			description: "Makes the frame a control that opens the full image in a top-layer dialog. Wired only when the runtime is present.",
+			description: "Makes the frame a control that opens the full image in a top-layer dialog. Wired by the element runtime, or, on a `static` Astro image, by a server-rendered viewer and `wireLightboxes` from `@xtyle/core/static-controllers`.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -387,6 +400,13 @@ export const imageManifest: ComponentManifest = {
 			description:
 				"Mount one `<xtyle-lightbox>` and it opens any `[data-xtyle-lightbox]` in its scope (including raw `{@html}`/markdown images a component can't wrap), or call `openLightbox(src, { alt, caption })` imperatively. One controller and one dialog serve every image on the page.",
 			source: { html: delegatedHtmlExample, svelte: imperativeSvelteExample },
+		},
+		{
+			id: "static-lightbox",
+			title: "Lightbox on a static page",
+			description:
+				"No element runtime: a `static` image with `lightbox` brings the page's viewer when nothing has yet, and that one viewer, or a `<Lightbox static />`, serves every `[data-xtyle-lightbox]` on the page, markdown images included. The viewer is a static `Dialog` wearing the lightbox skin, opened by a few-kilobyte controller.",
+			source: { astro: staticLightboxAstroExample },
 		},
 	],
 };

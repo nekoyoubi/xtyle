@@ -268,7 +268,7 @@ export const buttonManifest: ComponentManifest = {
 			name: "frame",
 			type: "string",
 			description:
-				"A theme frame to wear, by name (`frame=\"hud\"`), on any variant. A `slice` frame is drawn as `border-image` by the theme's skin, its `states` drawing hover, press, focus, and disabled; a procedural kind is drawn for the button's box, each state the frame names drawing in its place in that state, and pads the button clear of it (see `framePadding`). Left out, a solid button wears whatever frame the theme targets at `button` and `button:hover`, `button:pressed`, `button:focus`, `button:disabled`.",
+				"A theme frame to wear, by name (`frame=\"outlined\"`), on any variant. A `slice` frame is drawn as `border-image` by the theme's skin, its `states` drawing hover, press, focus, and disabled; a procedural kind is drawn for the button's box, each state the frame names drawing in its place in that state, and pads the button clear of it (see `framePadding`). Left out, a solid button wears whatever frame the theme targets at `button` and `button:hover`, `button:pressed`, `button:focus`, `button:disabled`.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -276,7 +276,7 @@ export const buttonManifest: ComponentManifest = {
 			type: "\"auto\" | \"none\"",
 			default: "auto",
 			description:
-				"How a procedural frame pads the button. `auto` grows each side's padding to the frame's clearance (how far its line and glow reach in, or the frame's own `padding` where it sets one, in its heaviest state) wherever that is more than the size's own padding, so a light frame leaves the button the same size as a plain one and a heavy one grows it. `none` draws the frame and adds nothing. To correct the result, set `--xtyle-button-frame-padding` to any `padding` value (`--xtyle-button-frame-padding: 6px 18px`) on the button or an ancestor; it replaces the computed padding outright.",
+				"How a procedural frame pads the button. `auto` grows each side's padding to the frame's clearance (the room its line takes, or the frame's own `padding` where it sets one, in its heaviest state) wherever that is more than the size's own padding, so a light frame leaves the button the same size as a plain one and a heavy one grows it. `none` draws the frame and adds nothing. To correct the result, set `--xtyle-button-frame-padding` to any `padding` value (`--xtyle-button-frame-padding: 6px 18px`) on the button or an ancestor; it replaces the computed padding outright.",
 			bindings: ["html", "svelte", "astro"],
 			options: ["auto", "none"],
 		},

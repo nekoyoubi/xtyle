@@ -6,6 +6,10 @@ interface Layer<T> {
 export class LayeredRegistry<T extends { name: string }> {
 	private layers = new Map<string, Layer<T>[]>();
 
+	constructor(builtIns: readonly T[] = []) {
+		for (const definition of builtIns) this.set(definition, undefined);
+	}
+
 	set(definition: T, owner: string | undefined): void {
 		const stack = (this.layers.get(definition.name) ?? []).filter((layer) => layer.owner !== owner);
 		stack.push({ definition, owner });

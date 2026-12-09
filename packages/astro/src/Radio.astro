@@ -82,6 +82,4 @@ const composed = slotHtml !== null ? light.replace(/<slot>[\s\S]*?<\/slot>/, () 
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

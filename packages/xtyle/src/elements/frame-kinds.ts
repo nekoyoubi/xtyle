@@ -14,8 +14,8 @@ export interface FrameKindFill {
 	/** The parameters it takes, as a built-in kind declares them. */
 	params?: FrameParam[];
 	description?: string;
-	/** Whether it draws a title. */
-	titled?: boolean;
+	/** Whether it draws a title: always, or the export that answers it for the parameters, `(params) => boolean`. */
+	titled?: boolean | string;
 	/** An export answering the CSS that holds the frame's shape before it is measured: `(params) => string`. */
 	fallback?: string;
 }
@@ -59,6 +59,7 @@ function layer(value: unknown): FrameLayer | null {
 			opacity: typeof given.opacity === "number" ? finite(given.opacity, 1) : undefined,
 			join: join === "miter" || join === "round" || join === "bevel" ? join : undefined,
 			cap: cap === "butt" || cap === "round" || cap === "square" ? cap : undefined,
+			dash: Array.isArray(given.dash) ? given.dash.map((each) => Math.max(0, finite(each))) : undefined,
 		};
 	}
 	if (given.type === "nine-patch" && typeof given.src === "string") {
@@ -76,6 +77,15 @@ function layer(value: unknown): FrameLayer | null {
 	return null;
 }
 
+function invokeSafely<T>(call: () => T, fallback: T): T {
+	try {
+		return call();
+	} catch (error) {
+		console.warn("xtyle: a frame kind's export failed, so it fell back.", error);
+		return fallback;
+	}
+}
+
 /** A drawing that came back from a sandbox, held to the shape a frame renders, anything else dropped. */
 export function normalizeFrameDrawing(value: unknown): FrameDrawing {
 	const given = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
@@ -89,6 +99,7 @@ export function normalizeFrameDrawing(value: unknown): FrameDrawing {
 			? ({ ...title, color: typeof titleGiven.color === "string" ? titleGiven.color : "currentColor", align, padding: Math.max(0, finite(titleGiven.padding)) } satisfies FrameTitle)
 			: null,
 		footer: rect(given.footer),
+		headActions: rect(given.headActions),
 		bleed: Math.max(0, finite(given.bleed)),
 	};
 }
@@ -111,7 +122,7 @@ export async function loadFrameKinds(manifest: FrameKindManifest, sources: Recor
 				name: fill.name,
 				description: fill.description,
 				params: fill.params ?? [],
-				titled: fill.titled === true,
+				titled: typeof fill.titled === "string" ? (params) => invokeSafely(() => runtime.invokeModExport(mod.name, fill.titled as string, [params]) === true, false) : fill.titled === true,
 				draw: (box, params) => {
 					try {
 						return normalizeFrameDrawing(runtime.invokeModExport(mod.name, fill.draw, [box, params]));
@@ -120,7 +131,7 @@ export async function loadFrameKinds(manifest: FrameKindManifest, sources: Recor
 						return normalizeFrameDrawing(null);
 					}
 				},
-				fallback: fill.fallback ? (params) => String(runtime.invokeModExport(mod.name, fill.fallback!, [params]) ?? "") : undefined,
+				fallback: fill.fallback ? (params, css) => String(runtime.invokeModExport(mod.name, fill.fallback!, [params, css]) ?? "") : undefined,
 			},
 			{ owner: manifest.name },
 		);

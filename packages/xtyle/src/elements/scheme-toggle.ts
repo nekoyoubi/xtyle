@@ -4,8 +4,10 @@ import "./icon.js";
 import { schemeToggleGlyphs, schemeToggleHostClass } from "../markup/index.js";
 import { escapeAttr } from "./fragments/escape.js";
 import { ICON_SIZES, SCHEMES, resolveOptionalVocab } from "../vocab.js";
+import { SCHEME_CHANGE_EVENT, SCHEME_STORAGE_KEY, documentScheme, setDocumentScheme } from "../scheme.js";
+import type { Scheme } from "../types.js";
 
-type Scheme = "light" | "dark";
+export { SCHEME_CHANGE_EVENT };
 
 /** A theme scope the toggle can drive instead of the document — any ancestor exposing this shape. */
 interface SchemeHost extends HTMLElement {
@@ -16,10 +18,6 @@ interface SchemeHost extends HTMLElement {
 function isSchemeHost(el: Element | null): el is SchemeHost {
 	return !!el && typeof (el as Partial<SchemeHost>).toggleScheme === "function";
 }
-
-/** Fired on the toggle (bubbling, composed) whenever the scheme flips, so a standalone page can react
- * without a theme scope. `detail.scheme` is the scheme now in effect. */
-export const SCHEME_CHANGE_EVENT = "xtyle:scheme-change";
 
 /**
  * A dark/light toggle. It *is* an `<xtyle-button>` (icon-only, ghost) — it reaches for the button
@@ -41,7 +39,7 @@ export class XtyleSchemeToggle extends XtyleElement {
 	}
 
 	get scheme(): Scheme {
-		return this.pinnedScheme() ?? this.documentScheme();
+		return this.pinnedScheme() ?? documentScheme();
 	}
 	set scheme(value: Scheme) {
 		this.setAttribute("scheme", value);
@@ -85,7 +83,7 @@ export class XtyleSchemeToggle extends XtyleElement {
 	}
 
 	private get storageKey(): string {
-		return this.getAttribute("storage-key") ?? "xtyle.scheme";
+		return this.getAttribute("storage-key") ?? SCHEME_STORAGE_KEY;
 	}
 
 	private get scopeHost(): SchemeHost | null {
@@ -98,20 +96,6 @@ export class XtyleSchemeToggle extends XtyleElement {
 	 * document instead. */
 	private pinnedScheme(): Scheme | null {
 		return resolveOptionalVocab(this.getAttribute("scheme"), SCHEMES, "scheme toggle scheme") ?? this.scopeHost?.scheme ?? null;
-	}
-
-	/**
-	 * What the document is rendering. `data-effective-scheme` wins over `data-scheme` because the two
-	 * answer different questions: `data-scheme` is what the visitor asked this toggle for, while an
-	 * applied theme carries its own scheme regardless of that preference. Reading the request would
-	 * leave a light theme under a "dark" preference offering to switch to light.
-	 */
-	private documentScheme(): Scheme {
-		if (typeof document === "undefined") return "dark";
-		const root = document.documentElement;
-		const effective = root.getAttribute("data-effective-scheme");
-		if (effective === "light" || effective === "dark") return effective;
-		return root.getAttribute("data-scheme") === "light" ? "light" : "dark";
 	}
 
 	attributeChangedCallback(name: string): void {
@@ -156,21 +140,8 @@ export class XtyleSchemeToggle extends XtyleElement {
 	 * `data-effective-scheme` too — with no theme layer to say otherwise, what was asked for is what
 	 * renders, and a listener that applies a theme with its own scheme corrects it afterwards. */
 	private setStandaloneScheme(next: Scheme): void {
-		if (typeof document !== "undefined") {
-			const root = document.documentElement;
-			if (next === "light") root.setAttribute("data-scheme", "light");
-			else root.removeAttribute("data-scheme");
-			root.setAttribute("data-effective-scheme", next);
-		}
-		try {
-			localStorage.setItem(this.storageKey, next);
-		} catch {
-			/* private mode / quota — best-effort persistence */
-		}
+		setDocumentScheme(next, { storageKey: this.storageKey, source: this });
 		this.updateHostClass();
-		this.dispatchEvent(
-			new CustomEvent(SCHEME_CHANGE_EVENT, { detail: { scheme: next }, bubbles: true, composed: true }),
-		);
 	}
 
 	protected template(): string {

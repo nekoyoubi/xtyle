@@ -1,5 +1,6 @@
 ---
 import { checkAuthoring } from "./internal/diagnose.js";
+import Lightbox from "./Lightbox.astro";
 import { renderFragmentLight, composeFallbackSlot } from "@xtyle/core/elements/ssr";
 import { hoverMediaHtml, IMAGE_FITS, resolveVocab, IMAGE_RADII, IMAGE_LOADING, IMAGE_TRIGGERS, IMAGE_HOVER_AUDIO, resolveOptionalVocab } from "@xtyle/core";
 
@@ -27,7 +28,7 @@ interface Props {
 	hoverPoster?: string;
 	/** Allow sound on the hover video and show an unmute toggle; omit for a silent preview. */
 	hoverAudio?: ImageHoverAudio;
-	/** Render zero-JS: emit the resolved light-DOM markup but never load the runtime to hydrate it. */
+	/** Render without the element runtime. With `lightbox`, the frame opens a server-rendered viewer through a small static controller instead. */
 	static?: boolean;
 	class?: string;
 	/** Any other attribute (`id`, `title`, `data-*`, `aria-*`, …) passes through to the element. */
@@ -67,6 +68,7 @@ const hoverContent = Astro.slots.has("hover")
 		? hoverMediaHtml(hoverSrc, hoverPoster ?? src)
 		: null;
 const composed = composeFallbackSlot(scaffold, "hover", hoverContent);
+const staticLightbox = isStatic && lightbox && Boolean(src);
 ---
 
 <xtyle-image
@@ -84,8 +86,8 @@ const composed = composeFallbackSlot(scaffold, "hover", hoverContent);
 	hover-poster={hoverPoster}
 	hover-audio={hoverAudio}
 	class={extra}
+	data-xtyle-lightbox={staticLightbox ? "" : undefined}
+	data-lightbox-caption={staticLightbox && caption ? caption : undefined}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{staticLightbox ? <Lightbox static /> : !isStatic && <script>import "@xtyle/core/elements";</script>}

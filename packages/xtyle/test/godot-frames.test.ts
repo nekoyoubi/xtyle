@@ -33,7 +33,7 @@ const frames: ThemeFrames = {
 	field: { src: "frames/field.png", slice: 6, skins: ["LineEdit/normal"], targets: ["field"] },
 	overlay: { src: "https://example.com/frame.png", slice: 4, skins: ["PopupPanel/panel"] },
 	card: { src: BEVEL, slice: 8, fill: true, skins: ["GameCard/panel", "not-a-skin", 7] as unknown as string[] },
-	titled: { kind: "titled", chamfer: 10, line: "accent", targets: ["dialog"] },
+	grouped: { kind: "shape", headingStyle: "legend", line: "accent", targets: ["dialog"] },
 };
 
 const fonts: ThemeFontFace[] = [
@@ -90,7 +90,7 @@ describe("godot fonts and frames", () => {
 		expect(block(tres, "StyleBoxTexture_Button_focus")).toContain("draw_center = false");
 		expect(tres, "a skin naming a type the theme lacks adds it").toContain('GameCard/styles/panel = SubResource("StyleBoxTexture_GameCard_panel")');
 		expect(tres).not.toContain("not-a-skin");
-		expect(tres, "a procedural frame is no style box").not.toMatch(/titled.*StyleBoxTexture/);
+		expect(tres, "a procedural frame is no style box").not.toMatch(/grouped.*StyleBoxTexture/);
 	});
 
 	it("packs a raster into a PortableCompressedTexture2D whose header names its size", () => {
@@ -154,7 +154,7 @@ describe("frame skin", () => {
 		expect(decodeURIComponent(hover)).toContain(register["--accent-hover"]!);
 		const pressed = /^:host\(\[frame="button"\]\) \.xtyle-button\.xtyle-button\.xtyle-button:active \{([^}]*)\}/m.exec(css)?.[1] ?? "";
 		expect(decodeURIComponent(pressed)).toContain(register["--accent-active"]!);
-		expect(css).not.toMatch(/\[frame="titled"\]/);
+		expect(css).not.toMatch(/\[frame="grouped"\]/);
 	});
 
 	it("resolves a relative source against the theme's base", () => {

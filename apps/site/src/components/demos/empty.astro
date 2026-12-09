@@ -4,6 +4,8 @@ import Icon from "@xtyle/astro/Icon.astro";
 import Button from "@xtyle/astro/Button.astro";
 import Card from "@xtyle/astro/Card.astro";
 import Stack from "@xtyle/astro/Stack.astro";
+import Heading from "@xtyle/astro/Heading.astro";
+import Text from "@xtyle/astro/Text.astro";
 ---
 
 <Stack gap={6}>
@@ -24,6 +26,13 @@ import Stack from "@xtyle/astro/Stack.astro";
 			<div class="xtyle-empty__media"><Icon name="check" /></div>
 			<h3>Inbox zero</h3>
 			<p>You're all caught up. Nothing needs your attention right now.</p>
+		</Empty>
+	</Card>
+
+	<Card>
+		<Empty>
+			<Heading level={2} size="5xl" tone="accent">404</Heading>
+			<Text tone="muted">A slotted Heading or Text keeps the size and tone it was given; only a bare heading or paragraph takes the empty state's defaults.</Text>
 		</Empty>
 	</Card>
 </Stack>

@@ -91,6 +91,14 @@ import { install } from "@xtyle/core/install";
 
 install({ constraints: { "--accent": "#6ea8fe" } }); // derive, apply, and land the component + effect sheets`;
 
+const installRootSnippet = `import { install, uninstall, installed } from "@xtyle/core/install";
+import theme from "./theme.json";
+
+const panel = host.shadowRoot.querySelector(".panel");
+install({ register: theme, target: panel });
+installed("effects", { target: panel });
+uninstall({ target: panel });`;
+
 const svelteSnippet = `import { Button, Card } from "@xtyle/svelte";`;
 
 const drawnSnippet = `import { whenAllDrawn } from "@xtyle/core/elements";
@@ -118,7 +126,7 @@ await applyTheme(
     frames: {
       button: { src: "frames/bevel.svg", slice: 8, tint: "accent", targets: ["button"], skins: ["Button/normal"] },
       button_hover: { src: "frames/bevel.svg", slice: 8, tint: "accent-hover", targets: ["button:hover"], skins: ["Button/hover"] },
-      hud: { kind: "titled", chamfer: 10, glowSize: 5, tabStyle: "striped", targets: ["panel", "dialog"] },
+      outlined: { kind: "shape", headingStyle: "legend", corners: "cut", size: 8, targets: ["panel", "dialog"] },
     },
   },
   { base: themeUrl },  // relative font and frame URLs resolve against the theme
@@ -348,6 +356,14 @@ defineXtyleAlgorithm({
 						Each call takes a claim on the sheets and <code>uninstall()</code> releases one, so two
 						apps can share a page.
 					</Text>
+					<Text tone="muted">
+						The sheets follow <code>target</code>. A target inside a shadow root gets them in that
+						root, since the document's sheets never reach it, and <code>uninstall(&#123; target &#125;)</code>
+						and <code>installed(sheet, &#123; target &#125;)</code> act on that root alone. Pass
+						<code>register</code> instead of <code>constraints</code> to install a theme derived at
+						build time: nothing derives in the page, so the color math stays out of the bundle.
+					</Text>
+					<Code lang="typescript" code={installRootSnippet} />
 					<Code lang="typescript" code={svelteSnippet} />
 					<Text tone="muted">
 						<code>@xtyle/svelte</code> and <code>@xtyle/astro</code> wrap the same elements;
@@ -407,8 +423,8 @@ defineXtyleAlgorithm({
 						every size token), its skin, its effects, and its frames. It loads the faces first,
 						so nothing draws in a fallback face, and a second theme under the same owner
 						replaces the first whole. Frames are keyed by name, each a kind and its parameters:
-						nine-patch art (<code>slice</code>), or a shape drawn for its box (<code>titled</code>,
-						<code>plate</code>, <code>brackets</code>, or a kind of your own). A frame dresses the
+						nine-patch art (<code>slice</code>), or a shape drawn for its box (<code>shape</code>, with
+						its corners, line, and heading placement chosen, or a kind of your own). A frame dresses the
 						components its <code>targets</code> name (<code>button:hover</code>, <code>panel</code>),
 						and a <code>Button</code>, <code>Panel</code>, <code>Card</code>, <code>Dialog</code>, or
 						<code>Frame</code> wears one by name. An <code>xtyle-theme</code> file carries the same

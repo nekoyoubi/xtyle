@@ -30,6 +30,8 @@ export interface ContrastAuditEntry {
 	ratio: number;
 	/** The highest tier the ratio clears for the requested text size. */
 	tier: ContrastTier;
+	/** The pair's tokens the caller pinned (see {@link ContrastAuditOptions.pinned}), present only when one was. */
+	pinned?: TokenName[];
 }
 
 export interface ContrastAuditOptions {
@@ -56,6 +58,14 @@ export interface ContrastAuditOptions {
 	separationRoles?: readonly TokenName[];
 	/** The distance `rampSeparation[].clears` grades against; defaults to a collapse-catching 0.01. */
 	rampSeparationFloor?: number;
+	/**
+	 * Tokens the caller pinned as constraints. An algorithm holds a pinned value as given, so a pair
+	 * built on one is the caller's choice rather than the algorithm's: a pinned `--accent` stays the
+	 * same fill in either scheme, and its contrast against the opposite surface is whatever that color
+	 * gives. Grading is unchanged; each contrast and fill entry that touches a pinned token names it in
+	 * its own `pinned`, so a reader can tell a held value from a derivation that fell short.
+	 */
+	pinned?: readonly TokenName[];
 }
 
 export interface ContrastAuditTallies {
@@ -215,6 +225,8 @@ export interface FillSurfaceEntry {
 	surfaceValue: string;
 	ratio: number;
 	clears: boolean;
+	/** The pair's tokens the caller pinned (see {@link ContrastAuditOptions.pinned}), present only when one was. */
+	pinned?: TokenName[];
 }
 
 /** The focus ring against one thing it can be drawn over, and how far it reads from it. */
@@ -409,6 +421,11 @@ export function auditRegister(register: TokenRegister, opts: ContrastAuditOption
 	const largeText = opts.largeText ?? false;
 	const level = opts.level ?? "AA";
 	const clears = (tier: ContrastTier): boolean => (level === "AAA" ? tier === "AAA" : tier !== "fail");
+	const pinnedSet = new Set(opts.pinned ?? []);
+	const heldIn = (...tokens: TokenName[]): { pinned?: TokenName[] } => {
+		const held = tokens.filter((token) => pinnedSet.has(token));
+		return held.length ? { pinned: held } : {};
+	};
 
 	const entries: ContrastAuditEntry[] = [];
 	for (const { fg, bg, label } of opts.pairs ?? canonicalContrastPairs()) {
@@ -416,7 +433,7 @@ export function auditRegister(register: TokenRegister, opts: ContrastAuditOption
 		const bgValue = register[bg];
 		if (fgValue == null || bgValue == null) continue;
 		const ratio = Math.round(contrast(fgValue, bgValue) * 100) / 100;
-		entries.push({ pair: label ?? `${fg} on ${bg}`, fg, bg, fgValue, bgValue, ratio, tier: tierFor(ratio, largeText) });
+		entries.push({ pair: label ?? `${fg} on ${bg}`, fg, bg, fgValue, bgValue, ratio, tier: tierFor(ratio, largeText), ...heldIn(fg, bg) });
 	}
 
 	const tallies: ContrastAuditTallies = { total: entries.length, AAA: 0, AA: 0, fail: 0, pass: 0 };
@@ -480,6 +497,7 @@ export function auditRegister(register: TokenRegister, opts: ContrastAuditOption
 				surfaceValue,
 				ratio,
 				clears: ratio >= fillSurfaceFloor,
+				...heldIn(fill, surface),
 			});
 			if (ratio < worstFillSurface) worstFillSurface = ratio;
 		}

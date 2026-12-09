@@ -25,6 +25,4 @@ const bindings = { shape, size };
 const composed = await renderFragmentLight("skeleton", bindings);
 ---
 
-<xtyle-skeleton shape={shape} size={size} class={extra} set:html={composed} {...rest} />
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+<xtyle-skeleton shape={shape} size={size} class={extra} set:html={composed} {...rest} />{!isStatic && <script>import "@xtyle/core/elements";</script>}

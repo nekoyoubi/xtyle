@@ -26,6 +26,22 @@ const FANCY_MOON = "dark-theme--circle-c3--circle-x20-y-10-s80-ko---ps-skittles"
 	</Card>
 
 	<Card>
+		<Heading slot="header" level={3} size="sm">On a static page</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				<code>static</code> skips the element runtime. The control renders as plain markup, and a
+				few-kilobyte script from <code>@xtyle/core/scheme</code> flips the scheme, persists it, and fires
+				<code>xtyle:scheme-change</code>. A content site that renders everything else
+				<code>static</code> keeps its pages script-free apart from this. Where the elements are loaded
+				anyway, as they are here, the toggle upgrades like any other and works the same.
+			</Text>
+			<Cluster gap={4} align="center">
+				<SchemeToggle static label="Static scheme toggle" />
+			</Cluster>
+		</Stack>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Custom glyphs</Heading>
 		<Stack gap={4}>
 			<Text tone="subtle" size="sm">

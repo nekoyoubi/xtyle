@@ -12,6 +12,7 @@ interface CardLinkBindings {
 	interactive?: boolean;
 	overlay?: boolean;
 	compact?: boolean;
+	tone?: string | null;
 	hasHeader?: boolean;
 	hasFooter?: boolean;
 	ariaLabel?: string | null;
@@ -28,6 +29,8 @@ function cardLinkClass(b: CardLinkBindings): string {
 		b.overlay && "xtyle-card--overlay",
 		b.interactive && "xtyle-card--interactive",
 		b.compact && "xtyle-card--compact",
+		b.tone && `xtyle-card--${b.tone}`,
+		b.tone && "xtyle-card--toned",
 	]
 		.filter(Boolean)
 		.join(" ");

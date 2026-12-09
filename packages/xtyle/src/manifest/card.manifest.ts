@@ -81,11 +81,11 @@ import { Card } from "@xtyle/astro";
 	<a slot="footer" href="/pricing">View plans</a>
 </Card>`;
 
-const frameHtmlExample = "<xtyle-card frame=\"plate\">\n\t<span slot=\"header\">Quartermaster</span>\n\tThree crates of arrows, one of salt.\n</xtyle-card>";
+const frameHtmlExample = "<xtyle-card frame=\"outlined\">\n\t<span slot=\"header\">Quartermaster</span>\n\tThree crates of arrows, one of salt.\n</xtyle-card>";
 
-const frameSvelteExample = "<script lang=\"ts\">\n\timport { Card } from \"@xtyle/svelte\";\n</script>\n\n<Card frame=\"plate\">\n\t{#snippet header()}Quartermaster{/snippet}\n\tThree crates of arrows, one of salt.\n</Card>";
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Card } from \"@xtyle/svelte\";\n</script>\n\n<Card frame=\"outlined\">\n\t{#snippet header()}Quartermaster{/snippet}\n\tThree crates of arrows, one of salt.\n</Card>";
 
-const frameAstroExample = "---\nimport Card from \"@xtyle/astro/Card.astro\";\n---\n\n<Card frame=\"plate\">\n\t<span slot=\"header\">Quartermaster</span>\n\tThree crates of arrows, one of salt.\n</Card>";
+const frameAstroExample = "---\nimport Card from \"@xtyle/astro/Card.astro\";\n---\n\n<Card frame=\"outlined\">\n\t<span slot=\"header\">Quartermaster</span>\n\tThree crates of arrows, one of salt.\n</Card>";
 
 export const cardManifest: ComponentManifest = {
 	id: "card",
@@ -96,7 +96,7 @@ export const cardManifest: ComponentManifest = {
 	seeAlso: ["card-link", "panel", "section"],
 	summary: "A surface container that groups related content, with optional header and footer regions.",
 	description:
-		"Card is the workhorse surface: a bordered, elevated panel that frames related content as one unit. It lays its three regions (header, body, footer) out in a column with consistent spacing; the header and footer are real light-DOM parts (`.xtyle-card__header` / `.xtyle-card__footer`), so the same structure renders identically across every binding. An `overlay` variant swaps the surface for the translucent treatment used inside popovers and menus; a `compact` size tightens the padding; an `interactive` variant adds a hover elevation lift plus a focus-within ring for cards that act as a single clickable target. That last one is presentational only: it styles the surface but adds no behavior, so the consumer wraps the clickable content in a real `<button>` or `<a>` for keyboard and screen-reader semantics.",
+		"Card is the workhorse surface: a bordered, elevated panel that frames related content as one unit. It lays its three regions (header, body, footer) out in a column with consistent spacing; the header and footer are real light-DOM parts (`.xtyle-card__header` / `.xtyle-card__footer`), so the same structure renders identically across every binding. An `overlay` variant swaps the surface for `--surface-glass`, a translucent take on the overlay surface that lets imagery or a `frost` backdrop show through (an extreme taste like `xtyle-hc` keeps it opaque); a card on a stretched grid row or flex line fills it, so a grid of cards comes out even; a `compact` size tightens the padding; an `interactive` variant adds a hover elevation lift plus a focus-within ring for cards that act as a single clickable target. That last one is presentational only: it styles the surface but adds no behavior, so the consumer wraps the clickable content in a real `<button>` or `<a>` for keyboard and screen-reader semantics.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["body", "card", "footer", "frame", "header"],
@@ -143,7 +143,7 @@ export const cardManifest: ComponentManifest = {
 			name: "frame",
 			type: "string",
 			description:
-				"A theme frame to wear, by name (`frame=\"hud\"`). A `slice` frame is drawn as `border-image` over the card by the theme's skin; a procedural kind (`titled`, `plate`, `brackets`, or one a mod registered) is drawn for the card's box, padding the content clear of it. Left out, the card wears whatever frame the theme targets at `card`.",
+				"A theme frame to wear, by name (`frame=\"outlined\"`). A `slice` frame is drawn as `border-image` over the card by the theme's skin; a procedural kind (`shape`, or one a mod registered) is drawn for the card's box, padding the content clear of it. Left out, the card wears whatever frame the theme targets at `card`.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -159,7 +159,7 @@ export const cardManifest: ComponentManifest = {
 			name: "overlay",
 			type: "boolean",
 			default: "false",
-			description: "The translucent overlay surface, for cards floating over content (popovers, menus).",
+			description: "The translucent `--surface-glass` surface, for a card floating over imagery or a frosted backdrop.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -212,9 +212,9 @@ export const cardManifest: ComponentManifest = {
 		},
 		{
 			name: "overlay",
-			description: "The translucent overlay surface, for cards floating over other content.",
+			description: "The translucent `--surface-glass` surface, for a card floating over other content.",
 			className: "xtyle-card--overlay",
-			tokens: ["--surface-overlay", "--surface-overlay-border"],
+			tokens: ["--surface-glass", "--surface-overlay-border"],
 		},
 		{
 			name: "interactive",
@@ -298,6 +298,7 @@ export const cardManifest: ComponentManifest = {
 		"--elevation-1",
 		"--elevation-2",
 		"--elevation-3",
+		"--surface-glass",
 		"--surface-overlay",
 		"--surface-overlay-border",
 	],
@@ -305,7 +306,7 @@ export const cardManifest: ComponentManifest = {
 		"Use Card as the frame for any grouped content: forms, media, summaries, list items.",
 		"For a card whose content carries its own control, set `interactive` and wrap that content in a real `<button>` or `<a>`; the variant supplies the hover/focus affordance but no behavior.",
 		"For a card that is itself one clickable target running a JS action, set `action` instead: the card becomes a keyboard-operable button (`role=\"button\"`, tab stop, Enter/Space), so an `onclick` on it works for the keyboard with nothing to wrap.",
-		"Pair the `overlay` variant with floating surfaces (popovers, menus, toasts) so the card matches their translucent treatment.",
+		"Reach for the `overlay` variant when a card sits over imagery or a `frost` backdrop; popovers and menus keep the opaque `--surface-overlay`, so their text never depends on what is behind them.",
 	],
 	a11y: [
 		"Card is a plain surface container with no implicit role; put semantic elements (headings, lists, buttons) inside it.",
@@ -331,7 +332,7 @@ export const cardManifest: ComponentManifest = {
 		{
 			id: "frame",
 			title: "Wearing a theme frame",
-			description: "With a theme whose `frames` hold a frame named `plate`, the card draws it in place of its fill and border.",
+			description: "With a theme whose `frames` hold a frame named `outlined`, the card draws it in place of its fill and border.",
 			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
 		},
 	],

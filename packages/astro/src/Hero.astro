@@ -20,6 +20,4 @@ const align = resolveVocab(alignInput, HERO_ALIGNS, "center", "hero align");
 
 <xtyle-hero align={align !== "center" ? align : undefined} split={split ? "" : undefined} class={extra} {...rest}>
 	<slot />
-</xtyle-hero>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-hero>{!isStatic && <script>import "@xtyle/core/elements";</script>}

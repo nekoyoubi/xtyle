@@ -1,4 +1,4 @@
-import { clamp01, formatCss, hueDelta, oklch, toOklchColor, type OklchColor } from "./color.js";
+import { clamp01, formatCss, hueDelta, oklch, schemeOf, toOklchColor, type OklchColor } from "./color.js";
 import { constraintsFrom } from "./constraints.js";
 import type { Algorithm, Constraints, DeriveOptions, DeriveTrace, Scheme, TokenRegister } from "./types.js";
 
@@ -150,6 +150,20 @@ export function invertedOptions(algorithm: Algorithm, opts: DeriveOptions = {}):
 
 export function derive(algorithm: Algorithm, opts: DeriveOptions = {}): TokenRegister {
 	return algorithm.derive(opts.invert ? invertedOptions(algorithm, opts) : resolveDeriveOpts(opts));
+}
+
+/** The scheme a derived register renders in: its own `--scheme`, or read off `--bg-0` when it names none. */
+export function schemeOfRegister(register: TokenRegister): Scheme {
+	return (register["--scheme"] as Scheme | undefined) ?? schemeOf(register["--bg-0"] ?? "");
+}
+
+/**
+ * Derive `algorithm` so the result renders in `scheme`: natively, and again with `invert` when the native
+ * derivation landed on the other scheme, so both halves come from the engine rather than a hand-mirrored guess.
+ */
+export function deriveInScheme(algorithm: Algorithm, opts: DeriveOptions, scheme: Scheme): TokenRegister {
+	const native = derive(algorithm, opts);
+	return schemeOfRegister(native) === scheme ? native : derive(algorithm, { ...opts, invert: true });
 }
 
 /**

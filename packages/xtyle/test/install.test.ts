@@ -102,6 +102,65 @@ describe("install", () => {
 		expect(sheetCarries("xtyle-effects", "data-fx")).toBe(true);
 	});
 
+	it("applies a register derived ahead of time without deriving", () => {
+		const register = { "--accent": "#123456", "--bg-0": "#ffffff", "--fg-0": "#000000" };
+		const applied = install({ register, constraints: { "--accent": "#abcdef" } });
+		expect(applied).toBe(register);
+		expect(document.documentElement.style.getPropertyValue("--accent").trim()).toBe("#123456");
+		expect(document.documentElement.style.getPropertyValue("--fg-1").trim()).toBe("");
+		expect(installed()).toBe(true);
+	});
+
+	it("lands the sheets in a shadow root when the target lives in one, and leaves the document alone", () => {
+		const host = document.createElement("div");
+		document.body.append(host);
+		const shadow = host.attachShadow({ mode: "open" });
+		const target = document.createElement("div");
+		shadow.append(target);
+
+		install({ target });
+		expect(installed(undefined, { target })).toBe(true);
+		expect(installed()).toBe(false);
+		expect(shadow.getElementById("xtyle-effects")?.textContent).toContain("data-fx");
+		expect(target.style.getPropertyValue("--fg-0").trim()).not.toBe("");
+
+		uninstall({ target });
+		expect(installed(undefined, { target })).toBe(false);
+		host.remove();
+	});
+
+	it("keeps each root's claims apart, so releasing one root never strips another", () => {
+		const host = document.createElement("div");
+		document.body.append(host);
+		const shadow = host.attachShadow({ mode: "open" });
+		const target = document.createElement("div");
+		shadow.append(target);
+
+		install();
+		install({ target });
+		uninstall({ target: shadow });
+		expect(installed(undefined, { target })).toBe(false);
+		expect(installed()).toBe(true);
+		uninstall();
+		expect(installed()).toBe(false);
+		host.remove();
+	});
+
+	it("keeps a shadow root's effect sheet current when the library changes", () => {
+		const host = document.createElement("div");
+		document.body.append(host);
+		const shadow = host.attachShadow({ mode: "open" });
+		const target = document.createElement("div");
+		shadow.append(target);
+
+		install({ target });
+		registerEffect({ name: "install-shadow-late", active: "color: red" }, { owner: "install-shadow-test" });
+		expect(shadow.getElementById("xtyle-effects")?.textContent).toContain("install-shadow-late");
+		unregisterEffects("install-shadow-test");
+		uninstall({ target });
+		host.remove();
+	});
+
 	it("answers null without a document rather than throwing", () => {
 		const saved = globalThis.document;
 		delete (globalThis as { document?: unknown }).document;

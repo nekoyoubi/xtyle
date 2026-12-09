@@ -41,6 +41,4 @@ composed = composed.replace("<slot></slot>", () => bodyHtml);
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

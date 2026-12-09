@@ -1,18 +1,18 @@
 import { registerFrames, type ThemeFrames } from "@xtyle/core/frames";
 import { frameSkin, registerSkin, THEME_APPLY_EVENT } from "@xtyle/core/dom";
-import { CUT_PANEL, CUT_PANEL_HOVER } from "./frame-art.ts";
+import { STITCHED_PANEL, STITCHED_PANEL_HOVER } from "./frame-art.ts";
 
 const OWNER = "demo-frames";
 
 /** The frames the demos wear by name, as a theme file would carry them. */
 export const DEMO_FRAMES: ThemeFrames = {
-	"demo-hud": { kind: "titled", chamfer: 10, glowSize: 5, tabStyle: "striped", line: "accent", notch: "accent-2", fillAlpha: 0.97 },
-	"demo-plate": { kind: "plate", corners: "tl br", chamfer: 14, glowSize: 3, line: "accent-2" },
-	"demo-brackets": { kind: "brackets", length: 16, glowSize: 3 },
-	"demo-key": { kind: "plate", chamfer: 8, inset: 0, padding: 0, scanlines: 0, line: "line-strong", fill: "bg-2", fillAlpha: 1, states: { hover: { line: "accent", glowSize: 4 }, pressed: { line: "accent-active", fill: "bg-3" } } },
-	"demo-heavy": { kind: "plate", chamfer: 12, inset: 0, lineWidth: 4, glowSize: 8, scanlines: 0, line: "accent", fill: "bg-1", fillAlpha: 1 },
-	"demo-slice": { src: CUT_PANEL, slice: "16", inset: "10 22", fill: true, tint: "accent", states: { hover: "demo-slice-hover" } },
-	"demo-slice-hover": { src: CUT_PANEL_HOVER, slice: "16", inset: "10 22", fill: true, tint: "accent-hover" },
+	"demo-legend": { kind: "shape", headingStyle: "legend" },
+	"demo-notched": { kind: "shape", corners: "cut square cut square", size: 14, line: "accent-2" },
+	"demo-marks": { kind: "shape", edge: "corners", corners: "square", length: 16, lineWidth: 2, line: "accent", fillAlpha: 0 },
+	"demo-key": { kind: "shape", size: "radius-md", padding: 0, line: "line-strong", fill: "bg-2", states: { hover: { line: "accent" }, pressed: { line: "accent-active", fill: "bg-3" } } },
+	"demo-heavy": { kind: "shape", corners: "cut", size: 10, padding: 0, lineWidth: 4, lineStyle: "double", line: "accent", fill: "bg-1" },
+	"demo-slice": { src: STITCHED_PANEL, slice: "16", inset: "10 22", fill: true, tint: "accent", states: { hover: "demo-slice-hover" } },
+	"demo-slice-hover": { src: STITCHED_PANEL_HOVER, slice: "16", inset: "10 22", fill: true, tint: "accent-hover" },
 };
 
 function liveTokens(): Record<string, string> {

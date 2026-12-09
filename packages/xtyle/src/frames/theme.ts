@@ -4,7 +4,7 @@ import { LayeredRegistry } from "../layered-registry.js";
 export const FRAME_STATES = ["hover", "pressed", "focus", "disabled"] as const;
 export type FrameState = (typeof FRAME_STATES)[number];
 
-/** A frame's parameters: whatever its kind declares (`chamfer`, `tabHeight`, `src`, `slice`, …). */
+/** A frame's parameters: whatever its kind declares (`corners`, `lineWidth`, `src`, `slice`, …). */
 export type ThemeFrameParams = Record<string, unknown>;
 
 /**
@@ -21,7 +21,7 @@ export interface ThemeFrame extends ThemeFrameParams {
 	 * `"button:hover"`, `"panel"`, `"card"`, `"dialog"`), the web's counterpart of `skins`.
 	 */
 	targets?: string[];
-	/** How it draws in a state when it is worn by name (`frame="hud"`): another frame's name, or parameters laid over this one's. */
+	/** How it draws in a state when it is worn by name (`frame="outlined"`): another frame's name, or parameters laid over this one's. */
 	states?: Partial<Record<FrameState, string | ThemeFrameParams>>;
 }
 
@@ -96,7 +96,7 @@ function withBase(frame: ThemeFrame, base: string | URL | undefined): ThemeFrame
 
 /**
  * Registers a theme's frames by name, **last-wins on the name**, so the components can wear them: by name
- * (`frame="hud"`), or wherever a frame's `targets` say. `applyTheme` does this for a theme's `frames`.
+ * (`frame="outlined"`), or wherever a frame's `targets` say. `applyTheme` does this for a theme's `frames`.
  */
 export function registerFrames(given: ThemeFrames, options: FrameRegistrationOptions = {}): void {
 	for (const [name, frame] of Object.entries(given)) {

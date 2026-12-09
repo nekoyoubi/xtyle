@@ -37,6 +37,4 @@ const bindings = {
 const composed = await renderFragmentLight("spinner", bindings);
 ---
 
-<xtyle-spinner tone={tone} size={size} aria-label={ariaLabel} class={extra} set:html={composed} {...rest} />
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+<xtyle-spinner tone={tone} size={size} aria-label={ariaLabel} class={extra} set:html={composed} {...rest} />{!isStatic && <script>import "@xtyle/core/elements";</script>}

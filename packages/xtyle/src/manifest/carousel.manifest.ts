@@ -67,6 +67,16 @@ import Image from "@xtyle/astro/Image.astro";
 	<Image src="/b.jpg" alt="Second" ratio="16/9" />
 </Carousel>`;
 
+const staticAstroExample = `---
+import Carousel from "@xtyle/astro/Carousel.astro";
+---
+
+<Carousel static autoplay loop label="Featured work">
+	<img src="/one.jpg" alt="The first piece" />
+	<img src="/two.jpg" alt="The second piece" />
+	<img src="/three.jpg" alt="The third piece" />
+</Carousel>`;
+
 export const carouselManifest: ComponentManifest = {
 	id: "carousel",
 	name: "Carousel",
@@ -78,6 +88,7 @@ export const carouselManifest: ComponentManifest = {
 	description:
 		"Carousel lays its slotted children out as a horizontal scroll-snap track: each child is a slide, and the browser's own scrolling does the paging, so the track is swipeable and keyboard-scrollable with no JavaScript at all. When the runtime is present it grows a control bar, prev and next buttons (drawn with the chevron icons), a row of pagination dots that track and drive the active slide, and arrow-key and Home/End navigation, all wired over the same native scroll. An opt-in `autoplay` advances the track on an `interval`, pausing on hover and focus and standing still entirely under `prefers-reduced-motion`; `loop` wraps the ends seamlessly, scrolling into an inert clone of the far slide and then silently snapping to the real one so the wrap never rewinds. The `transition` prop swaps the paging model: `slide` keeps the scroll-snap track, while `fade`, `scale`, and `flip` stack the slides and cross-fade the active one, so a testimonial or hero rotator can dissolve rather than slide. It is content-agnostic: the slides can be `Image`s, `Card`s, or any markup, and it exposes itself as a labelled carousel region with each slide named for assistive tech.\n\nEverything the carousel draws — the viewport, the track, the control bar, the arrows, the dots, and the play toggle — is its fragment's markup, so a mod can restyle or restructure the chrome (swap the chevrons for arrows, turn the dots into thumbnails, move the bar) without touching the scroll math, the keyboard, or the loop. The slides themselves are never re-authored: the fill's track is filled with the consumer's own nodes, so framework content stays live.",
 	bindings: ["html", "svelte", "astro"],
+	static: "controller",
 	render: "light",
 	anatomy: [
 		{
@@ -191,7 +202,7 @@ export const carouselManifest: ComponentManifest = {
 			type: "boolean",
 			default: "false",
 			description:
-				"Astro only: keep the server-rendered frame and the slides but never load the runtime to hydrate them — the slides render in the fill's track as a plain strip. The arrows, dots, autoplay, seam-clone looping, and keyboard are what hydration adds. The Svelte and raw-element paths always upgrade, so they carry no equivalent.",
+				"Astro only: render without the element runtime. The fill draws the arrows, dots, and play toggle at build time, along with its plan: its own update ops for every slide and play state, and what each of its handlers answers. `wireCarousels` from `@xtyle/core/static-controllers` drives them from that plan, so the controls answer and repaint exactly as the fill says, with the keyboard, scroll settling, and autoplay that pauses on hover, focus, and reduced motion on top. Another static renderer gets the same from `staticFillPlan` and `fillPlanScript` in `@xtyle/core/elements/ssr`. A `loop` wraps by scrolling back rather than through seam clones, which is the one thing hydration adds. With scripts off it stays a swipeable strip. The Svelte and raw-element paths always upgrade, so they carry no equivalent.",
 			bindings: ["astro"],
 		},
 	],
@@ -267,6 +278,12 @@ export const carouselManifest: ComponentManifest = {
 			title: "Fade transition",
 			description: "A stacked cross-fade instead of a sliding track, for a testimonial or hero rotator.",
 			source: { html: transitionHtmlExample, svelte: transitionSvelteExample, astro: transitionAstroExample },
+		},
+		{
+			id: "static",
+			title: "On a static page",
+			description: "Full controls with no element runtime: the fill draws them at build time and a few-kilobyte controller drives them.",
+			source: { astro: staticAstroExample },
 		},
 	],
 };

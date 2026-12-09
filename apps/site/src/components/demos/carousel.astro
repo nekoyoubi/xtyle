@@ -178,6 +178,23 @@ const driftSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" 
 	</Card>
 
 	<Card>
+		<Heading slot="header" level={3} size="sm">On a static page</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				<code>static</code> skips the element runtime. The fill draws the arrows, dots, and play toggle
+				at build time, and a few-kilobyte controller from <code>@xtyle/core/static-controllers</code>
+				pages the track, keeps the dots in step, and runs autoplay with its pause. Where the elements
+				are loaded anyway, as they are here, the carousel upgrades like any other and works the same.
+			</Text>
+			<div style="width: 100%; max-width: 26rem; margin-inline: auto;">
+				<Carousel static autoplay loop label="Static gallery">
+					{gallery.map((p) => <Image static src={p.src} alt={p.alt} ratio="16/9" />)}
+				</Carousel>
+			</div>
+		</Stack>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Bare track</Heading>
 		<Stack gap={3}>
 			<Text tone="muted" size="sm">

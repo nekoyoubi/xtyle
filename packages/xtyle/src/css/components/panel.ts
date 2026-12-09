@@ -176,13 +176,20 @@ xtyle-dock xtyle-panel {
 	display: flex;
 	align-items: center;
 	box-sizing: border-box;
-	font-size: var(--text-xs);
+	font-size: var(--text-sm);
 	line-height: var(--leading-tight);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	white-space: nowrap;
 }
 .xtyle-panel--frame-titled .xtyle-panel__title-text {
 	display: inline-block;
+}
+.xtyle-panel--frame-titled .xtyle-panel__actions {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.xtyle-panel--frame-titled .xtyle-panel__actions[data-placed] {
+	position: absolute;
+	z-index: 1;
 }
 `.trim();

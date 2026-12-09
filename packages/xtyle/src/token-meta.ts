@@ -27,6 +27,7 @@ const RULES: MetaRule[] = [
 	{ test: /^--bg-0$/, describe: () => "The base surface — the default panel color and the seed the whole surface ladder steps from.", tags: ["background", "surface", "base", "panel"] },
 	{ test: /^--bg-([1-3])$/, describe: (n) => `Surface elevation ${n.match(/(\d)/)?.[1]} — a panel raised this many steps above the base.`, tags: ["background", "surface", "panel", "elevation", "raised", "card"] },
 	{ test: /^--surface-overlay-border$/, describe: () => "The hairline around a floating overlay (menu, popover, tooltip).", tags: ["background", "surface", "overlay", "border", "popover", "menu"] },
+	{ test: /^--surface-glass$/, describe: () => "A translucent take on the overlay surface, for a card that sits over imagery or a frosted backdrop. An extreme taste keeps it opaque.", tags: ["background", "surface", "overlay", "glass", "translucent", "card"] },
 	{ test: /^--surface-overlay$/, describe: () => "The surface of a floating overlay — menus, popovers, tooltips.", tags: ["background", "surface", "overlay", "popover", "menu", "tooltip"] },
 	{ test: /^--scrim$/, describe: () => "The dimming wash behind a modal — darkens the page while a dialog is open.", tags: ["background", "scrim", "overlay", "modal", "backdrop", "dim"] },
 
