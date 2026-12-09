@@ -39,6 +39,8 @@ export class XtyleThemeScope extends XtyleElement {
 	private applied: TokenRegister | null = null;
 	private resolvedScheme: Scheme | null = null;
 	private pending = 0;
+	private stopLive: (() => void) | null = null;
+	private followsLive = false;
 
 	protected override get styleMode(): StyleMode {
 		return "inherit";
@@ -124,22 +126,23 @@ export class XtyleThemeScope extends XtyleElement {
 		const wanted = resolveOptionalVocab(this.getAttribute("scheme"), SCHEMES, "theme scope scheme");
 
 		try {
-			const [{ derive }, { getAlgorithm }, { apply }, { schemeOf }] = await Promise.all([
-				import("../index.js"),
+			const [{ derive, deriveInScheme, schemeOfRegister }, { getAlgorithm }, { apply }, { liveKnobs, withLiveKnobs, onClockTick }] = await Promise.all([
+				import("../derivation.js"),
 				import("@xtyle/core/algorithms"),
 				import("../dom.js"),
-				import("../color.js"),
+				import("../clock.js"),
 			]);
 			if (ticket !== this.pending) return;
 
 			const algorithm = getAlgorithm(this.algorithm);
-			const opts = this.options;
-			let register = derive(algorithm, opts);
-			let scheme = (register["--scheme"] as Scheme | undefined) ?? schemeOf(register["--bg-0"] ?? "");
-			if (wanted && scheme !== wanted) {
-				register = derive(algorithm, { ...opts, invert: true });
-				scheme = (register["--scheme"] as Scheme | undefined) ?? schemeOf(register["--bg-0"] ?? "");
-			}
+			const given = this.options;
+			const live = liveKnobs(algorithm, given.knobs);
+			this.followsLive = live.size > 0;
+			if (!this.followsLive) this.stopFollowing();
+			else this.stopLive ??= onClockTick(() => void this.derive());
+			const opts = { ...given, knobs: withLiveKnobs(given.knobs, live) };
+			const register = wanted ? deriveInScheme(algorithm, opts, wanted) : derive(algorithm, opts);
+			const scheme = schemeOfRegister(register);
 			if (ticket !== this.pending) return;
 
 			this.releaseApplied();
@@ -153,6 +156,11 @@ export class XtyleThemeScope extends XtyleElement {
 			this.removeAttribute("data-effective-scheme");
 			this.announce({ error: error instanceof Error ? error.message : String(error) });
 		}
+	}
+
+	private stopFollowing(): void {
+		this.stopLive?.();
+		this.stopLive = null;
 	}
 
 	protected template(): string {
@@ -170,12 +178,13 @@ export class XtyleThemeScope extends XtyleElement {
 		const reconnecting = this.connectedBefore;
 		this.connectedBefore = true;
 		super.connectedCallback();
-		if (reconnecting && !this.applied) void this.derive();
+		if (reconnecting && (!this.applied || this.followsLive)) void this.derive();
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		this.pending++;
+		this.stopFollowing();
 		if (this.target === "root") this.releaseApplied();
 	}
 }

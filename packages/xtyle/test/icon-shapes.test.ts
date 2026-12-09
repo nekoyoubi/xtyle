@@ -93,3 +93,36 @@ describe("poly in an icon name", () => {
 		expect(pointsOf(draw("bogus--poly-ptsnope"))).toBeNull();
 	});
 });
+
+describe("curve in an icon name", () => {
+	const pathOf = (svg: string): string | null => /<path d="([^"]*)"/.exec(svg)?.[1] ?? null;
+
+	it("passes a smooth closed curve through every point, filled", () => {
+		const svg = draw("blob--curve-pts50,0,100,50,50,100,0,50");
+		const d = pathOf(svg);
+		expect(d).toMatch(/^M12 0 C/);
+		expect(d?.match(/C/g)).toHaveLength(4);
+		expect(d).toMatch(/Z$/);
+		for (const corner of ["24 12", "12 24", "0 12"]) expect(d).toContain(` ${corner}`);
+		expect(svg).not.toContain("<polygon");
+	});
+
+	it("leaves a curveline open and stroked, one segment fewer than its points", () => {
+		const svg = draw("wave--curveline-pts0,50,33,20,66,80,100,50");
+		const d = pathOf(svg);
+		expect(d?.match(/C/g)).toHaveLength(3);
+		expect(d).not.toMatch(/Z$/);
+		expect(svg).toContain('fill="none"');
+		expect(svg).toContain('stroke-linecap="round"');
+	});
+
+	it("takes a registered point list and every layer flag like a poly does", () => {
+		const svg = draw("t--curve-ptsarrow-c2-s60-r45");
+		expect(pathOf(svg)).toMatch(/^M0 4\.8 C/);
+		expect(svg).toContain("rotate(45");
+	});
+
+	it("draws the placeholder for a run too short to curve", () => {
+		expect(pathOf(draw("bad--curve-pts0,0,100,50"))).toBeNull();
+	});
+});

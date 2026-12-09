@@ -6,8 +6,6 @@ import { themeSwatchHostCss } from "../markup/index.js";
 import type { DeriveOptions, TokenRegister } from "../types.js";
 import { SCHEMES, SWATCH_SIZES, resolveOptionalVocab, resolveVocab } from "../vocab.js";
 
-type Scheme = "light" | "dark";
-
 /** The tokens a theme reads by, when the author names none: the two accents, the surface and text
  * the theme sits on, and the four status hues. */
 const DEFAULT_TOKENS = [
@@ -153,20 +151,12 @@ export class XtyleThemeSwatch extends XtyleElement {
 		const ticket = ++this.pending;
 		const wanted = resolveOptionalVocab(this.getAttribute("scheme"), SCHEMES, "theme swatch scheme");
 		try {
-			const [{ derive }, { getAlgorithm }, { schemeOf }] = await Promise.all([
-				import("../index.js"),
-				import("@xtyle/core/algorithms"),
-				import("../color.js"),
-			]);
+			const [{ derive, deriveInScheme }, { getAlgorithm }] = await Promise.all([import("../derivation.js"), import("@xtyle/core/algorithms")]);
 			if (ticket !== this.pending) return;
 
 			const algorithm = getAlgorithm(this.algorithm);
 			const opts = this.options;
-			let register = derive(algorithm, opts);
-			if (wanted) {
-				const scheme = (register["--scheme"] as Scheme | undefined) ?? schemeOf(register["--bg-0"] ?? "");
-				if (scheme !== wanted) register = derive(algorithm, { ...opts, invert: true });
-			}
+			const register = wanted ? deriveInScheme(algorithm, opts, wanted) : derive(algorithm, opts);
 			if (ticket !== this.pending) return;
 
 			this.derived = register;

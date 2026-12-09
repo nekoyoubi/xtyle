@@ -128,9 +128,9 @@ export class XtyleButton extends XtyleElement {
 		if (progress < 1) this.emitOwn("holdcancel", null, { progress });
 	}
 
-	private holdTick = (now: number): void => {
+	private holdTick = (): void => {
 		if (this.holdStarted === null) return;
-		const elapsed = now - this.holdStarted;
+		const elapsed = performance.now() - this.holdStarted;
 		const progress = Math.min(1, elapsed / this.hold);
 		const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 		this.style.setProperty("--xtyle-button-hold-progress", still ? "0" : String(progress));

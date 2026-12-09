@@ -13,6 +13,7 @@ export class XtyleCard extends XtyleElement {
 	});
 	private wear = new FrameWear(this, {
 		target: "card",
+		defaults: { fill: "bg-1", padding: "space-5" },
 		onChange: () => {
 			if (this.isConnected && this.root.firstChild) this.render();
 		},

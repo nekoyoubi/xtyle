@@ -37,12 +37,36 @@ import Text from "@xtyle/astro/Text.astro";
 			<Button variant="ghost" tone="neutral" data-open="footerless">
 				No footer…
 			</Button>
+			<Button variant="ghost" tone="neutral" data-open="headerless">
+				No header…
+			</Button>
 		</Cluster>
 	</Card>
 
-	<Dialog id="framed" heading="Expedition" size="sm" frame="demo-hud">
+	<Card>
+		<Stack slot="header" gap={1}>
+			<Heading level={2} size="body">On a static page</Heading>
+			<Text tone="muted" size="sm">
+				A <code>static</code> dialog skips the element runtime. Any <code>data-xtyle-dialog-open</code>
+				naming its id opens it through a few-kilobyte controller from
+				<code>@xtyle/core/static-controllers</code>, and <code>data-xtyle-dialog-close</code> inside it
+				closes it. Where the elements are loaded anyway, as they are here, the same triggers drive the
+				upgraded dialog.
+			</Text>
+		</Stack>
+		<Cluster gap={3}>
+			<Button static variant="outline" tone="accent" data-xtyle-dialog-open="static-newsletter">Subscribe…</Button>
+		</Cluster>
+	</Card>
+
+	<Dialog static id="static-newsletter" heading="Stay in the loop" size="sm">
+		<Text size="sm">One email a month, nothing else.</Text>
+		<Button static slot="footer" variant="ghost" tone="neutral" data-xtyle-dialog-close>Not now</Button>
+	</Dialog>
+
+	<Dialog id="framed" heading="Expedition" size="sm" frame="demo-notched">
 		<Text size="sm">
-			This dialog wears a <code>titled</code> theme frame by name, so its heading sits in the tab and the frame is drawn for
+			This dialog wears a <code>shape</code> theme frame cut at two corners by name, drawn for
 			its own box.
 		</Text>
 		<Button slot="footer" variant="solid" tone="accent" data-close>Set out</Button>
@@ -53,6 +77,15 @@ import Text from "@xtyle/astro/Text.astro";
 			A dialog with no <code>footer</code> slot renders no footer at all — no hairline, no padded
 			band under the body. The close button is the only way out and says so at rest.
 		</Text>
+	</Dialog>
+
+	<Dialog id="headerless" label="Abandon the run?" size="sm" noCloseButton>
+		<Text>
+			Abandon the run? A dialog named by <code>label</code>, with no close button and nothing in its
+			<code>header</code> slot, draws no header band and opens straight onto its body.
+		</Text>
+		<Button slot="footer" variant="ghost" tone="neutral" data-close>Keep going</Button>
+		<Button slot="footer" variant="solid" tone="danger" data-close>Abandon</Button>
 	</Dialog>
 
 	<Dialog id="confirm" heading="Delete account?" size="sm">

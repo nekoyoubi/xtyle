@@ -173,6 +173,12 @@ export const selectManifest: ComponentManifest = {
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
+			name: "ariaLabel",
+			type: "string",
+			description: "The accessible name for a select with no visible `label`, forwarded as `aria-label`. In plain HTML, set `aria-label` itself.",
+			bindings: ["svelte", "astro"],
+		},
+		{
 			name: "value",
 			type: "string",
 			description: "The selected option's value. Two-way bindable in Svelte.",

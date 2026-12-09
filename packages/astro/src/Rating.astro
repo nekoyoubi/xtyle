@@ -149,6 +149,4 @@ const hostStyle = [
 	class:list={["xtyle-rating", size === "sm" && "xtyle-rating--sm", size === "lg" && "xtyle-rating--lg", layout === "wrap" && "xtyle-rating--wrap", layout === "ring" && "xtyle-rating--ring", !readonly && "xtyle-rating--interactive", extra]}
 	set:html={light + mirror}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

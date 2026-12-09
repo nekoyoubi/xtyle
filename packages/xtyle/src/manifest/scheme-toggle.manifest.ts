@@ -46,7 +46,10 @@ import SchemeToggle from "@xtyle/astro/SchemeToggle.astro";
 <SchemeToggle lightIcon="palette" darkIcon="bookmark" />
 
 <!-- a toolbar icon: chrome-free, so the glyph owns the box -->
-<SchemeToggle variant="link" iconSize="lg" />`;
+<SchemeToggle variant="link" iconSize="lg" />
+
+<!-- on an otherwise static page: no element runtime, just the few-kilobyte scheme script -->
+<SchemeToggle static />`;
 
 export const schemeToggleManifest: ComponentManifest = {
 	id: "scheme-toggle",
@@ -59,6 +62,7 @@ export const schemeToggleManifest: ComponentManifest = {
 	description:
 		"Scheme Toggle is the dark/light switch, and it *is* an icon-only `<xtyle-button>` — it composes the button rather than reinventing a control, so it inherits its variants, sizes, focus ring, hover, and mods for free. Inside an `<xtyle-theme-scope>` it drives the scope, which re-derives the active theme through the engine's inversion so every surface lands where the algorithm places it for the opposite mode. Standalone, with no scope in sight, it flips `:root[data-scheme]`, persists the choice to `localStorage` (key `storage-key`, default `xtyle.scheme`), and fires an `xtyle:scheme-change` event. The glyph follows the convention of showing the mode you'd switch *to* — a sun while dark, a moon while light. `light-icon` and `dark-icon` swap either glyph for any named xtyle icon, and `reverse` flips the convention to show the mode you're currently *in* (for the contrarians).",
 	bindings: ["html", "svelte", "astro"],
+	static: "controller",
 	render: "light",
 	anatomy: [
 		{
@@ -134,6 +138,14 @@ export const schemeToggleManifest: ComponentManifest = {
 			description: "Accessible name for the button, used as its `aria-label`.",
 			bindings: ["html", "svelte", "astro"],
 		},
+		{
+			name: "static",
+			type: "boolean",
+			default: "false",
+			description:
+				"Skip the element runtime. The toggle and its button render as static markup, and `@xtyle/core/scheme` (a few kilobytes, no sandbox) flips the scheme, persists it, and fires `xtyle:scheme-change`. A page that loads the elements anyway upgrades the toggle as usual, so it never flips twice.",
+			bindings: ["astro"],
+		},
 	],
 	events: [
 		{ name: "xtyle:scheme-change", detail: "{ scheme }", description: "The colour scheme was switched.", bindings: ["html", "astro"] },
@@ -164,6 +176,7 @@ export const schemeToggleManifest: ComponentManifest = {
 		"Wrap it (and a `<xtyle-theme-picker>`) in a `<xtyle-theme-scope>` when the app derives themes live, so the toggle re-derives the active theme rather than swapping a prebuilt stylesheet.",
 		"It composes `<xtyle-button>`, so `variant` and `size` reach straight through to the button, and a Button mod restyles the toggle with it.",
 		"Swap the glyphs with `light-icon` / `dark-icon` for any named xtyle icon, and listen for `xtyle:scheme-change` to mirror the choice elsewhere when running standalone.",
+		"On a content site where everything else renders `static`, pass `static` to the Astro wrapper too, so the one interactive control doesn't pull the element runtime onto every page. Outside Astro, server-render the markup and call `wireSchemeToggles()` from `@xtyle/core/scheme`.",
 	],
 	a11y: [
 		"Composes an icon-only `<xtyle-button>` with an `aria-label`, so it is a real, reachable, announced button.",

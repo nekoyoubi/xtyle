@@ -1,4 +1,5 @@
 import { drawFrame, frameBox, getFrameKind } from "../frames/kinds.js";
+import { cssPaint, type FrameLengthResolver } from "../frames/params.js";
 import type { FrameBox, FrameDrawing } from "../frames/types.js";
 
 /** The host-layout rule for a frame: the one `:host` rule, shared by the element's scaffold and the SSR render. */
@@ -17,13 +18,15 @@ export interface FrameRenderInput {
 	hasActions: boolean;
 	/** The measured box, or null before the frame has been measured (and always on a server render). */
 	box: FrameBox | null;
+	/** Resolves a `length` parameter's token to pixels; left out, every token draws at its fallback. */
+	length?: FrameLengthResolver;
 }
 
 /** The bindings a frame's fill draws from. */
 export interface FrameBindings {
 	uid: string;
 	kind: string;
-	/** Whether the kind draws its title in its own chrome (a tab); otherwise the heading leads the content. */
+	/** Whether the kind sets the heading in its own chrome (a legend, a tab); otherwise the heading leads the content. */
 	titled: boolean;
 	heading: string | null;
 	label: string | null;
@@ -48,12 +51,11 @@ export function frameBindings(input: FrameRenderInput): FrameBindings {
 	const kind = getFrameKind(input.kind);
 	const base = { uid: input.uid, kind: input.kind, heading: input.heading, label: input.label, hasActions: input.hasActions };
 	if (!kind) return { ...base, titled: false, measured: false, width: 0, height: 0, drawing: EMPTY, fallback: null };
-	const titled = kind.titled === true;
 	if (input.box && input.box.width > 0 && input.box.height > 0) {
-		const drawn = drawFrame(kind.name, input.box, input.params)!;
-		return { ...base, titled, measured: true, width: input.box.width, height: input.box.height, drawing: drawn.drawing, fallback: null };
+		const drawn = drawFrame(kind.name, input.box, input.params, cssPaint, input.length)!;
+		return { ...base, titled: drawn.titled, measured: true, width: input.box.width, height: input.box.height, drawing: drawn.drawing, fallback: null };
 	}
-	const nominal = frameBox(0, 0, { titleWidth: titled && input.heading ? 1 : 0, titleHeight: titled && input.heading ? 1 : 0, actionsHeight: input.hasActions ? 1 : 0, actionsWidth: input.hasActions ? 1 : 0 });
-	const drawn = drawFrame(kind.name, nominal, input.params)!;
-	return { ...base, titled, measured: false, width: 0, height: 0, drawing: { ...EMPTY, padding: drawn.drawing.padding }, fallback: kind.fallback?.(drawn.params) ?? null };
+	const nominal = frameBox(0, 0, { titleWidth: input.heading ? 1 : 0, titleHeight: input.heading ? 1 : 0, actionsHeight: input.hasActions ? 1 : 0, actionsWidth: input.hasActions ? 1 : 0 });
+	const drawn = drawFrame(kind.name, nominal, input.params, cssPaint, input.length)!;
+	return { ...base, titled: drawn.titled, measured: false, width: 0, height: 0, drawing: { ...EMPTY, padding: drawn.drawing.padding }, fallback: kind.fallback?.(drawn.params, drawn.css) ?? null };
 }

@@ -66,11 +66,11 @@ describe("image", () => {
 	});
 
 	it("sizes the lightbox dialog with a definite frame so an intrinsic-less image can't collapse it", () => {
-		const dialog = imageCss.slice(imageCss.indexOf(":host(.xtyle-lightbox) .xtyle-dialog {"));
+		const dialog = imageCss.slice(imageCss.indexOf("xtyle-dialog.xtyle-lightbox .xtyle-dialog {"));
 		const block = dialog.slice(0, dialog.indexOf("}"));
 		expect(block).toContain("width: 92vw");
 		expect(block).toContain("height: 92vh");
-		const full = imageCss.slice(imageCss.indexOf("::slotted(.xtyle-image__full) {"));
+		const full = imageCss.slice(imageCss.indexOf("xtyle-dialog.xtyle-lightbox .xtyle-image__full {"));
 		const fullBlock = full.slice(0, full.indexOf("}"));
 		expect(fullBlock).toContain("object-fit: contain");
 		expect(fullBlock).toContain("pointer-events: none");
@@ -86,8 +86,15 @@ describe("image", () => {
 
 	it("lets clicks on the letterbox area fall through to the dialog's own close", () => {
 		expect(imageLightboxCss).toContain(":host(.xtyle-lightbox) .xtyle-dialog__body");
-		const body = imageLightboxCss.slice(imageLightboxCss.indexOf(":host(.xtyle-lightbox) .xtyle-dialog__body {"));
+		const body = imageLightboxCss.slice(imageLightboxCss.indexOf("xtyle-dialog.xtyle-lightbox .xtyle-dialog__body {"));
 		expect(body.slice(0, body.indexOf("}"))).toContain("pointer-events: none");
+	});
+
+	it("writes every lightbox rule for the static, light-DOM dialog as well as the shadow one", () => {
+		const shadow = [...imageLightboxCss.matchAll(/:host\(\.xtyle-lightbox\) (?:::slotted\()?([^,){]+)\)?,/g)].map((m) => m[1]!.trim());
+		expect(shadow.length).toBeGreaterThan(0);
+		for (const part of shadow) expect(imageLightboxCss).toContain(`xtyle-dialog.xtyle-lightbox ${part} {`);
+		expect(imageLightboxCss).not.toMatch(/:host\([^)]*\)[^,{]*\{/);
 	});
 
 	it("offers a trigger prop with frame and button modes", () => {

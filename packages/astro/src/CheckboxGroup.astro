@@ -51,6 +51,4 @@ const shadow = `<style>${checkboxGroupHostCss}${checkboxCss}</style>${checkboxGr
 >
 	<template shadowrootmode="open" set:html={shadow}></template>
 	<slot />
-</xtyle-checkbox-group>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-checkbox-group>{!isStatic && <script>import "@xtyle/core/elements";</script>}

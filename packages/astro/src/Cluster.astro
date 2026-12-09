@@ -46,6 +46,4 @@ const composed = chrome.replace("<slot></slot>", () => slotHtml);
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

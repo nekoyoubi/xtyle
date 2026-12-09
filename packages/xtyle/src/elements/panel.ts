@@ -36,8 +36,8 @@ export class XtylePanel extends XtyleElement {
 	}
 
 	/** A theme frame to wear, by name. A `slice` frame is drawn as `border-image` by the theme's skin; a procedural
-	 * kind (`titled`, `plate`, `brackets`, or one a mod added) is drawn for the panel's box, a `titled` frame setting
-	 * the heading in its tab. Left out, the panel wears whatever frame the theme targets at `panel`. */
+	 * kind (`shape`, or one a mod added) is drawn for the panel's box, a frame that sets its heading in its line or a
+	 * tab setting the heading there. Left out, the panel wears whatever frame the theme targets at `panel`. */
 	get frame(): string {
 		return this.getAttribute("frame") ?? "";
 	}
@@ -59,6 +59,7 @@ export class XtylePanel extends XtyleElement {
 		return {
 			surface: this.root.querySelector<HTMLElement>(".xtyle-panel"),
 			title: this.root.querySelector<HTMLElement>("[data-panel-title-text]"),
+			headActions: this.hasActions ? this.root.querySelector<HTMLElement>("[data-panel-actions]") : null,
 		};
 	}
 

@@ -1,5 +1,7 @@
 import type { FragmentOp } from "@xriptjs/runtime";
-import { loadFill, fillScaffold, type FillManifest } from "./fragment-host.js";
+import { collectHandlers, loadFill, fillScaffold, type FillManifest, type FragmentIntent } from "./fragment-host.js";
+import { parseAttrs } from "./ssr-markup.js";
+import { datasetKey } from "../fill-ops.js";
 import { manifest as tabsManifest, fragmentSources as tabsSources } from "./fragments/tabs/source.generated.js";
 import {
 	manifest as accordionManifest,
@@ -402,6 +404,72 @@ export async function fragmentOps(
 	};
 }
 
+/**
+ * What a runtime-free controller needs to drive a fill it can't run: the fill's own `update` ops for
+ * every state the controller will move between, and what each of the fill's handlers answers for each
+ * node it would fire on. Ops are interned once in `ops`, and each state lists the indices it applies,
+ * so a carousel's twenty states cost little more than its one op table.
+ */
+export interface StaticFillPlan {
+	ops: FragmentOp[];
+	states: Record<string, number[]>;
+	handlers: { selector: string; on: string; intents: Record<string, FragmentIntent> }[];
+}
+
+function datasetOf(attrs: Record<string, string>): Record<string, string> {
+	const dataset: Record<string, string> = {};
+	for (const [name, value] of Object.entries(attrs)) {
+		if (name.startsWith("data-")) dataset[name.slice(5).replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase())] = value;
+	}
+	return dataset;
+}
+
+function handlerTargets(rendered: string, selector: string): { tagName: string; dataset: Record<string, string> }[] {
+	for (const matcher of nodeMatchers(selector)) {
+		const hits = [...rendered.matchAll(new RegExp(matcher.source, "g"))];
+		if (hits.length) return hits.map((hit) => ({ tagName: (hit[1] ?? "").toUpperCase(), dataset: datasetOf(parseAttrs(hit[2] ?? "")) }));
+	}
+	return [];
+}
+
+/**
+ * Plan `component`'s fill for a controller with no sandbox. `states` names each state by the key the
+ * controller will ask for, with the bindings the fill's `update` hook gets there; `rendered` is the markup
+ * the page carries, where each handler's nodes are found and its answer for every one recorded.
+ */
+export async function staticFillPlan(
+	component: string,
+	states: Record<string, Record<string, unknown>>,
+	rendered: string,
+): Promise<StaticFillPlan> {
+	const entry = fragments[component];
+	if (!entry) throw new Error(`xtyle: no SSR fragment registered for "${component}"`);
+	const { runtime } = await loadFill(entry.manifest, entry.fragmentSources);
+	const ops: FragmentOp[] = [];
+	const interned = new Map<string, number>();
+	const plan: StaticFillPlan = { ops, states: {}, handlers: [] };
+	for (const [key, bindings] of Object.entries(states)) {
+		plan.states[key] = (runtime.fireFragmentHook(component, "update", bindings) as FragmentOp[]).map((op) => {
+			const id = JSON.stringify(op);
+			let at = interned.get(id);
+			if (at === undefined) {
+				at = ops.push(op) - 1;
+				interned.set(id, at);
+			}
+			return at;
+		});
+	}
+	for (const decl of collectHandlers(entry.manifest)) {
+		const intents: Record<string, FragmentIntent> = {};
+		for (const target of handlerTargets(rendered, decl.selector)) {
+			const intent = runtime.invokeExport(decl.handler, [target, undefined]) as FragmentIntent | undefined;
+			if (intent) intents[datasetKey(target.dataset)] = intent;
+		}
+		plan.handlers.push({ selector: decl.selector, on: decl.on, intents });
+	}
+	return plan;
+}
+
 export async function unmatchedOpSelectors(component: string, bindings: Record<string, unknown> = {}): Promise<string[]> {
 	const { scaffold, ops } = await fragmentOps(component, bindings);
 
@@ -449,6 +517,13 @@ export async function renderFragmentLight(
 	const scaffold = fillScaffold(entry.manifest, entry.fragmentSources, component);
 	const ops = runtime.fireFragmentHook(component, "mount", bindings);
 	return applyOpsToHtml(scaffold, ops);
+}
+
+export { carouselStateKey } from "../carousel-defaults.js";
+
+/** A {@link StaticFillPlan} as the `<script type="application/json" data-xtyle-fill-plan>` a static component carries for its controller. */
+export function fillPlanScript(plan: StaticFillPlan): string {
+	return `<script type="application/json" data-xtyle-fill-plan>${JSON.stringify(plan).replace(/</g, "\\u003c")}</script>`;
 }
 
 export {

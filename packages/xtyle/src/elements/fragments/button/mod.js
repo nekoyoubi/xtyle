@@ -32,6 +32,7 @@
       parts.push(`stroke:${layer.stroke}`, `stroke-width:${number(layer.width ?? 1)}`);
       if (layer.join) parts.push(`stroke-linejoin:${layer.join}`);
       if (layer.cap) parts.push(`stroke-linecap:${layer.cap}`);
+      if (layer.dash?.length) parts.push(`stroke-dasharray:${layer.dash.map(number).join(" ")}`);
     }
     if (layer.opacity !== void 0 && layer.opacity < 1) parts.push(`opacity:${number(Math.max(0, layer.opacity))}`);
     return parts.join(";");

@@ -97,6 +97,4 @@ const actionsAttr = actions === undefined ? undefined : typeof actions === "stri
 	class={extra}
 	set:html={light}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

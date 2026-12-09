@@ -45,7 +45,7 @@ function measureLayout(): void {
 	Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get(this: HTMLElement) { return sized(this)[1]; } });
 }
 
-function make(attrs: Record<string, string> = {}, inner = "<p>Shields holding.</p>"): FrameElement {
+function make(attrs: Record<string, string> = {}, inner = "<p>All systems normal.</p>"): FrameElement {
 	const el = document.createElement("xtyle-frame") as FrameElement;
 	for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
 	el.innerHTML = inner;
@@ -63,14 +63,14 @@ async function settle(el: FrameElement): Promise<void> {
 
 describe("<xtyle-frame> before it is measured", () => {
 	it("holds the kind's shape with its CSS fallback and pads the content as the measured frame will", async () => {
-		const el = make({ kind: "titled", heading: "Status" });
+		const el = make({ heading: "Status", "heading-style": "tab", corners: "cut", size: "10" });
 		await settle(el);
 		const root = q(el, ".xtyle-frame")!;
 		expect(root.className).toContain("xtyle-frame--unmeasured");
-		expect(root.getAttribute("data-kind")).toBe("titled");
+		expect(root.getAttribute("data-kind")).toBe("shape");
 		expect(root.getAttribute("role")).toBe("group");
 		expect(q(el, ".xtyle-frame__fallback")?.getAttribute("style")).toContain("clip-path: polygon(0 10px, 10px 0");
-		expect(q(el, ".xtyle-frame__content")?.getAttribute("style")).toBe("padding: 12px 12px 44px 12px");
+		expect(q(el, ".xtyle-frame__content")?.getAttribute("style")).toBe("padding: 26px 17px 17px 17px");
 		expect(q(el, ".xtyle-frame__title-text")?.textContent).toBe("Status");
 		expect(el.drawing).toBeNull();
 	});
@@ -100,37 +100,37 @@ describe("<xtyle-frame> before it is measured", () => {
 });
 
 describe("<xtyle-frame> once measured", () => {
-	it("draws the titled kind for the box: the art, the tab title, the footer, and the padding", async () => {
+	it("draws the shape kind for the box: the art, the tab heading, the footer, and the padding", async () => {
 		measureLayout();
-		const el = make({ kind: "titled", heading: "Crafting", "glow-size": "5" }, `<p>Stew</p><button slot="actions">Make</button>`);
+		const el = make({ heading: "Settings", "heading-style": "tab" }, `<p>Volume</p><button slot="actions">Save</button>`);
 		await settle(el);
 		expect(q(el, ".xtyle-frame")!.className).toContain("xtyle-frame--measured");
 		const svg = q(el, ".xtyle-frame__layer svg");
-		expect(svg?.getAttribute("viewBox")).toBe("-7 -7 334 214");
-		expect(el.drawing?.title).toMatchObject({ x: 0, y: 170, width: 80, height: 30 });
-		expect(q(el, ".xtyle-frame__title")?.getAttribute("style")).toContain("left: 0px; top: 170px; width: 80px; height: 30px");
+		expect(svg?.getAttribute("viewBox")).toBe("0 0 320 200");
+		expect(el.drawing?.title).toMatchObject({ x: 0, y: 0, width: 76, height: 22 });
+		expect(q(el, ".xtyle-frame__title")?.getAttribute("style")).toContain("left: 0px; top: 0px; width: 76px; height: 22px");
 		expect(q(el, ".xtyle-frame__actions")?.hasAttribute("hidden")).toBe(false);
-		expect(q(el, ".xtyle-frame__actions")?.getAttribute("style")).toBe("left: 120px; top: 170px; width: 190px; height: 30px");
-		expect(q(el, ".xtyle-frame__content")?.getAttribute("style")).toBe("padding: 12px 12px 48px 12px");
+		expect(q(el, ".xtyle-frame__actions")?.getAttribute("style")).toBe("left: 17px; top: 153px; width: 286px; height: 30px");
+		expect(q(el, ".xtyle-frame__content")?.getAttribute("style")).toBe("padding: 39px 17px 59px 17px");
 	});
 
 	it("reads parameters from params and from their own attributes, the attribute winning", async () => {
 		measureLayout();
-		const el = make({ kind: "plate", corners: "tr bl", params: JSON.stringify({ chamfer: 20, corners: "all", line: "accent-2" }) });
+		const el = make({ corners: "cut square", params: JSON.stringify({ size: 20, corners: "round", line: "accent-2" }) });
 		await settle(el);
 		const outline = el.drawing?.layers.find((layer) => layer.type === "path" && layer.fill);
-		expect(outline).toMatchObject({ d: "M0 0 L300 0 L320 20 L320 200 L20 200 L0 180 Z" });
+		expect(outline).toMatchObject({ d: "M0.5 20.5 L20.5 0.5 L319.5 0.5 L319.5 179.5 L299.5 199.5 L0.5 199.5 Z" });
 		expect(q(el, ".xtyle-frame__layer svg")?.innerHTML).toContain("stroke:var(--accent-2)");
-		el.params = { chamfer: 8 };
+		el.params = { size: 8 };
 		await settle(el);
-		expect(el.drawing?.layers.find((layer) => layer.type === "path" && layer.fill)).toMatchObject({ d: "M0 0 L312 0 L320 8 L320 200 L8 200 L0 192 Z" });
+		expect(el.drawing?.layers.find((layer) => layer.type === "path" && layer.fill)).toMatchObject({ d: "M0.5 8.5 L8.5 0.5 L319.5 0.5 L319.5 191.5 L311.5 199.5 L0.5 199.5 Z" });
 	});
 
-	it("leads the content with the heading for a kind that draws no title", async () => {
-		const el = make({ kind: "brackets", heading: "Target" });
+	it("leads the content with the heading when the frame sets it nowhere else", async () => {
+		const el = make({ heading: "Notes" });
 		await settle(el);
 		const content = q(el, ".xtyle-frame__content")!;
-		expect(content.querySelector(".xtyle-frame__title")?.textContent).toBe("Target");
+		expect(content.querySelector(".xtyle-frame__title")?.textContent).toBe("Notes");
 	});
 
 	it("draws sliced art through a nine-patch", async () => {
@@ -167,11 +167,11 @@ describe("<xtyle-frame> attributes", () => {
 
 describe("<xtyle-frame> on a server render", () => {
 	it("renders the same unmeasured markup the element paints, scoped to its own id", async () => {
-		const bindings = frameBindings({ uid: "xtyle-frame-ssr", kind: "brackets", params: { length: 10 }, heading: null, label: "Scope", hasActions: false, box: null });
+		const bindings = frameBindings({ uid: "xtyle-frame-ssr", kind: "shape", params: { edge: "corners", length: 10 }, heading: null, label: "Scope", hasActions: false, box: null });
 		const html = await renderFragmentLight("frame", bindings as unknown as Record<string, unknown>);
 		expect(html).toContain('data-frame="xtyle-frame-ssr"');
 		expect(html).toContain('aria-label="Scope"');
-		expect(html).toContain("linear-gradient(var(--accent), var(--accent)) left 0px top 0px / 2px 10px no-repeat");
+		expect(html).toContain("linear-gradient(var(--line), var(--line)) left top / var(--border-thin, 1px) 10px no-repeat");
 		expect(html).toContain('data-frame-art="xtyle-frame-ssr"');
 		expect(html).toContain("<slot></slot>");
 	});

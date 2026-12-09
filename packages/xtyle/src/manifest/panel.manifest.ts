@@ -69,11 +69,11 @@ import Panel from "@xtyle/astro/Panel.astro";
 	<p>The disclosure marker is drawn from any name the icon roster can draw.</p>
 </Panel>`;
 
-const frameHtmlExample = "<xtyle-panel frame=\"hud\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t<xtyle-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Pin</xtyle-button>\n</xtyle-panel>";
+const frameHtmlExample = "<xtyle-panel frame=\"outlined\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t<xtyle-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Pin</xtyle-button>\n</xtyle-panel>";
 
-const frameSvelteExample = "<script lang=\"ts\">\n\timport { Panel, Button } from \"@xtyle/svelte\";\n</script>\n\n<Panel frame=\"hud\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t{#snippet actions()}<Button size=\"sm\" variant=\"ghost\">Pin</Button>{/snippet}\n</Panel>";
+const frameSvelteExample = "<script lang=\"ts\">\n\timport { Panel, Button } from \"@xtyle/svelte\";\n</script>\n\n<Panel frame=\"outlined\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t{#snippet actions()}<Button size=\"sm\" variant=\"ghost\">Pin</Button>{/snippet}\n</Panel>";
 
-const frameAstroExample = "---\nimport Panel from \"@xtyle/astro/Panel.astro\";\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Panel frame=\"hud\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t<Button slot=\"actions\" size=\"sm\" variant=\"ghost\">Pin</Button>\n</Panel>";
+const frameAstroExample = "---\nimport Panel from \"@xtyle/astro/Panel.astro\";\nimport Button from \"@xtyle/astro/Button.astro\";\n---\n\n<Panel frame=\"outlined\" heading=\"Field notes\">\n\tTwo wolves seen at the ford.\n\t<Button slot=\"actions\" size=\"sm\" variant=\"ghost\">Pin</Button>\n</Panel>";
 
 export const panelManifest: ComponentManifest = {
 	id: "panel",
@@ -137,7 +137,7 @@ export const panelManifest: ComponentManifest = {
 			name: "frame",
 			type: "string",
 			description:
-				"A theme frame to wear, by name (`frame=\"hud\"`). A `slice` frame is drawn as `border-image` over the panel by the theme's skin; a procedural kind (`titled`, `plate`, `brackets`, or one a mod registered) is drawn for the panel's box, padding the content clear of it, and a `titled` frame sets the heading in its tab. Left out, the panel wears whatever frame the theme targets at `panel`. The `collapsible` variant wears no procedural frame.",
+				"A theme frame to wear, by name (`frame=\"outlined\"`). A `slice` frame is drawn as `border-image` over the panel by the theme's skin; a procedural kind (`shape`, or one a mod registered) is drawn for the panel's box, padding the content clear of it, and a frame that sets its heading in its line or a tab sets the heading there, with the `actions` across the edge from it rather than on a row of their own. Left out, the panel wears whatever frame the theme targets at `panel`. The `collapsible` variant wears no procedural frame.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -145,7 +145,7 @@ export const panelManifest: ComponentManifest = {
 			type: "\"auto\" | \"none\"",
 			default: "auto",
 			description:
-				"How a procedural frame pads the panel. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter, plus the tab strip for a `titled` frame). `none` draws the frame and leaves the header, body, and footer their own padding. To correct the result, set `--xtyle-panel-frame-padding` to any `padding` value on the panel or an ancestor; it replaces the frame's padding outright.",
+				"How a procedural frame pads the panel. `auto` holds the content clear of the frame by the padding its drawing asks for (the frame's `padding` parameter, plus room for a heading set in its line or a tab). `none` draws the frame and leaves the header, body, and footer their own padding. To correct the result, set `--xtyle-panel-frame-padding` to any `padding` value on the panel or an ancestor; it replaces the frame's padding outright.",
 			bindings: ["html", "svelte", "astro"],
 			options: ["auto", "none"],
 		},
@@ -276,7 +276,6 @@ export const panelManifest: ComponentManifest = {
 	],
 	consumedTokens: [
 		"--cursor-action",
-		"--text-xs",
 		"--leading-tight",
 		"--bg-0",
 		"--bg-1",
@@ -331,7 +330,7 @@ export const panelManifest: ComponentManifest = {
 		{
 			id: "frame",
 			title: "Wearing a theme frame",
-			description: "With a theme whose `frames` hold a `titled` frame named `hud`, the panel draws it for its own box and sets its heading in the tab.",
+			description: "With a theme whose `frames` hold a `shape` frame named `outlined` with a `legend` heading, the panel draws it for its own box and sets its heading in the line.",
 			source: { html: frameHtmlExample, svelte: frameSvelteExample, astro: frameAstroExample },
 		},
 	],

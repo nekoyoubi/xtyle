@@ -1,8 +1,8 @@
 {
 	"frames": {
 		"panel": { "src": "panel.svg", "slice": "30", "outset": "14", "inset": "20", "fill": true, "repeat": "stretch repeat", "skins": ["PanelContainer/panel"] },
-		"titled": { "kind": "titled", "chamfer": 10, "tabHeight": 26, "gap": 6, "nudge": 8, "inset": 4, "lineWidth": 2, "scanlines": 3, "line": "#5efdf7", "fill": "#463c5e", "fillAlpha": 0.88, "tab": "#ff5dcc", "tabStyle": "striped", "tabText": "#ffffff", "notch": "#4593a5", "glowSize": 5, "glowStrength": 0.7 },
-		"hostile": { "src": "hostile.svg", "slice": "30", "outset": "14", "inset": "20", "fill": true, "repeat": "stretch repeat" },
+		"grouped": { "kind": "shape", "corners": "cut", "size": 10, "lineWidth": 2, "line": "#7a8899", "fill": "#1f2630", "fillAlpha": 0.9, "headingStyle": "legend", "headingColor": "#e8eef5", "padding": 12 },
+		"alert": { "src": "alert.svg", "slice": "30", "outset": "14", "inset": "20", "fill": true, "repeat": "stretch repeat" },
 		"button": { "src": "button.svg", "slice": "17", "outset": "10", "inset": "8 20", "fill": true, "repeat": "stretch repeat", "skins": ["Button/normal", "Button/disabled", "OptionButton/normal", "OptionButton/disabled"] },
 		"button_hover": { "src": "button_hover.svg", "slice": "17", "outset": "10", "inset": "8 20", "fill": true, "repeat": "stretch repeat", "skins": ["Button/hover", "OptionButton/hover"] },
 		"button_pressed": { "src": "button_pressed.svg", "slice": "17", "outset": "10", "inset": "8 20", "fill": true, "repeat": "stretch repeat", "skins": ["Button/pressed", "Button/hover_pressed", "OptionButton/pressed", "OptionButton/hover_pressed"] },

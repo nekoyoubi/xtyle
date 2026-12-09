@@ -46,6 +46,32 @@ import Card from "@xtyle/astro/Card.astro";
 	<SchemeToggle />
 </ThemeScope>`;
 
+const liveHtmlExample = `<xtyle-theme-scope target="root" algorithm="nxi-nite" knobs='{"hour":"live"}'></xtyle-theme-scope>
+
+<!-- or, on a static page with no element runtime -->
+<script type="module">
+	import { followClock } from "@xtyle/core/clock";
+	import { nxiNite } from "@xtyle/core/derive";
+
+	followClock({ algorithm: nxiNite });
+</script>`;
+
+const liveSvelteExample = `<script lang="ts">
+	import { ThemeScope } from "@xtyle/svelte";
+</script>
+
+<ThemeScope target="root" algorithm="nxi-nite" knobs={{ hour: "live" }}>
+	<slot />
+</ThemeScope>`;
+
+const liveAstroExample = `---
+import ThemeScope from "@xtyle/astro/ThemeScope.astro";
+---
+
+<ThemeScope target="root" algorithm="nxi-nite" knobs={{ hour: "live" }}>
+	<slot />
+</ThemeScope>`;
+
 export const themeScopeManifest: ComponentManifest = {
 	id: "theme-scope",
 	name: "Theme Scope",
@@ -57,6 +83,7 @@ export const themeScopeManifest: ComponentManifest = {
 	description:
 		"Theme Scope materializes an *invocation* — a named algorithm plus its `knobs` and token `constraints` — and applies the derived register to a target, so everything beneath it renders on that theme. It draws nothing of its own: the children you write are the content, untouched. `target` decides what the tokens land on, and it defaults to `self`, scoping the theme to this element's subtree — that is what makes a themed card, a mockup frame, or two algorithms side by side possible without either one leaking onto the page. `target=\"root\"` drives `:root` instead, for the single scope that themes a whole document. The scope also *owns the scheme*: it derives the algorithm natively, and when the requested `scheme` is not the one that derivation produced, it re-derives with `invert`, so one set of inputs yields both modes through the engine rather than a hand-mirrored guess. An `<xtyle-scheme-toggle>` nested anywhere inside drives the scope rather than the document. Each settled derivation fires `xtyle:theme-scope` carrying the scheme and the applied register, and a bad invocation reports the error on that same event instead of applying a half-derived theme.",
 	bindings: ["html", "svelte", "astro"],
+	static: false,
 	render: "light",
 	anatomy: [
 		{
@@ -92,7 +119,7 @@ export const themeScopeManifest: ComponentManifest = {
 		{
 			name: "knobs",
 			type: "Knobs",
-			description: "The algorithm's own dials, as an object in the framework bindings and JSON in the HTML attribute.",
+			description: "The algorithm's own dials, as an object in the framework bindings and JSON in the HTML attribute. A knob the algorithm declares `live` takes the value `\"live\"` to follow its source instead of a fixed value (`{\"hour\":\"live\"}` on `nxi-nite` tracks the time of day); the scope re-derives every five minutes and whenever the tab is shown again. `hour` ships built in, `registerLiveSource` from `@xtyle/core/clock` adds others, and a mod adds them through the `xtyle.live-sources` slot.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -148,6 +175,12 @@ export const themeScopeManifest: ComponentManifest = {
 			title: "Scoped subtrees, pinned schemes, and the page-level scope",
 			description: "A scope theming just its own subtree, two invocations side by side owning their own schemes, and the root-targeting scope a toggle drives.",
 			source: { html: htmlExample, svelte: svelteExample, astro: astroExample },
+		},
+		{
+			id: "live-hour",
+			title: "Following the clock",
+			description: "`nxi-nite` declares its `hour` knob `live`, so `\"live\"` keeps the scope on the visitor's time of day. A static site with no element runtime gets the same from `followClock` in `@xtyle/core/clock`.",
+			source: { html: liveHtmlExample, svelte: liveSvelteExample, astro: liveAstroExample },
 		},
 	],
 };

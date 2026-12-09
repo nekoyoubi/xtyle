@@ -69,6 +69,17 @@ describe("xtyle-theme-scope", () => {
 		expect(el.scheme).toBe("light");
 	});
 
+	it("feeds a knob set to \"live\" from its declared source, and pins it otherwise", async () => {
+		const hour = new Date().getHours() + new Date().getMinutes() / 60;
+		const live = mount({ algorithm: "nxi-nite", knobs: JSON.stringify({ hour: "live" }) });
+		const pinned = mount({ algorithm: "nxi-nite", knobs: JSON.stringify({ hour: Math.round(hour) }) });
+		const [liveEvent, pinnedEvent] = await Promise.all([settled(live), settled(pinned)]);
+		const { derive, nxiNite } = await import("../src/derive.js");
+		const expected = derive(nxiNite, { knobs: { hour } as never });
+		expect(liveEvent.detail.register["--bg-0"]).toBe(expected["--bg-0"]);
+		expect(pinnedEvent.detail.register["--bg-0"]).toBeTruthy();
+	});
+
 	it("re-derives to the other mode when toggleScheme flips it", async () => {
 		const el = mount({ scheme: "dark" });
 		await settled(el);

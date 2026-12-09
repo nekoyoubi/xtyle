@@ -70,8 +70,8 @@ export function wornPaddingStyle(frame: FrameArtBindings | null | undefined, fra
 }
 
 /**
- * The inset that clears a worn frame in every state it draws, side by side: the drawing's padding, or how far its
- * line and glow reach in from the edge where that is further. Taken across the states so the content holds still
+ * The inset that clears a worn frame in every state it draws, side by side: the drawing's padding, or how far it
+ * bleeds past the edge where that is further. Taken across the states so the content holds still
  * when one of them draws heavier.
  */
 export function frameClearance(b: WornFrameArtBindings): [number, number, number, number] {

@@ -5,7 +5,7 @@ import { resolveSliceArt, type SliceArt, type SliceRepeat } from "./theme-frames
 import { themeFrameKind, themeFrameParams, type ThemeFrames } from "./frames/theme.js";
 import type { FrameInsets, FrameParamValue } from "./frames/types.js";
 import { getFrameKind } from "./frames/kinds.js";
-import { frameTokenName, resolveFrameParams } from "./frames/params.js";
+import { frameParamKey, frameTokenName, resolveFrameParams, type FrameLengthResolver } from "./frames/params.js";
 import type { TokenRegister } from "./types.js";
 
 /** A Godot `Color`: red, green, blue and alpha, each from 0 to 1. */
@@ -379,7 +379,7 @@ export function godotTheme(register: TokenRegister, options: GodotThemeOptions =
 		if (face) font.face = face;
 	}
 	if (options.frames) applyFrames(types, options.frames, register, resRoot);
-	return { defaultFont: "sans", defaultFontSize: Math.round(body), fonts, types, ...values, frames: options.frames ? proceduralFrames(options.frames, register) : {} };
+	return { defaultFont: "sans", defaultFontSize: Math.round(body), fonts, types, ...values, frames: options.frames ? proceduralFrames(options.frames, register, options.remPixels ?? 16) : {} };
 }
 
 function resPath(path: string, root: string): string {
@@ -452,13 +452,37 @@ export function godotPaint(value: string, register: TokenRegister): string {
 	}
 }
 
-function proceduralFrames(frames: ThemeFrames, register: TokenRegister): Record<string, GodotFrame> {
+function godotLengths(register: TokenRegister, remPixels: number): FrameLengthResolver {
+	return (token) => {
+		const value = tokenValue(token, register);
+		return value === null ? null : readNumber(value, remPixels);
+	};
+}
+
+function passThrough(value: unknown, register: TokenRegister, remPixels: number): FrameParamValue | null {
+	if (typeof value === "number" || typeof value === "boolean") return value;
+	if (typeof value !== "string") return null;
+	const token = frameTokenName(value);
+	if (!token || register[token] === undefined) return value;
+	const resolved = tokenValue(token, register);
+	return (resolved === null ? null : readNumber(resolved, remPixels)) ?? godotPaint(value, register);
+}
+
+function proceduralFrames(frames: ThemeFrames, register: TokenRegister, remPixels: number): Record<string, GodotFrame> {
 	const out: Record<string, GodotFrame> = {};
 	for (const [name, frame] of Object.entries(frames)) {
 		const kind = frame ? themeFrameKind(frame) : null;
-		const definition = kind && kind !== "slice" ? getFrameKind(kind) : undefined;
-		if (!kind || !definition) continue;
-		const { params } = resolveFrameParams(definition.params, themeFrameParams(frame), (value) => godotPaint(value, register));
+		if (!kind || kind === "slice") continue;
+		const definition = getFrameKind(kind);
+		if (!definition) {
+			const params = Object.entries(themeFrameParams(frame)).flatMap(([key, value]) => {
+				const read = passThrough(value, register, remPixels);
+				return read === null ? [] : [[frameParamKey(key), read] as const];
+			});
+			out[name] = { kind, params: Object.fromEntries(params), integers: [] };
+			continue;
+		}
+		const { params } = resolveFrameParams(definition.params, themeFrameParams(frame), (value) => godotPaint(value, register), godotLengths(register, remPixels));
 		out[name] = { kind, params, integers: definition.params.filter((param) => param.type === "integer").map((param) => param.name) };
 	}
 	return out;

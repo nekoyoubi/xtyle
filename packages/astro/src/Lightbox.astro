@@ -1,0 +1,44 @@
+---
+import Dialog from "./Dialog.astro";
+import { lightboxViewerCaption, lightboxViewerImage } from "@xtyle/core/markup";
+
+interface Props {
+	/** A selector limiting which `[data-xtyle-lightbox]` triggers this controller answers; the whole document by default. Runtime only. */
+	scope?: string;
+	/** The accessible name of the opened viewer. */
+	label?: string;
+	/** The close button's accessible name. */
+	closeLabel?: string;
+	/** Render without the element runtime: a server-rendered viewer dialog and a small static controller that opens it from any `[data-xtyle-lightbox]` trigger. One viewer serves the page, however many static lightboxes ask for it. */
+	static?: boolean;
+	/** Any other attribute (`id`, `data-*`, `aria-*`, …) passes through to the element. */
+	[key: string]: unknown;
+}
+
+const { scope, label = "Image viewer", closeLabel, static: isStatic = false, ...rest } = Astro.props;
+const page = (Astro.locals ?? {}) as Record<string, unknown>;
+const viewerRendered = isStatic && page.xtyleLightboxViewer === true;
+if (isStatic) page.xtyleLightboxViewer = true;
+---
+
+{
+	isStatic ? (
+		!viewerRendered && (
+			<Dialog static class="xtyle-lightbox" label={label} closeLabel={closeLabel} data-xtyle-lightbox-viewer {...rest}>
+				<Fragment set:html={lightboxViewerImage} />
+				<Fragment slot="footer" set:html={lightboxViewerCaption} />
+			</Dialog>
+		)
+	) : (
+		<xtyle-lightbox scope={scope} {...rest} />
+	)
+}{
+	isStatic ? (
+		<script>
+			import { wireLightboxes } from "@xtyle/core/static-controllers";
+			wireLightboxes();
+		</script>
+	) : (
+		<script>import "@xtyle/core/elements";</script>
+	)
+}

@@ -1,6 +1,41 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { diagnoseAuthoring } from "../src/manifest/diagnose.js";
 import { listComponents } from "../src/manifest/registry.js";
+
+const astroSrc = resolve(dirname(fileURLToPath(import.meta.url)), "../../astro/src");
+
+function astroWrapperProps(source: string): string[] {
+	const start = source.match(/interface\s+Props\b[^{]*\{/);
+	if (!start) return [];
+	let depth = 1;
+	let body = "";
+	for (let i = start.index! + start[0].length; i < source.length && depth > 0; i++) {
+		const ch = source[i];
+		if (ch === "{") depth++;
+		else if (ch === "}") depth--;
+		else if (depth === 1) body += ch;
+	}
+	return [...body.matchAll(/^\s*([A-Za-z_$][\w$]*)\??\s*:/gm)].map((m) => m[1]!);
+}
+
+describe("the Astro wrappers' own props", () => {
+	it("never warn as unknown, so a wrapper-only prop like `static` stays quiet in dev", () => {
+		const noisy: string[] = [];
+		for (const file of readdirSync(astroSrc).filter((f) => f.endsWith(".astro"))) {
+			const source = readFileSync(resolve(astroSrc, file), "utf8");
+			const id = source.match(/checkAuthoring\("([^"]+)"/)?.[1];
+			if (!id) continue;
+			for (const prop of astroWrapperProps(source)) {
+				const problems = diagnoseAuthoring(id, { [prop]: true }).filter((p) => p.includes("is not a prop"));
+				if (problems.length) noisy.push(`${file}: ${prop}`);
+			}
+		}
+		expect(noisy).toEqual([]);
+	});
+});
 
 /**
  * The four mistakes below all built green, rendered no error, and produced markup that looked

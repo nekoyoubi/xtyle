@@ -14,7 +14,7 @@
  * test both rely on that identity.
  */
 
-import type { ComponentManifest, ComponentRegistry } from "./types.js";
+import type { ComponentManifest, ComponentRegistry, PropDef } from "./types.js";
 import { buttonManifest } from "./button.manifest.js";
 import { cardManifest } from "./card.manifest.js";
 import { fieldManifest } from "./field.manifest.js";
@@ -112,7 +112,7 @@ import { calendarManifest } from "./calendar.manifest.js";
 import { qrManifest } from "./qr.manifest.js";
 import { dropzoneManifest } from "./dropzone.manifest.js";
 
-export const components: ComponentRegistry = {
+const declared: ComponentRegistry = {
 	button: buttonManifest,
 	card: cardManifest,
 	field: fieldManifest,
@@ -210,6 +210,32 @@ export const components: ComponentRegistry = {
 	qr: qrManifest,
 	dropzone: dropzoneManifest,
 };
+
+function staticMode(manifest: ComponentManifest): false | "markup" | "controller" {
+	if (!manifest.bindings.includes("astro")) return false;
+	return manifest.static ?? "markup";
+}
+
+const CONTROLLED = Object.values(declared)
+	.filter((manifest) => staticMode(manifest) === "controller")
+	.map((manifest) => `\`${manifest.name}\``);
+
+const STATIC_PROP: PropDef = {
+	name: "static",
+	type: "boolean",
+	default: "false",
+	description: `Render without the element runtime: emit the resolved light-DOM markup and never load the runtime to hydrate it. The prop a content site reaches for first, since a page of static components ships no script at all. The interactive ones (${CONTROLLED.join(", ")}, and the \`Lightbox\` wrapper) ship a few-kilobyte controller from \`@xtyle/core/static-controllers\` instead, with no sandbox behind it.`,
+	bindings: ["astro"],
+};
+
+function withBindingProps(manifest: ComponentManifest): ComponentManifest {
+	if (!staticMode(manifest) || manifest.props.some((prop) => prop.name === STATIC_PROP.name)) return manifest;
+	return { ...manifest, props: [...manifest.props, STATIC_PROP] };
+}
+
+export const components: ComponentRegistry = Object.fromEntries(
+	Object.entries(declared).map(([id, manifest]) => [id, withBindingProps(manifest)]),
+);
 
 export function getComponent(id: string): ComponentManifest | undefined {
 	return components[id];

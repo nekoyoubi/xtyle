@@ -1,6 +1,6 @@
 {
 	"name": "@xtyle/core",
-	"version": "0.14.0",
+	"version": "0.15.0",
 	"description": "A themable-derivation engine: an algorithm plus a few anchors derive a full register of CSS-ready tokens.",
 	"type": "module",
 	"license": "MIT",
@@ -29,6 +29,10 @@
 		"./install": "./dist/install.js",
 		"./api-since.json": "./api-since.json",
 		"./fx": "./dist/fx.js",
+		"./scheme": "./dist/scheme.js",
+		"./static-controllers": "./dist/static-controllers/index.js",
+		"./clock": "./dist/clock.js",
+		"./godot": "./dist/godot.js",
 		"./frames": "./dist/frames/index.js",
 		"./esbuild": "./dist/esbuild.js",
 		"./css": "./dist/css/index.js",

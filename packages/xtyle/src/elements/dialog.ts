@@ -31,6 +31,7 @@ export class XtyleDialog extends XtyleElement {
 	});
 	private wear = new FrameWear(this, {
 		target: "dialog",
+		defaults: { fill: "surface-overlay", line: "surface-overlay-border" },
 		onChange: () => {
 			if (this.isConnected && this.root.firstChild) this.render();
 		},
@@ -48,7 +49,7 @@ export class XtyleDialog extends XtyleElement {
 	}
 
 	/** A theme frame to wear, by name. A `slice` frame is drawn as `border-image` by the theme's skin; a procedural
-	 * kind is drawn for the dialog's box, a `titled` frame setting the heading in its tab. Left out, the dialog wears
+	 * kind is drawn for the dialog's box, a frame that sets its heading in its line or a tab setting it there. Left out, the dialog wears
 	 * whatever frame the theme targets at `dialog`. */
 	get frame(): string {
 		return this.getAttribute("frame") ?? "";
@@ -126,11 +127,16 @@ export class XtyleDialog extends XtyleElement {
 			labelledby: this.getAttribute("labelledby"),
 			closeLabel: this.getAttribute("close-label"),
 			noCloseButton: this.hasAttribute("no-close-button"),
+			hasHeader: this.hasHeader,
 			hasFooter: this.hasFooter,
 			elementId: this.elementId,
 			frame: this.wornFrame,
 			framePadding: this.framePadding,
 		};
+	}
+
+	private get hasHeader(): boolean {
+		return this.getAttribute("heading") != null || !this.hasAttribute("no-close-button") || this.fragment.hasSlotted("header");
 	}
 
 	private get hasFooter(): boolean {
@@ -143,7 +149,7 @@ export class XtyleDialog extends XtyleElement {
 		const heading = this.getAttribute("heading") != null;
 		const label = this.getAttribute("label") != null;
 		const labelledby = this.getAttribute("labelledby") != null;
-		return `${!this.hasAttribute("no-close-button")}|${heading}|${label}|${labelledby}|${this.hasFooter}|${this.wornFrame ? (this.wornFrame.titled ? "titled" : "framed") : ""}`;
+		return `${!this.hasAttribute("no-close-button")}|${heading}|${label}|${labelledby}|${this.hasHeader}|${this.hasFooter}|${this.wornFrame ? (this.wornFrame.titled ? "titled" : "framed") : ""}`;
 	}
 
 	private syncOpen(): void {

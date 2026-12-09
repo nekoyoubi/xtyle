@@ -22,6 +22,4 @@ const { label, labelledby, static: isStatic = false, class: extra, ...rest } = A
 	{...rest}
 >
 	<slot />
-</xtyle-reveal-group>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-reveal-group>{!isStatic && <script>import "@xtyle/core/elements";</script>}

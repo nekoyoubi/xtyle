@@ -145,21 +145,16 @@ export class XtyleThemeCard extends XtyleElement {
 		const ticket = ++this.pending;
 		const wanted = resolveOptionalVocab(this.getAttribute("scheme"), SCHEMES, "theme card scheme");
 		try {
-			const [{ derive }, { getAlgorithm }, { schemeOf }] = await Promise.all([
-				import("../index.js"),
+			const [{ derive, deriveInScheme, schemeOfRegister }, { getAlgorithm }] = await Promise.all([
+				import("../derivation.js"),
 				import("@xtyle/core/algorithms"),
-				import("../color.js"),
 			]);
 			if (ticket !== this.pending) return;
 
 			const algorithm = getAlgorithm(this.algorithm);
 			const opts = this.options;
-			let register = derive(algorithm, opts);
-			let scheme = (register["--scheme"] as Scheme | undefined) ?? schemeOf(register["--bg-0"] ?? "");
-			if (wanted && scheme !== wanted) {
-				register = derive(algorithm, { ...opts, invert: true });
-				scheme = (register["--scheme"] as Scheme | undefined) ?? schemeOf(register["--bg-0"] ?? "");
-			}
+			const register = wanted ? deriveInScheme(algorithm, opts, wanted) : derive(algorithm, opts);
+			const scheme = schemeOfRegister(register);
 			if (ticket !== this.pending) return;
 
 			this.applied = register;

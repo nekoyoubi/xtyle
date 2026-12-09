@@ -68,6 +68,8 @@ export const ICON_GRAMMAR = {
 		"ko (knockout) punches this shape through everything painted beneath it, to the page behind the icon.",
 		"i (invert) alone fills everything except the shape; `-i-ko` inverts the knockout so only the shape survives, clipping the composite to that silhouette (`--circle-i-ko` rounds the whole mark to a circle).",
 	],
+	drawnMarks:
+		"`poly`, `polyline`, `curve`, and `curveline` take `-pts` followed by a comma-separated run of x,y pairs in a 0–100 space (or a registered point-list name) instead of a library path: `poly` closes and fills straight edges, `polyline` strokes them open, `curve` passes a smooth filled curve through every point, `curveline` strokes it open. `ghost--curve-pts50,5,85,25,90,95,70,80,50,95,30,80,10,95,15,25-c9` is a ghost in one layer. Fewer than three pairs draws the placeholder.",
 	textMarks:
 		"`letter-{glyph}` typesets one character as a mark, colored/outlined/scaled like any primitive. `-f{n}` picks a font slot (f0 sans, f1 display, f2 mono): `--letter-Q-f1` is a display-face Q.",
 	extensibility:
@@ -82,5 +84,8 @@ export const ICON_GRAMMAR = {
 		{ name: "heat--ring-c1--dot-s28-c9---ps-thermal--pc1-fg", note: "a thermal mark, slot 1 forced to the foreground ink" },
 		{ name: "badge--circle-c1--letter-A-cb-s55---f0-display", note: "a display-font A on an accent disc" },
 		{ name: "crest--star-p1-s40-c1---center", note: "a mark built off-center, then measured and re-centered" },
+		{ name: "potion--flask-cf-a30--water-c8-y8--flask-i-ko", note: "a half-full potion: a water level clipped to a flask" },
+		{ name: "battle--circle-c1--sword-r45-s70-cb--sword-r-45-s70-cb", note: "crossed swords on a disc" },
+		{ name: "wave--curveline-pts5,60,25,30,50,60,75,30,95,60-c6", note: "a smooth stroked curve through five points" },
 	],
 } as const;

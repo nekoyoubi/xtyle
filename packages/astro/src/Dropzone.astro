@@ -106,6 +106,4 @@ const html = `${composed}<input ${inputAttrs}>`;
 	class={["xtyle-dropzone", extra].filter(Boolean).join(" ")}
 	set:html={html}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

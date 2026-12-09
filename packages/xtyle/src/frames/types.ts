@@ -26,6 +26,10 @@ export interface FrameBox {
 	actionsWidth: number;
 	/** How tall the actions row reads; 0 when it holds nothing. */
 	actionsHeight: number;
+	/** How wide the actions that share the heading's edge read (a panel header's buttons); 0 when there are none. */
+	headActionsWidth: number;
+	/** How tall the actions that share the heading's edge read; 0 when there are none. */
+	headActionsHeight: number;
 }
 
 /** A paint: any CSS color, `var(--token)` included. Kinds receive paints already resolved. */
@@ -44,6 +48,8 @@ export interface FramePathLayer {
 	opacity?: number;
 	join?: "miter" | "round" | "bevel";
 	cap?: "butt" | "round" | "square";
+	/** A stroke's dash pattern, as `stroke-dasharray` takes it, in CSS pixels. */
+	dash?: readonly number[];
 }
 
 /** Sliced art, drawn the way `<xtyle-nine-patch>` draws it. */
@@ -86,23 +92,31 @@ export interface FrameDrawing {
 	title?: FrameTitle | null;
 	/** Where the actions row goes, or none to leave it under the content. */
 	footer?: FrameRect | null;
+	/** Where the heading's actions go, on the heading's edge across from it, or none to leave them in the header row. */
+	headActions?: FrameRect | null;
 	/** How far the drawing reaches past the box on every side, for a glow. */
 	bleed: number;
 }
 
 /** The kinds of value a frame parameter takes. */
-export type FrameParamType = "number" | "integer" | "color" | "enum" | "boolean" | "text";
+export type FrameParamType = "number" | "integer" | "length" | "color" | "enum" | "boolean" | "text";
 
 /** A resolved parameter value. */
 export type FrameParamValue = number | string | boolean;
 
 /** One parameter a frame kind declares. */
 export interface FrameParam {
-	/** The key, in camelCase as a theme file writes it (`tabHeight`). The element's attribute is its kebab-case (`tab-height`). */
+	/** The key, in camelCase as a theme file writes it (`lineWidth`). The element's attribute is its kebab-case (`line-width`). */
 	name: string;
+	/**
+	 * `length` takes pixels (`8`, `"8px"`, `"0.5rem"`) or a token (`radius-lg`, `--space-4`), resolved against the
+	 * theme where the frame draws, so a frame's geometry follows the theme the way its colors do.
+	 */
 	type: FrameParamType;
 	/** The value when none is given. */
 	default: FrameParamValue;
+	/** For a `length`, the pixels drawn when its token can't be resolved: on a server render, or with no theme. */
+	fallback?: number;
 	/** A one-line summary for authoring tools. */
 	description?: string;
 	/** The smallest a number may be; a smaller one is clamped. */
@@ -118,21 +132,23 @@ export type FrameParams = Record<string, FrameParamValue>;
 
 /** A frame kind: a named way to draw a frame, the parameters it takes, and the drawing. */
 export interface FrameKindDefinition {
-	/** The name a frame names it by (`titled` in `{ "kind": "titled" }`). */
+	/** The name a frame names it by (`shape` in `{ "kind": "shape" }`). */
 	name: string;
 	/** A one-line summary for authoring tools and the MCP catalog. */
 	description?: string;
 	/** The parameters the kind takes, in the order an authoring tool lists them. */
 	params: readonly FrameParam[];
-	/** Whether the kind draws a title. */
-	titled?: boolean;
+	/** Whether the kind places the heading in its own chrome rather than leading the content with it, always or for the given parameters. */
+	titled?: boolean | ((params: FrameParams) => boolean);
 	/** Draws the frame for one box. Pure: the same box and parameters always draw the same frame. */
 	draw(box: FrameBox, params: FrameParams): FrameDrawing;
 	/**
 	 * CSS declarations that hold the frame's shape before it has been measured, with no script, or on a server
-	 * render: a clip path, a background, a border. Left out, an unmeasured frame draws nothing of its own.
+	 * render: a clip path, a background, a border. `css` holds each `length` parameter as a CSS value
+	 * (`var(--radius-lg, 8px)`), so the fallback follows the theme before anything has measured it. Left out, an
+	 * unmeasured frame draws nothing of its own.
 	 */
-	fallback?(params: FrameParams): string;
+	fallback?(params: FrameParams, css: Readonly<Record<string, string>>): string;
 	/** The version the kind first shipped in. */
 	since?: string;
 }

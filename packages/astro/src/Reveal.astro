@@ -224,6 +224,4 @@ REVEAL_DIRECTIONS.forEach((direction, index) => {
 	style={styleProps || undefined}
 	{...rest}
 	set:html={composed}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

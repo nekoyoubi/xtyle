@@ -4,6 +4,7 @@ import type { FrameParam } from "../frames/types.js";
 
 function paramType(param: FrameParam): string {
 	if (param.type === "enum") return (param.options ?? []).map((option) => JSON.stringify(option)).join(" | ");
+	if (param.type === "length") return "number | string";
 	return param.type === "number" || param.type === "integer" ? "number" : param.type === "boolean" ? "boolean" : "string";
 }
 
@@ -38,22 +39,28 @@ function paramProps(): PropDef[] {
 	});
 }
 
-const htmlExample = `<xtyle-frame kind="titled" heading="Crafting" glow-size="5" tab-style="striped">
-	<p>Pick a recipe on the left to see what it takes.</p>
-	<xtyle-button slot="actions" size="sm">Make</xtyle-button>
-	<xtyle-button slot="actions" size="sm" variant="ghost">Back</xtyle-button>
+const htmlExample = `<xtyle-frame heading="Notifications" heading-style="legend">
+	<p>Email me when someone replies to a thread I started.</p>
+	<xtyle-button slot="actions" size="sm">Save</xtyle-button>
+</xtyle-frame>
+
+<xtyle-frame heading="Draft" heading-style="tab" corners="round round round square">
+	<p>Last edited two minutes ago.</p>
 </xtyle-frame>`;
 
 const svelteExample = `<script lang="ts">
 	import { Frame, Button } from "@xtyle/svelte";
 </script>
 
-<Frame kind="titled" heading="Crafting" params={{ glowSize: 5, tabStyle: "striped" }}>
-	<p>Pick a recipe on the left to see what it takes.</p>
+<Frame heading="Notifications" params={{ headingStyle: "legend" }}>
+	<p>Email me when someone replies to a thread I started.</p>
 	{#snippet actions()}
-		<Button size="sm">Make</Button>
-		<Button size="sm" variant="ghost">Back</Button>
+		<Button size="sm">Save</Button>
 	{/snippet}
+</Frame>
+
+<Frame heading="Draft" params={{ headingStyle: "tab", corners: "round round round square" }}>
+	<p>Last edited two minutes ago.</p>
 </Frame>`;
 
 const astroExample = `---
@@ -61,49 +68,55 @@ import Frame from "@xtyle/astro/Frame.astro";
 import Button from "@xtyle/astro/Button.astro";
 ---
 
-<Frame kind="titled" heading="Crafting" params={{ glowSize: 5, tabStyle: "striped" }}>
-	<p>Pick a recipe on the left to see what it takes.</p>
-	<Button slot="actions" size="sm">Make</Button>
-	<Button slot="actions" size="sm" variant="ghost">Back</Button>
+<Frame heading="Notifications" params={{ headingStyle: "legend" }}>
+	<p>Email me when someone replies to a thread I started.</p>
+	<Button slot="actions" size="sm">Save</Button>
+</Frame>
+
+<Frame heading="Draft" params={{ headingStyle: "tab", corners: "round round round square" }}>
+	<p>Last edited two minutes ago.</p>
 </Frame>`;
 
-const kindsHtmlExample = `<xtyle-frame kind="plate" corners="tr bl" heading="Status">Shields holding.</xtyle-frame>
-<xtyle-frame kind="brackets" line="accent-2" length="18">Target acquired.</xtyle-frame>
-<xtyle-frame kind="slice" src="frames/panel.svg" slice="30" outset="14" inset="20" fill>Sliced art.</xtyle-frame>`;
+const shapesHtmlExample = `<xtyle-frame corners="scoop" size="12" line-style="dashed" line="accent">20% off your next order</xtyle-frame>
+<xtyle-frame corners="square cut square square" size="20" fill="bg-1">A note with a folded corner.</xtyle-frame>
+<xtyle-frame edge="corners" corners="square" fill-alpha="0" line="accent" line-width="2">Drop a file here</xtyle-frame>
+<xtyle-frame line-style="double" pattern="diagonal" pattern-alpha="0.15">Read-only</xtyle-frame>`;
 
-const kindsSvelteExample = `<script lang="ts">
+const shapesSvelteExample = `<script lang="ts">
 	import { Frame } from "@xtyle/svelte";
 </script>
 
-<Frame kind="plate" heading="Status" params={{ corners: "tr bl" }}>Shields holding.</Frame>
-<Frame kind="brackets" params={{ line: "accent-2", length: 18 }}>Target acquired.</Frame>
-<Frame kind="slice" params={{ src: "frames/panel.svg", slice: "30", outset: "14", inset: "20", fill: true }}>Sliced art.</Frame>`;
+<Frame params={{ corners: "scoop", size: 12, lineStyle: "dashed", line: "accent" }}>20% off your next order</Frame>
+<Frame params={{ corners: "square cut square square", size: 20, fill: "bg-1" }}>A note with a folded corner.</Frame>
+<Frame params={{ edge: "corners", corners: "square", fillAlpha: 0, line: "accent", lineWidth: 2 }}>Drop a file here</Frame>
+<Frame params={{ lineStyle: "double", pattern: "diagonal", patternAlpha: 0.15 }}>Read-only</Frame>`;
 
-const kindsAstroExample = `---
+const shapesAstroExample = `---
 import Frame from "@xtyle/astro/Frame.astro";
 ---
 
-<Frame kind="plate" heading="Status" params={{ corners: "tr bl" }}>Shields holding.</Frame>
-<Frame kind="brackets" params={{ line: "accent-2", length: 18 }}>Target acquired.</Frame>
-<Frame kind="slice" params={{ src: "frames/panel.svg", slice: "30", outset: "14", inset: "20", fill: true }}>Sliced art.</Frame>`;
+<Frame params={{ corners: "scoop", size: 12, lineStyle: "dashed", line: "accent" }}>20% off your next order</Frame>
+<Frame params={{ corners: "square cut square square", size: 20, fill: "bg-1" }}>A note with a folded corner.</Frame>
+<Frame params={{ edge: "corners", corners: "square", fillAlpha: 0, line: "accent", lineWidth: 2 }}>Drop a file here</Frame>
+<Frame params={{ lineStyle: "double", pattern: "diagonal", patternAlpha: 0.15 }}>Read-only</Frame>`;
 
 const customHtmlExample = `<script type="module">
-	import { registerFrameKind, chamferOutline, framedShape, lineLayer, polylinePath } from "@xtyle/core/frames";
+	import { registerFrameKind, boxVertices, cornerOutline, polygonPath, fillLayer, lineLayer } from "@xtyle/core/frames";
 
 	registerFrameKind({
 		name: "ticket",
 		params: [
-			{ name: "line", type: "color", default: "accent" },
+			{ name: "line", type: "color", default: "line" },
 			{ name: "fill", type: "color", default: "bg-1" },
-			{ name: "notch", type: "number", default: 10, min: 0 },
+			{ name: "stub", type: "length", default: 56, min: 0 },
 		],
 		draw(box, p) {
-			const outline = chamferOutline(box.width, box.height, p.notch, ["tl", "bl"]);
-			const tear = lineLayer(polylinePath([[box.width - 40, 6], [box.width - 40, box.height - 6]]), p.line, 1, 0.6);
+			const outline = cornerOutline(boxVertices({ x: 0.5, y: 0.5, width: box.width - 1, height: box.height - 1 }, ["round", "scoop", "scoop", "round"], 8));
+			const tear = { ...lineLayer(\`M\${box.width - p.stub} 6 V\${box.height - 6}\`, p.line, 1), dash: [3, 3] };
 			return {
-				layers: [...framedShape(outline, { line: p.line, lineWidth: 2, fill: p.fill, fillAlpha: 1, scanlines: 0, shade: p.line, shadeAlpha: 0, inset: 0, glowSize: 0, glowStrength: 0 }), tear],
-				padding: [12, 52, 12, 16],
-				bleed: 2,
+				layers: [fillLayer(polygonPath(outline), p.fill), lineLayer(polygonPath(outline), p.line, 1), tear],
+				padding: [12, p.stub + 12, 12, 16],
+				bleed: 0,
 			};
 		},
 	});
@@ -139,11 +152,11 @@ export const frameManifest: ComponentManifest = {
 	name: "Frame",
 	category: "shell",
 	since: "0.14.0",
-	keywords: ["panel", "hud", "chamfer", "cut corner", "brackets", "titled", "tab", "nine-patch", "sci-fi", "game", "window", "border"],
+	keywords: ["panel", "fieldset", "legend", "tab", "corner", "outline", "border", "coupon", "callout", "nine-patch", "game", "window"],
 	seeAlso: ["panel", "card", "nine-patch", "dialog"],
-	summary: "A frame drawn for its box by a frame kind: a titled HUD panel, a cut-corner plate, corner brackets, or sliced art.",
+	summary: "A frame drawn for its box: chosen corners, a full or corners-only line, a heading in the line or a tab, or sliced art.",
 	description:
-		"Frame draws chrome that a border can't: a shape that depends on the box it's in. A **frame kind** measures the element, its heading, and its actions, and draws to fit, so the corners stay sharp at any size and a title tab grows with the title.\n\nFour kinds ship. `titled` is a chamfered panel whose heading sits in a tab nested in a notch of the frame, with the `actions` slot in a footer beside it. `plate` is the same line, glow, fill, and scanlines with no tab, cutting whichever `corners` you name. `brackets` draws an L at each corner and nothing between. `slice` draws nine-patch art.\n\nEach kind declares its parameters, and each is an attribute in kebab-case (`tab-height`, `glow-size`) or a key of `params`. A color parameter takes a token (`accent`, `line-strong`) or any CSS color; a token draws as `var(--token)`, so the frame follows the theme as it changes.\n\nKinds are a registry, last-wins on the name. `registerFrameKind` adds one in a few lines over the primitives the built-ins are made of (`chamferOutline`, `framedShape`, `glowLayers`, `hatchPath`, from `@xtyle/core/frames`), and a mod adds one through the `xtyle.frame-kinds` slot with `loadFrameKinds`, its drawing run in the sandbox.\n\nBefore it is measured, on a server render or with no script, a kind's CSS fallback holds its shape: a clip path for the chamfered kinds, gradient arms for the brackets.",
+		"Frame draws chrome a border can't: a shape that depends on the box it's in. A **frame kind** measures the element, its heading, and its actions, and draws to fit, so corners keep their size at any width and a heading set in the line breaks it exactly as wide as the heading.\n\nTwo kinds ship. `shape` is the general-purpose frame: each corner `square`, `round`, `cut`, `notch`, or `scoop`; a line drawn all the way round, only at the corners, or not at all, `solid`, `dashed`, `dotted`, or `double`; a fill that can be hatched; and a heading that leads the content, sits in the line like a fieldset's legend, or rides in a tab raised from the top or bottom edge. Its lengths and colors default to the theme's own tokens (`radius-lg`, `border-thin`, `space-4`, `line`, `bg-0`), so an unconfigured frame looks like the theme's panel. `slice` draws nine-patch art.\n\nEach kind declares its parameters, and each is an attribute in kebab-case (`line-width`, `heading-style`) or a key of `params`. A color takes a token (`accent`, `line-strong`) or any CSS color, drawn as `var(--token)` so it follows the theme live. A length takes pixels, a rem, or a token (`radius-md`, `space-2`), resolved against the theme the frame sits in.\n\nKinds are a registry, last-wins on the name. `registerFrameKind` adds a look of your own over the primitives `shape` is made of (`boxVertices`, `cornerOutline`, `cornerMarks`, `breakOutline`, `hatchPath`, from `@xtyle/core/frames`), and a mod adds one through the `xtyle.frame-kinds` slot with `loadFrameKinds`, its drawing run in the sandbox. Corner styles are a registry too: `registerFrameCorner` adds one as a profile of points, and every `shape` frame can name it in `corners`, drawn and clipped alike; a mod adds them as data through `xtyle.frame-corners`.\n\nBefore it is measured, on a server render or with no script, a kind's CSS fallback holds its shape: corner radii and a clip path for `shape`, gradient arms for a corners-only line.",
 	bindings: ["html", "svelte", "astro"],
 	render: "auto",
 	exposedParts: ["frame", "layer", "title", "title-text", "content", "body", "actions", "actions-row"],
@@ -161,9 +174,9 @@ export const frameManifest: ComponentManifest = {
 		},
 		{
 			name: "art",
-			description: "The drawing's paths as one SVG, reaching past the box by the drawing's bleed for a glow.",
+			description: "The drawing's paths as one SVG, inside the box.",
 			selector: ".xtyle-frame__art",
-			tokens: ["--line-strong", "--line", "--bg-2", "--scrim", "--accent"],
+			tokens: ["--line", "--bg-0", "--radius-lg", "--border-thin"],
 		},
 		{
 			name: "patch",
@@ -177,9 +190,9 @@ export const frameManifest: ComponentManifest = {
 		},
 		{
 			name: "title",
-			description: "The heading. A `titled` frame places it in its tab, in the tab text color; any other kind leads the content with it.",
+			description: "The heading. Set in the line or in a tab when the kind places it there; otherwise it leads the content.",
 			selector: ".xtyle-frame__title",
-			tokens: ["--font-display", "--text-xs", "--weight-semibold", "--leading-tight", "--accent-fg", "--fg-1", "--space-2", "--space-6"],
+			tokens: ["--text-sm", "--weight-semibold", "--leading-tight", "--fg-1", "--space-2", "--space-4"],
 		},
 		{
 			name: "content",
@@ -188,7 +201,7 @@ export const frameManifest: ComponentManifest = {
 		},
 		{
 			name: "actions",
-			description: "The actions row: in a `titled` frame's footer beside the tab, under the content otherwise.",
+			description: "The actions row, under the content and inside the frame's padding.",
 			selector: ".xtyle-frame__actions",
 			tokens: ["--space-2", "--space-3"],
 		},
@@ -197,10 +210,10 @@ export const frameManifest: ComponentManifest = {
 		{
 			name: "kind",
 			type: "string",
-			default: "plate",
-			description: "The frame kind that draws it: `titled`, `plate`, `brackets`, `slice`, or any kind registered with `registerFrameKind` or a mod.",
+			default: "shape",
+			description: "The frame kind that draws it: `shape`, `slice`, or any kind registered with `registerFrameKind` or a mod.",
 			bindings: ["html", "svelte", "astro"],
-			options: ["titled", "plate", "brackets", "slice"],
+			options: ["shape", "slice"],
 		},
 		{
 			name: "name",
@@ -212,7 +225,7 @@ export const frameManifest: ComponentManifest = {
 		{
 			name: "heading",
 			type: "string",
-			description: "The heading. A `titled` frame draws it uppercase in its tab, and the tab and the notch follow its width; any other kind leads the content with it. Names the frame as a group.",
+			description: "The heading. A `shape` frame with a `legend` or `tab` heading style sets it in its line or tab, sized to it; otherwise it leads the content. Names the frame as a group.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		{
@@ -225,7 +238,7 @@ export const frameManifest: ComponentManifest = {
 			name: "params",
 			type: "Record<string, unknown>",
 			description:
-				"The kind's parameters by name, in camelCase. Every parameter is also an attribute in kebab-case, which wins over `params`. `titled`: `chamfer`, `tabHeight`, `gap`, `tabPadding`, `nudge`, `inset`, `padding`, `line`, `lineWidth`, `glowSize`, `glowStrength`, `fill`, `fillAlpha`, `scanlines`, `shade`, `shadeAlpha`, `tab`, `tabText`, `tabStyle` (`solid` or `striped`), `notch`. `plate`: `chamfer`, `corners` (`all`, or any of `tl tr br bl`), `inset`, `padding`, `gap`, and the line and fill parameters. `brackets`: `length`, `inset`, `padding`, `gap`, and the line and fill parameters (no fill by default). `slice`: `src`, `slice`, `width`, `outset`, `inset`, `repeat`, `fill`, `tint`.",
+				"The kind's parameters by name, in camelCase. Every parameter is also an attribute in kebab-case, which wins over `params`. `shape`: `corners`, `size`, `edge`, `length`, `line`, `lineWidth`, `lineStyle`, `fill`, `fillAlpha`, `pattern`, `patternSpacing`, `patternColor`, `patternAlpha`, `headingStyle`, `headingEdge`, `headingAlign`, `headingPadding`, `headingColor`, `padding`, `gap`. `slice`: `src`, `slice`, `width`, `outset`, `inset`, `repeat`, `fill`, `tint`.",
 			bindings: ["html", "svelte", "astro"],
 		},
 		...paramProps(),
@@ -235,7 +248,7 @@ export const frameManifest: ComponentManifest = {
 	states: [
 		{
 			name: "unmeasured",
-			description: "Before the frame has a size: the kind's CSS fallback holds the shape, and a `titled` heading sits at the bottom-left as a plain tab.",
+			description: "Before the frame has a size: the kind's CSS fallback holds the shape, and a heading bound for the line or a tab sits at the top-left.",
 			selector: ".xtyle-frame--unmeasured",
 		},
 		{
@@ -246,50 +259,38 @@ export const frameManifest: ComponentManifest = {
 	],
 	slots: [
 		{ name: "default", description: "The content, padded clear of the frame.", bindings: ["html", "svelte", "astro"] },
-		{ name: "actions", description: "Buttons for the frame's footer: beside the tab in a `titled` frame, under the content otherwise, right-aligned. A taller row makes the footer taller.", bindings: ["html", "svelte", "astro"] },
+		{ name: "actions", description: "Buttons under the content, right-aligned, inside the frame's padding. A taller row takes more room.", bindings: ["html", "svelte", "astro"] },
 	],
-	consumedTokens: [
-		"--fg-0",
-		"--fg-1",
-		"--font-sans",
-		"--font-display",
-		"--text-xs",
-		"--weight-semibold",
-		"--leading-tight",
-		"--accent",
-		"--accent-fg",
-		"--space-2",
-		"--space-3",
-		"--space-6",
-	],
+	consumedTokens: ["--fg-0", "--fg-1", "--font-sans", "--text-sm", "--weight-semibold", "--leading-tight", "--space-2", "--space-3", "--space-4"],
 	composition: [
-		"Reach for `Panel` or `Card` first; give them a theme frame to dress them in a kind. Use `Frame` on its own for a surface that is only chrome: a HUD readout, a target box, a game window.",
+		"Reach for `Panel` or `Card` first; give them a theme frame to dress them in a kind. Use `Frame` on its own for a surface that is only chrome: a settings group, a coupon, a drop zone outline, a game window.",
 		"Keep a theme's frames in its theme file and let the components wear them by name, so a Godot port of the same theme draws the same frames.",
-		"Build a new shape as a kind, not as page CSS: a kind gets measurement, the fallback, the token paints, and every surface that can wear a frame.",
+		"A look of your own belongs in a kind, not page CSS: a kind gets measurement, the fallback, the token paints, and every surface that can wear a frame. Ship a project-specific look as a mod, so it stays that project's.",
+		"Want a glow or a lift? Put the effect layer on the frame (`data-fx=\"glow@hover\"`); its `drop-shadow` follows the drawn shape, and each algorithm decides how strong it is.",
 	],
 	a11y: [
 		"A frame with a `heading` or `label` is a `role=\"group\"` named by it; one with neither adds no role.",
 		"The art is `aria-hidden` and never takes pointer events, so it can't intercept a click meant for the content.",
-		"The heading is real text, uppercased by CSS, so it is read as written.",
+		"The heading is real text wherever it is drawn, so it is read as written.",
 		"The host's `aria-label` / `aria-labelledby` names the group, ahead of `label`.",
 	],
 	examples: [
 		{
-			id: "titled",
-			title: "A titled frame with actions",
-			description: "The heading sits in a tab nested in the frame's notch, and the actions sit in the footer beside it.",
+			id: "headings",
+			title: "Headings in the line and in a tab",
+			description: "A `legend` heading breaks the line around itself; a `tab` heading rides in a tab raised from the edge.",
 			source: { html: htmlExample, svelte: svelteExample, astro: astroExample },
 		},
 		{
-			id: "kinds",
-			title: "The other built-in kinds",
-			description: "A plate cutting two corners, corner brackets, and sliced art.",
-			source: { html: kindsHtmlExample, svelte: kindsSvelteExample, astro: kindsAstroExample },
+			id: "shapes",
+			title: "Corners, lines, and fills",
+			description: "Scooped corners with a dashed line, one cut corner, a corners-only line, and a double line over a hatched fill.",
+			source: { html: shapesHtmlExample, svelte: shapesSvelteExample, astro: shapesAstroExample },
 		},
 		{
 			id: "custom-kind",
 			title: "A kind of your own",
-			description: "`registerFrameKind` adds a kind from the same primitives the built-ins use; every frame can then name it.",
+			description: "`registerFrameKind` adds a kind from the same primitives `shape` uses; every frame can then name it.",
 			source: { html: customHtmlExample, svelte: customSvelteExample, astro: customAstroExample },
 		},
 	],

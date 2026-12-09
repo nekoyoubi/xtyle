@@ -31,6 +31,6 @@ export const spec = {
 	 * the `knobSpecs` contract exists for: a consumer renders the control straight from this
 	 * declaration, with nothing about `hour` hardcoded anywhere downstream.
 	 */
-	knobSpecs: [{ name: "hour", kind: "range" as const, label: "Hour", min: 0, max: 24, step: 1, default: DEFAULT_HOUR }],
+	knobSpecs: [{ name: "hour", kind: "range" as const, label: "Hour", min: 0, max: 24, step: 1, default: DEFAULT_HOUR, live: "hour" as const }],
 	anchorsByScheme: { light: { bg: "#f2f0ea", fg: "#1c1a17" } },
 };

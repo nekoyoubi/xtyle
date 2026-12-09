@@ -44,7 +44,7 @@ test("a light frame leaves a button the size of a plain one where its size alrea
 	}
 });
 
-test("a heavy frame grows the button's padding to clear its line and glow, and no further", async ({ page }) => {
+test("a heavy frame grows the button's padding to clear its line, and no further", async ({ page }) => {
 	const [plain, heavy] = await measure(page, [
 		`<xtyle-button variant="ghost">Make</xtyle-button>`,
 		`<xtyle-button variant="ghost" frame="demo-heavy">Make</xtyle-button>`,

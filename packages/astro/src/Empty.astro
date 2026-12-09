@@ -14,6 +14,4 @@ await checkAuthoring("empty", Astro.props);
 
 <xtyle-empty class:list={["xtyle-empty", extra]} {...rest}>
 	<slot />
-</xtyle-empty>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-empty>{!isStatic && <script>import "@xtyle/core/elements";</script>}

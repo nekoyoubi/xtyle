@@ -42,12 +42,12 @@ beforeAll(async () => {
 	Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get(this: HTMLElement) { return sized(this)[1]; } });
 	registerFrames(
 		{
-			hud: { kind: "titled", glowSize: 4, tabStyle: "striped", targets: ["card"] },
-			plain: { kind: "plate", chamfer: 6 },
-			key: { kind: "plate", chamfer: 4, line: "line", states: { hover: "key_hover", pressed: { line: "accent-active" } } },
-			key_hover: { kind: "plate", chamfer: 4, line: "accent" },
-			heavy: { kind: "plate", chamfer: 12, lineWidth: 4, glowSize: 8, states: { hover: { glowSize: 10 } } },
-			roomy: { kind: "plate", padding: 14 },
+			grouped: { kind: "shape", headingStyle: "legend", targets: ["card"] },
+			plain: { kind: "shape", corners: "cut", size: 6 },
+			key: { kind: "shape", corners: "cut", size: 4, line: "line", states: { hover: "key_hover", pressed: { line: "accent-active" } } },
+			key_hover: { kind: "shape", corners: "cut", size: 4, line: "accent" },
+			heavy: { kind: "shape", corners: "cut", size: 12, lineWidth: 4, lineStyle: "double", states: { hover: { lineWidth: 5 } } },
+			roomy: { kind: "shape", padding: 14 },
 			art: { src: "<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'></svg>", slice: 3 },
 		},
 		{ owner: "wear-test" },
@@ -78,18 +78,18 @@ async function mount(html: string): Promise<HTMLElement> {
 }
 
 describe("a panel wearing a procedural frame by name", () => {
-	it("draws the frame behind its content, pads clear of it, and sets the heading in the titled tab", async () => {
-		const panel = await mount(`<xtyle-panel frame="hud" heading="Crafting"><p>Stew</p></xtyle-panel>`);
+	it("draws the frame behind its content, pads clear of it, and sets the heading in the line", async () => {
+		const panel = await mount(`<xtyle-panel frame="grouped" heading="Crafting"><p>Stew</p></xtyle-panel>`);
 		const surface = scope(panel).querySelector<HTMLElement>(".xtyle-panel")!;
 		expect(surface.className).toContain("xtyle-panel--framed");
 		expect(surface.className).toContain("xtyle-panel--frame-titled");
-		expect(surface.getAttribute("style")).toBe("--_frame-top: 12px; --_frame-right: 12px; --_frame-bottom: 44px; --_frame-left: 12px");
+		expect(surface.getAttribute("style")).toBe("--_frame-top: 23.5px; --_frame-right: 17px; --_frame-bottom: 17px; --_frame-left: 17px");
 		const layer = scope(panel).querySelector(".xtyle-panel__frame");
 		expect(layer?.getAttribute("aria-hidden")).toBe("true");
-		expect(layer?.querySelector("svg")?.getAttribute("viewBox")).toBe("-6 -6 372 232");
+		expect(layer?.querySelector("svg")?.getAttribute("viewBox")).toBe("0 0 360 220");
 		const title = scope(panel).querySelector<HTMLElement>(".xtyle-panel__title")!;
 		expect(title.textContent).toBe("Crafting");
-		expect(title.getAttribute("style")).toContain("left: 0px; top: 194px; width: 84px; height: 26px");
+		expect(title.getAttribute("style")).toContain("left: 16px; top: 0px; width: 80px; height: 14px");
 	});
 
 	it("draws nothing of its own for a sliced frame, which the skin draws", async () => {
@@ -99,7 +99,7 @@ describe("a panel wearing a procedural frame by name", () => {
 	});
 
 	it("lets the collapsible variant wear none", async () => {
-		const panel = await mount(`<xtyle-panel frame="hud" heading="Fold" variant="collapsible"></xtyle-panel>`);
+		const panel = await mount(`<xtyle-panel frame="grouped" heading="Fold" variant="collapsible"></xtyle-panel>`);
 		expect(scope(panel).querySelector(".xtyle-panel__frame")).toBeNull();
 	});
 });
@@ -110,7 +110,7 @@ describe("a card wearing the frame its theme targets at it", () => {
 		const surface = scope(card).querySelector<HTMLElement>(".xtyle-card")!;
 		expect(surface.className).toContain("xtyle-card--framed");
 		expect(scope(card).querySelector(".xtyle-card__frame svg")).not.toBeNull();
-		registerFrames({ hud: { kind: "titled", targets: [] } }, { owner: "wear-test-swap" });
+		registerFrames({ grouped: { kind: "shape", targets: [] } }, { owner: "wear-test-swap" });
 		await new Promise((done) => setTimeout(done, 0));
 		expect(scope(card).querySelector(".xtyle-card__frame")).toBeNull();
 		unregisterFrames("wear-test-swap");
@@ -137,12 +137,12 @@ describe("a button padded for the frame it wears", () => {
 	const insets = (button: HTMLElement): string | null => scope(button).querySelector<HTMLElement>(".xtyle-button")!.getAttribute("style");
 
 	it("asks for the frame's reach in its heaviest state, not the kind's panel padding", async () => {
-		expect(insets(await mount(`<xtyle-button frame="key" variant="ghost">Make</xtyle-button>`))).toBe("--_frame-top: 2px; --_frame-right: 2px; --_frame-bottom: 2px; --_frame-left: 2px");
-		expect(insets(await mount(`<xtyle-button frame="heavy" variant="ghost">Make</xtyle-button>`))).toBe("--_frame-top: 14px; --_frame-right: 14px; --_frame-bottom: 14px; --_frame-left: 14px");
+		expect(insets(await mount(`<xtyle-button frame="key" variant="ghost">Make</xtyle-button>`))).toBe("--_frame-top: 1px; --_frame-right: 1px; --_frame-bottom: 1px; --_frame-left: 1px");
+		expect(insets(await mount(`<xtyle-button frame="heavy" variant="ghost">Make</xtyle-button>`))).toBe("--_frame-top: 15px; --_frame-right: 15px; --_frame-bottom: 15px; --_frame-left: 15px");
 	});
 
 	it("asks for the padding a frame sets for itself", async () => {
-		expect(insets(await mount(`<xtyle-button frame="roomy">Make</xtyle-button>`))).toBe("--_frame-top: 14px; --_frame-right: 14px; --_frame-bottom: 14px; --_frame-left: 14px");
+		expect(insets(await mount(`<xtyle-button frame="roomy">Make</xtyle-button>`))).toBe("--_frame-top: 15px; --_frame-right: 15px; --_frame-bottom: 15px; --_frame-left: 15px");
 	});
 
 	it("draws the frame and asks for nothing under frame-padding=none, and pads again when it is lifted", async () => {
@@ -150,7 +150,7 @@ describe("a button padded for the frame it wears", () => {
 		expect(scope(button).querySelector(".xtyle-button__frame svg")).not.toBeNull();
 		expect(insets(button)).toBeNull();
 		button.removeAttribute("frame-padding");
-		expect(insets(button)).toContain("--_frame-top: 14px");
+		expect(insets(button)).toContain("--_frame-top: 15px");
 	});
 
 	it("asks for nothing without a procedural frame", async () => {
@@ -171,14 +171,14 @@ describe("the other wearers under frame-padding=none", () => {
 			expect(node.className, tag).toContain(`${surface.slice(1)}--frame-unpadded`);
 			expect(node.getAttribute("style"), tag).toBeNull();
 			el.setAttribute("frame-padding", "auto");
-			expect(node.getAttribute("style"), tag).toContain("--_frame-left: 12px");
+			expect(node.getAttribute("style"), tag).toContain("--_frame-left: 17px");
 		}
 	});
 });
 
-describe("a dialog wearing a titled frame", () => {
-	it("sets its heading in the tab", async () => {
-		const dialog = await mount(`<xtyle-dialog frame="hud" heading="Settings"><p>Volume</p></xtyle-dialog>`);
+describe("a dialog wearing a frame that sets its heading in the line", () => {
+	it("sets its heading there", async () => {
+		const dialog = await mount(`<xtyle-dialog frame="grouped" heading="Settings"><p>Volume</p></xtyle-dialog>`);
 		expect(scope(dialog).querySelector(".xtyle-dialog")!.className).toContain("xtyle-dialog--frame-titled");
 		expect(scope(dialog).querySelector("[data-dialog-title-text]")?.textContent).toBe("Settings");
 	});
@@ -187,7 +187,7 @@ describe("a dialog wearing a titled frame", () => {
 describe("a frame wearing a theme frame by name", () => {
 	it("takes its kind and parameters, which its own attributes lay over", async () => {
 		const frame = (await mount(`<xtyle-frame name="plain" line="accent-2"><p>Hi</p></xtyle-frame>`)) as HTMLElement & { drawing: { layers: Array<{ d?: string; stroke?: string }> } | null };
-		const outline = frame.drawing?.layers.find((layer) => layer.d?.startsWith("M0 6"));
+		const outline = frame.drawing?.layers.find((layer) => layer.d?.startsWith("M0.5 6.5"));
 		expect(outline).toBeDefined();
 		expect(frame.drawing?.layers.some((layer) => layer.stroke === "var(--accent-2)")).toBe(true);
 	});

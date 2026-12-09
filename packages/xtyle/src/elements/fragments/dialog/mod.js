@@ -26,6 +26,7 @@
       parts.push(`stroke:${layer.stroke}`, `stroke-width:${number(layer.width ?? 1)}`);
       if (layer.join) parts.push(`stroke-linejoin:${layer.join}`);
       if (layer.cap) parts.push(`stroke-linecap:${layer.cap}`);
+      if (layer.dash?.length) parts.push(`stroke-dasharray:${layer.dash.map(number).join(" ")}`);
     }
     if (layer.opacity !== void 0 && layer.opacity < 1) parts.push(`opacity:${number(Math.max(0, layer.opacity))}`);
     return parts.join(";");
@@ -110,7 +111,7 @@
     const titleMarkup = heading ? `<h2 class="xtyle-dialog__title" id="${titleId(b)}"${titleStyle ? ` style="${escapeAttr(titleStyle)}"` : ""}>${titleText}</h2>` : "";
     const frame = b.frame ? `<span class="xtyle-dialog__frame xtyle-frame__layer" part="frame" aria-hidden="true">${frameArtHtml(b.frame)}</span>` : "";
     const surfaceStyle = frameSurface(b);
-    const header = `<header class="xtyle-dialog__header" part="header"><slot name="header">${titleMarkup}</slot>${closeButton}</header>`;
+    const header = b.hasHeader !== false ? `<header class="xtyle-dialog__header" part="header"><slot name="header">${titleMarkup}</slot>${closeButton}</header>` : "";
     const footer = b.hasFooter ? `<footer class="xtyle-dialog__footer" part="footer" data-slot="footer"><slot name="footer"></slot></footer>` : "";
     return `<dialog class="${dialogClass(b)}" part="dialog"${labelAttr}${surfaceStyle ? ` style="${escapeAttr(surfaceStyle)}"` : ""}>` + frame + header + `<div class="xtyle-dialog__body" part="body" data-slot><slot></slot></div>` + footer + `</dialog>`;
   }

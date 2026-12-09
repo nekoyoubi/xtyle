@@ -151,10 +151,8 @@ export const dialogCss = `
 	display: flex;
 	align-items: center;
 	box-sizing: border-box;
-	font-size: var(--text-xs);
+	font-size: var(--text-sm);
 	line-height: var(--leading-tight);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	white-space: nowrap;
 }
 .xtyle-dialog--frame-titled > .xtyle-dialog__header {

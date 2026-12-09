@@ -4,34 +4,33 @@ import { manifest, fragmentSources } from "./fragments/frame/source.generated.js
 import { FrameMeasure } from "./frame-measure.js";
 import { getFrameKind, onFrameKindsChanged } from "../frames/kinds.js";
 import { getFrame, onFramesChanged, type WornFrame } from "../frames/theme.js";
-import { frameParamAttribute, resolveFrameParams } from "../frames/params.js";
+import { computedLengths, frameParamAttribute, resolveFrameParams } from "../frames/params.js";
 import type { FrameDrawing } from "../frames/types.js";
 import { frameBindings, frameHostCss, type FrameBindings } from "../markup/frame.js";
 
 const OWN_ATTRIBUTES = ["kind", "name", "heading", "label", "params"];
 const BUILT_IN_PARAM_ATTRIBUTES: readonly string[] = [
-	"chamfer",
 	"corners",
-	"tab-height",
-	"gap",
-	"tab-padding",
-	"nudge",
-	"inset",
-	"padding",
+	"size",
+	"edge",
+	"length",
 	"line",
 	"line-width",
-	"glow-size",
-	"glow-strength",
+	"line-style",
 	"fill",
 	"fill-alpha",
-	"scanlines",
-	"shade",
-	"shade-alpha",
-	"tab",
-	"tab-text",
-	"tab-style",
-	"notch",
-	"length",
+	"pattern",
+	"pattern-spacing",
+	"pattern-color",
+	"pattern-alpha",
+	"heading-style",
+	"heading-edge",
+	"heading-align",
+	"heading-padding",
+	"heading-color",
+	"padding",
+	"gap",
+	"inset",
 	"src",
 	"slice",
 	"width",
@@ -61,14 +60,18 @@ function parseParams(raw: string | null): Record<string, unknown> {
 }
 
 /**
- * A frame drawn for its box: a registered frame kind (`plate`, `titled`, `brackets`, `slice`, or one a mod added)
- * measures the element, its heading, and its actions, and draws its chrome to fit. `titled` puts the heading in a tab
- * nested in a notch of the frame and the `actions` slot in a footer beside it. Each parameter the kind declares is an
- * attribute in kebab-case (`tab-height`), or a key of `params`.
+ * A frame drawn for its box: a registered frame kind (`shape`, `slice`, or one a mod added) measures the element,
+ * its heading, and its actions, and draws its chrome to fit. A `shape` frame sets the heading in its line or a tab
+ * when its `heading-style` says so, and its lengths and colors follow the theme. Each parameter the kind declares is
+ * an attribute in kebab-case (`line-width`), or a key of `params`.
  */
 export class XtyleFrame extends XtyleElement {
 	protected override get styleMode(): StyleMode {
 		return "auto";
+	}
+
+	protected override get resolvesThemeAtRuntime(): boolean {
+		return true;
 	}
 
 	private uid = `xtyle-frame-${frameSeq++}`;
@@ -90,9 +93,9 @@ export class XtyleFrame extends XtyleElement {
 		return [...OWN_ATTRIBUTES, ...BUILT_IN_PARAM_ATTRIBUTES];
 	}
 
-	/** The kind that draws the frame: the attribute, else the kind of the theme frame `name` wears, else `plate`. */
+	/** The kind that draws the frame: the attribute, else the kind of the theme frame `name` wears, else `shape`. */
 	get kind(): string {
-		return this.getAttribute("kind") || this.themeFrame()?.kind || "plate";
+		return this.getAttribute("kind") || this.themeFrame()?.kind || "shape";
 	}
 	set kind(value: string | null | undefined) {
 		this.reflectString("kind", value);
@@ -111,7 +114,7 @@ export class XtyleFrame extends XtyleElement {
 		return name ? getFrame(name) : null;
 	}
 
-	/** The frame's heading: a `titled` frame draws it in its tab; any other kind leads the content with it. */
+	/** The frame's heading: set in the frame's own chrome when its kind places it there (a legend, a tab), else leading the content. */
 	get heading(): string {
 		return this.getAttribute("heading") ?? "";
 	}
@@ -253,6 +256,7 @@ export class XtyleFrame extends XtyleElement {
 			label: this.label || null,
 			hasActions: this.fragment.hasSlotted("actions"),
 			box: this.measure.box ?? this.measure.read({ surface: this, title: this.ownPart("data-frame-title-text"), actions: this.ownPart("data-frame-actions-row") }),
+			length: computedLengths(this),
 		});
 		this.last = bindings;
 		this.fragment.reshapeIfChanged(this.shapeSignature(bindings));

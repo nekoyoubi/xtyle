@@ -6,6 +6,7 @@ export interface FrameMeasureTargets {
 	surface: HTMLElement | null;
 	title?: HTMLElement | null;
 	actions?: HTMLElement | null;
+	headActions?: HTMLElement | null;
 }
 
 function size(node: HTMLElement | null | undefined): { width: number; height: number } {
@@ -14,7 +15,7 @@ function size(node: HTMLElement | null | undefined): { width: number; height: nu
 
 function same(a: FrameBox | null, b: FrameBox | null): boolean {
 	if (!a || !b) return a === b;
-	return a.width === b.width && a.height === b.height && a.titleWidth === b.titleWidth && a.titleHeight === b.titleHeight && a.actionsWidth === b.actionsWidth && a.actionsHeight === b.actionsHeight;
+	return (Object.keys(a) as (keyof FrameBox)[]).every((key) => a[key] === b[key]);
 }
 
 /**
@@ -43,13 +44,21 @@ export class FrameMeasure {
 		if (surface.width <= 0 || surface.height <= 0) return null;
 		const title = size(targets.title);
 		const actions = size(targets.actions);
-		return frameBox(surface.width, surface.height, { titleWidth: title.width, titleHeight: title.height, actionsWidth: actions.width, actionsHeight: actions.height });
+		const headActions = size(targets.headActions);
+		return frameBox(surface.width, surface.height, {
+			titleWidth: title.width,
+			titleHeight: title.height,
+			actionsWidth: actions.width,
+			actionsHeight: actions.height,
+			headActionsWidth: headActions.width,
+			headActionsHeight: headActions.height,
+		});
 	}
 
 	/** Watches these nodes, measuring once now; a change from the box last seen calls the owner. */
 	watch(targets: FrameMeasureTargets): void {
 		this.targets = targets;
-		const nodes = [targets.surface, targets.title, targets.actions].filter((node): node is HTMLElement => node instanceof HTMLElement);
+		const nodes = [targets.surface, targets.title, targets.actions, targets.headActions].filter((node): node is HTMLElement => node instanceof HTMLElement);
 		if (typeof ResizeObserver !== "undefined") {
 			this.observer ??= new ResizeObserver(() => this.check());
 			for (const node of this.watched) if (!nodes.includes(node)) this.observer.unobserve(node);

@@ -32,6 +32,4 @@ const light = await renderFragmentLight("steps", {
 const composed = items.reduce((html, item, index) => fillRegion(html, `step-${index}`, item.html), light);
 ---
 
-<xtyle-steps current={current} steps={fromData ? JSON.stringify(steps) : undefined} class:list={["xtyle-steps", extra]} set:html={composed} {...rest} />
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+<xtyle-steps current={current} steps={fromData ? JSON.stringify(steps) : undefined} class:list={["xtyle-steps", extra]} set:html={composed} {...rest} />{!isStatic && <script>import "@xtyle/core/elements";</script>}

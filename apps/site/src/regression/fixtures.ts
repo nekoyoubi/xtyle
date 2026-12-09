@@ -216,7 +216,7 @@ export const fixtures: Record<string, Fixture> = {
 	eyebrow: { props: {}, childrenHtml: "Overline" },
 	heading: { props: { level: 2, size: "lg" }, childrenHtml: "A themed heading" },
 	kbd: { props: {}, childrenHtml: "Ctrl" },
-	frame: { props: { kind: "titled", heading: "Status", params: { glowSize: 4 } }, childrenHtml: "<p>Shields holding at 80%.</p>" },
+	frame: { props: { heading: "Status", params: { headingStyle: "legend" } }, childrenHtml: "<p>All systems normal.</p>" },
 	keyboard: {
 		props: {
 			label: "Initials",

@@ -97,6 +97,22 @@ const motionSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"
 	</Card>
 
 	<Card>
+		<Heading slot="header" level={3} size="sm">Lightbox on a static page</Heading>
+		<Stack gap={3}>
+			<Text tone="muted" size="sm">
+				A <code>static</code> image with <code>lightbox</code> carries a server-rendered viewer, and a
+				few-kilobyte controller from <code>@xtyle/core/static-controllers</code> opens it: the same
+				dialog, scrim, and Escape, with no element runtime. Where the elements are loaded anyway, as
+				they are here, the image upgrades like any other and works the same.
+			</Text>
+			<Grid minColWidth="10rem" gap={3}>
+				<Image static lightbox src={scene} alt="An abstract gradient landscape" ratio="1/1" caption="Static, with a caption" />
+				<Image static lightbox src={square} alt="A framed emblem" ratio="1/1" />
+			</Grid>
+		</Stack>
+	</Card>
+
+	<Card>
 		<Heading slot="header" level={3} size="sm">Zoom button</Heading>
 		<Stack gap={3}>
 			<Text tone="muted" size="sm">With <code>trigger="button"</code> the frame stops being the click target; a zoom button reveals on hover and focus, so click-to-zoom sits beside selectable text without fighting it. <code>zoomIcon</code> names any glyph the icon roster can draw, so the third here leads with <code>eye</code>.</Text>

@@ -6,56 +6,99 @@ import Grid from "@xtyle/astro/Grid.astro";
 import Heading from "@xtyle/astro/Heading.astro";
 import Text from "@xtyle/astro/Text.astro";
 import Button from "@xtyle/astro/Button.astro";
-import Progress from "@xtyle/astro/Progress.astro";
+import Switch from "@xtyle/astro/Switch.astro";
 import Panel from "@xtyle/astro/Panel.astro";
 import Dialog from "@xtyle/astro/Dialog.astro";
 import Cluster from "@xtyle/astro/Cluster.astro";
-import { CUT_PANEL } from "../../data/frame-art.ts";
+import { STITCHED_PANEL } from "../../data/frame-art.ts";
 ---
 
 <Stack gap={6}>
 	<Card>
-		<Heading slot="header" level={3} size="sm">A titled frame with actions</Heading>
+		<Heading slot="header" level={3} size="sm">With nothing set, it wears the theme</Heading>
 		<Stack gap={4}>
 			<Text tone="subtle" size="sm">
-				The heading sits in a tab nested in a notch of the frame, and the notch follows the heading's width. The actions sit in
-				the footer beside the tab. Every color is a token, so the frame follows the theme.
+				A bare <code>shape</code> frame reads its corner size, line width, padding, and colors from the theme's own tokens, so it
+				looks like the theme's panel. Change the theme and it follows.
 			</Text>
-			<Frame kind="titled" heading="Crafting" params={{ glowSize: 5, tabStyle: "striped" }} style="min-height: 12rem;">
-				<Stack gap={2}>
-					<Text size="sm">Hearty stew</Text>
-					<Text size="sm" tone="subtle">Two roots, one cut of meat, and water from the well.</Text>
-					<Progress value={66} label="Ingredients gathered" size="sm" />
-				</Stack>
-				<Button slot="actions" size="sm">Make</Button>
-				<Button slot="actions" size="sm" variant="ghost">Back</Button>
-			</Frame>
-			<Frame kind="titled" heading="A much longer title" params={{ tab: "accent-2", tabText: "accent-2-fg", line: "accent-2", glowSize: 3 }}>
-				<Text size="sm" tone="subtle">A longer heading widens the tab and moves the step; nothing else changes.</Text>
+			<Frame>
+				<Text size="sm">Nothing configured.</Text>
 			</Frame>
 		</Stack>
 	</Card>
 
 	<Card>
-		<Heading slot="header" level={3} size="sm">The built-in kinds</Heading>
+		<Heading slot="header" level={3} size="sm">Headings in the line and in a tab</Heading>
 		<Stack gap={4}>
 			<Text tone="subtle" size="sm">
-				<code>plate</code> is the titled frame's line, glow, fill and scanlines with no tab, cutting whichever corners you
-				name. <code>brackets</code> draws an L at each corner and nothing between. <code>slice</code> draws nine-patch art.
+				A <code>legend</code> heading sits in the line and breaks it as wide as the heading, the way a fieldset does. A
+				<code>tab</code> heading rides in a tab raised from the edge. Either can sit at the start, center, or end of the top or
+				bottom edge.
+			</Text>
+			<Grid minColWidth="16rem" gap={4}>
+				<Frame heading="Notifications" params={{ headingStyle: "legend" }}>
+					<Stack gap={2}>
+						<Switch label="Replies to my threads" checked />
+						<Switch label="Weekly digest" />
+					</Stack>
+					<Button slot="actions" size="sm">Save</Button>
+				</Frame>
+				<Frame heading="Draft" params={{ headingStyle: "tab", corners: "round round round square" }}>
+					<Text size="sm">Quarterly report</Text>
+					<Text size="sm" tone="subtle">Last edited two minutes ago.</Text>
+				</Frame>
+				<Frame heading="Shipping" params={{ headingStyle: "legend", headingAlign: "center", lineStyle: "double" }}>
+					<Text size="sm" tone="subtle">Arrives Thursday, signed for at the door.</Text>
+				</Frame>
+				<Frame heading="Page 2 of 5" params={{ headingStyle: "tab", headingEdge: "bottom", headingAlign: "end", fill: "bg-1" }}>
+					<Text size="sm" tone="subtle">A tab on the bottom edge, at the end.</Text>
+				</Frame>
+			</Grid>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Corners</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				Each corner is <code>square</code>, <code>round</code>, <code>cut</code>, <code>notch</code>, or <code>scoop</code>,
+				given one to four at a time, top-left first, the way <code>border-radius</code> takes them.
+			</Text>
+			<Grid minColWidth="10rem" gap={4}>
+				<Frame params={{ corners: "round" }}><Text size="sm">round</Text></Frame>
+				<Frame params={{ corners: "cut", size: 10 }}><Text size="sm">cut</Text></Frame>
+				<Frame params={{ corners: "notch", size: 8 }}><Text size="sm">notch</Text></Frame>
+				<Frame params={{ corners: "scoop", size: 12 }}><Text size="sm">scoop</Text></Frame>
+				<Frame params={{ corners: "square cut square square", size: 18, fill: "bg-1" }}><Text size="sm">One folded corner</Text></Frame>
+			</Grid>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Lines and fills</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				The line is drawn all the way round, only at the corners, or not at all, and <code>solid</code>, <code>dashed</code>,
+				<code>dotted</code>, or <code>double</code>. The fill can be hatched across, down, on the diagonal, or both ways.
 			</Text>
 			<Grid minColWidth="14rem" gap={4}>
-				<Frame kind="plate" heading="Plate">
-					<Text size="sm" tone="subtle">All four corners cut.</Text>
+				<Frame params={{ corners: "scoop", size: 12, lineStyle: "dashed", line: "accent" }}>
+					<Text size="sm">20% off your next order</Text>
 				</Frame>
-				<Frame kind="plate" heading="Diagonal" params={{ corners: "tr bl", chamfer: 16, glowSize: 4, line: "accent" }}>
-					<Text size="sm" tone="subtle">Two corners cut, with a glow.</Text>
+				<Frame params={{ edge: "corners", corners: "square", fillAlpha: 0, line: "accent", lineWidth: 2 }}>
+					<Text size="sm" tone="subtle">Drop a file here</Text>
 				</Frame>
-				<Frame kind="brackets" params={{ length: 18, glowSize: 3 }}>
-					<Text size="sm">Target acquired</Text>
-					<Text size="sm" tone="subtle">Corner brackets, no fill.</Text>
+				<Frame params={{ lineStyle: "dotted", lineWidth: 2 }}>
+					<Text size="sm" tone="subtle">Dotted</Text>
 				</Frame>
-				<Frame kind="slice" params={{ src: CUT_PANEL, slice: "16", fill: true, tint: "accent", inset: "18" }}>
+				<Frame params={{ pattern: "diagonal", patternAlpha: 0.2 }}>
+					<Text size="sm" tone="subtle">Read-only</Text>
+				</Frame>
+				<Frame kind="slice" params={{ src: STITCHED_PANEL, slice: "16", fill: true, tint: "accent", inset: "18" }}>
 					<Text size="sm" tone="subtle">Sliced art, tinted to the accent.</Text>
+				</Frame>
+				<Frame params={{ corners: "cut", size: 10, line: "accent" }} data-fx="glow@hover">
+					<Text size="sm" tone="subtle">Hover: the effect layer's glow follows the shape.</Text>
 				</Frame>
 			</Grid>
 		</Stack>
@@ -67,28 +110,28 @@ import { CUT_PANEL } from "../../data/frame-art.ts";
 			<Text tone="subtle" size="sm">
 				A theme's <code>frames</code> are keyed by name. A <code>Panel</code>, <code>Card</code>, <code>Dialog</code>, or
 				<code>Button</code> wears one with <code>frame="name"</code>, or wherever the frame's <code>targets</code> say. A
-				procedural kind is drawn for the component's own box, a titled one setting its heading in the tab; sliced art is
-				drawn by the theme's skin. Hover the buttons: each frame names how it draws in that state.
+				procedural kind is drawn for the component's own box, a legend or tab heading set in its chrome; sliced art is drawn by
+				the theme's skin. Hover the buttons: each frame names how it draws in that state.
 			</Text>
 			<Grid minColWidth="16rem" gap={4}>
-				<Panel frame="demo-hud" heading="Inventory">
-					<Text size="sm">Rope, lantern, two days of bread.</Text>
-					<Button slot="actions" size="sm" variant="ghost">Sort</Button>
+				<Panel frame="demo-legend" heading="Account">
+					<Text size="sm">Signed in as a guest.</Text>
+					<Button slot="actions" size="sm" variant="ghost">Sign in</Button>
 				</Panel>
-				<Card frame="demo-plate">
-					<Text size="sm">A card in a plate cut at two corners.</Text>
+				<Card frame="demo-notched">
+					<Text size="sm">A card with two corners cut.</Text>
 				</Card>
 			</Grid>
 			<Cluster gap={3}>
-				<Button frame="demo-key" variant="ghost">Procedural key</Button>
+				<Button frame="demo-key" variant="ghost">Drawn for its box</Button>
 				<Button frame="demo-slice" variant="ghost">Sliced art</Button>
 				<Button id="frame-demo-open" frame="demo-key" variant="ghost">Open a framed dialog</Button>
 			</Cluster>
-			<Dialog id="frame-demo-dialog" frame="demo-hud" heading="Settings">
-				<Text size="sm">The dialog wears the same titled frame as the panel.</Text>
+			<Dialog id="frame-demo-dialog" frame="demo-notched" heading="Settings">
+				<Text size="sm">The dialog wears the same frame as the card.</Text>
 				<Button slot="footer" size="sm" id="frame-demo-close">Done</Button>
 			</Dialog>
-			<Frame name="demo-brackets" heading="Worn by a Frame">
+			<Frame name="demo-marks" heading="Worn by a Frame">
 				<Text size="sm" tone="subtle">A <code>Frame</code> takes a theme frame by <code>name</code> too.</Text>
 			</Frame>
 		</Stack>
@@ -98,7 +141,7 @@ import { CUT_PANEL } from "../../data/frame-art.ts";
 		<Heading slot="header" level={3} size="sm">A kind registered at runtime</Heading>
 		<Stack gap={4}>
 			<Text tone="subtle" size="sm">
-				<code>registerFrameKind</code> adds a kind from the same primitives the built-ins are made of. This ticket stub was
+				<code>registerFrameKind</code> adds a kind from the same primitives <code>shape</code> is made of. This ticket stub was
 				registered by the page a moment ago; every frame can name it now.
 			</Text>
 			<Grid minColWidth="14rem" gap={4}>
@@ -106,9 +149,27 @@ import { CUT_PANEL } from "../../data/frame-art.ts";
 					<Text size="sm">Admit one</Text>
 					<Text size="sm" tone="subtle">Row F, seat 12</Text>
 				</Frame>
-				<Frame kind="ticket" params={{ line: "accent-2", notch: 6 }}>
+				<Frame kind="ticket" params={{ line: "accent-2", stub: 40 }}>
 					<Text size="sm">Admit two</Text>
 					<Text size="sm" tone="subtle">Balcony</Text>
+				</Frame>
+			</Grid>
+		</Stack>
+	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">A corner registered at runtime</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				<code>registerFrameCorner</code> adds a corner style as a profile of points. These steps were registered by the page;
+				any <code>shape</code> frame can name them in <code>corners</code>, and the unmeasured clip path follows the same profile.
+			</Text>
+			<Grid minColWidth="14rem" gap={4}>
+				<Frame heading="Stepped" params={{ corners: "step", size: "space-4" }}>
+					<Text size="sm">All four corners stepped.</Text>
+				</Frame>
+				<Frame params={{ corners: "step square step square", size: "space-4", line: "accent" }}>
+					<Text size="sm">Two stepped, two square.</Text>
 				</Frame>
 			</Grid>
 		</Stack>
@@ -116,7 +177,19 @@ import { CUT_PANEL } from "../../data/frame-art.ts";
 </Stack>
 
 <script>
-	import { registerFrameKind, chamferOutline, framedShape, lineLayer, polylinePath, type FrameParams } from "@xtyle/core/frames";
+	import { registerFrameCorner, registerFrameKind, boxVertices, cornerOutline, fillLayer, lineLayer, polygonPath, type FrameParams } from "@xtyle/core/frames";
+
+	registerFrameCorner({
+		name: "step",
+		description: "Two square steps down the corner.",
+		profile: () => [
+			[-1, 0],
+			[-1, 0.5],
+			[-0.5, 0.5],
+			[-0.5, 1],
+			[0, 1],
+		],
+	});
 	import { installDemoFrames } from "../../data/demo-frames.ts";
 
 	installDemoFrames();
@@ -133,29 +206,17 @@ import { CUT_PANEL } from "../../data/frame-art.ts";
 
 	registerFrameKind({
 		name: "ticket",
-		description: "A ticket stub: two corners notched and a torn line across the end.",
+		description: "A ticket stub: scooped corners on the stub end and a perforation across it.",
 		params: [
-			{ name: "line", type: "color", default: "accent" },
+			{ name: "line", type: "color", default: "line-strong" },
 			{ name: "fill", type: "color", default: "bg-1" },
-			{ name: "notch", type: "number", default: 12, min: 0 },
+			{ name: "stub", type: "length", default: 52, min: 0 },
 		],
 		draw(box, params) {
-			const outline = chamferOutline(box.width, box.height, number(params, "notch"), ["tl", "bl"]);
-			const tear = box.width - 48;
-			const stub = lineLayer(polylinePath([[tear, 8], [tear, box.height - 8]]), paint(params, "line"), 1, 0.6);
-			const shape = framedShape(outline, {
-				line: paint(params, "line"),
-				lineWidth: 2,
-				fill: paint(params, "fill"),
-				fillAlpha: 1,
-				scanlines: 0,
-				shade: paint(params, "line"),
-				shadeAlpha: 0,
-				inset: 0,
-				glowSize: 0,
-				glowStrength: 0,
-			});
-			return { layers: [...shape, { ...stub, cap: "round" }], padding: [12, 60, 12, 16], bleed: 2 };
+			const outline = polygonPath(cornerOutline(boxVertices({ x: 0.5, y: 0.5, width: box.width - 1, height: box.height - 1 }, ["round", "scoop", "scoop", "round"], 8)));
+			const stub = number(params, "stub");
+			const tear = { ...lineLayer(`M${box.width - stub} 8 V${box.height - 8}`, paint(params, "line"), 1), dash: [3, 3] };
+			return { layers: [fillLayer(outline, paint(params, "fill")), lineLayer(outline, paint(params, "line"), 1), tear], padding: [12, stub + 12, 12, 16], bleed: 0 };
 		},
 	});
 </script>

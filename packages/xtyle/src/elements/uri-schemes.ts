@@ -1,6 +1,5 @@
-import componentHost from "./fragments/component-host.json" with { type: "json" };
 import { parseSchemeList, registerUriSchemes } from "../markup/uri.js";
-import { componentRuntimeStarted } from "./fragment-host.js";
+import { componentHostManifest, componentRuntimeStarted } from "./fragment-host.js";
 
 /** Schemes no allowlist may name. xript refuses them at profile resolution, so accepting one here
  * would only defer the failure to the first paint, with a worse message. */
@@ -9,11 +8,7 @@ const PROHIBITED = new Set(["javascript", "vbscript"]);
 /** A well-formed scheme name: a lowercase name, no colon. */
 const SCHEME_NAME = /^[a-z][a-z0-9+.-]*$/;
 
-interface FormatDecl {
-	schemes?: string[];
-}
-
-const declaredFormats = (componentHost as { formats?: Record<string, FormatDecl> }).formats ?? {};
+const declaredFormats = componentHostManifest.formats ?? {};
 
 /** What an app has added, for `allowedUriSchemes` to report back. */
 const added = new Set<string>();

@@ -40,6 +40,4 @@ const bindings = {
 const light = await renderFragmentLight("code", bindings);
 ---
 
-<xtyle-code language={lang ?? undefined} code={code} preload={preload || undefined} copy={copy ? undefined : "false"} wrap={wrap || undefined} line-numbers={lineNumbers || undefined} highlight={highlightSpec || undefined} caption={caption || undefined} class={extra} set:html={light} {...rest} />
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+<xtyle-code language={lang ?? undefined} code={code} preload={preload || undefined} copy={copy ? undefined : "false"} wrap={wrap || undefined} line-numbers={lineNumbers || undefined} highlight={highlightSpec || undefined} caption={caption || undefined} class={extra} set:html={light} {...rest} />{!isStatic && <script>import "@xtyle/core/elements";</script>}

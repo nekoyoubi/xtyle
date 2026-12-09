@@ -72,6 +72,4 @@ const composed = chrome.replace(KBD, () => caps[next++] ?? "");
 	class={extra}
 	set:html={composed}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

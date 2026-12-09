@@ -254,7 +254,17 @@ export interface KnobSpec {
 	options?: KnobOption[];
 	/** A unit suffix intrinsic to the value (e.g. `°` for a hue step). */
 	unit?: string;
+	/**
+	 * A live source this knob can follow. The algorithm itself stays pure and never reads a clock; this
+	 * says which outside value a consumer may feed it, so `followClock` and a theme scope given the knob
+	 * value `"live"` can drive it without knowing the algorithm by name. `hour`, the local time of day as
+	 * a fractional hour from 0 to 24, ships built in; `registerLiveSource` adds others.
+	 */
+	live?: LiveKnobSource;
 }
+
+/** The name of an outside value a knob can declare it follows: `hour`, or one added with `registerLiveSource`. See {@link KnobSpec.live}. */
+export type LiveKnobSource = "hour" | (string & {});
 
 /**
  * The floors an algorithm states as its own policy, so a grader holds it to what it promised rather

@@ -33,6 +33,4 @@ const fallback = tocTargetFallbackCss(bindings.items);
 	class={extra}
 	{...rest}
 	set:html={fallback ? `${light}<style data-toc-fallback>${fallback}</style>` : light}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

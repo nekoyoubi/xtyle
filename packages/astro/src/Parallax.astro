@@ -19,6 +19,4 @@ await checkAuthoring("parallax", Astro.props);
 
 <xtyle-parallax min-height={minHeight} amplitude={amplitude} mode={mode} class={extra} {...rest}>
 	<slot />
-</xtyle-parallax>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+</xtyle-parallax>{!isStatic && <script>import "@xtyle/core/elements";</script>}

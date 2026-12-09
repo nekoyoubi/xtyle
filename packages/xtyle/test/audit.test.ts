@@ -147,6 +147,17 @@ describe("fill-vs-surface reporting", () => {
 		expect(audit.fillSurfaceFloor).toBe(20);
 		expect(audit.fillSurface.every((e) => e.clears)).toBe(false);
 	});
+
+	it("names a pinned token on every pair it touches, so a held fill reads as the caller's choice", () => {
+		const constraints = { "--bg-0": "#282a36", "--fg-0": "#f8f8f2", "--accent": "#ff79c6" };
+		const light = derive(xtyleDefault, { constraints, invert: true });
+		const audit = auditRegister(light, { pinned: ["--accent"] });
+		const held = audit.fillSurface.find((e) => e.fill === "--accent" && e.surface === "--bg-0");
+		expect(light["--accent"]?.toLowerCase()).toBe("#ff79c6");
+		expect(held?.pinned).toEqual(["--accent"]);
+		expect(audit.fillSurface.find((e) => e.fill === "--danger")?.pinned).toBeUndefined();
+		expect(auditRegister(light).fillSurface.some((e) => e.pinned)).toBe(false);
+	});
 });
 
 const collapsed = derive(xtyleDefault, { constraints: { "--bg-0": "#ffffff", "--fg-0": "#8a8a8a" } });

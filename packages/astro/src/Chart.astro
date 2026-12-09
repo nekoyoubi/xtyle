@@ -114,6 +114,4 @@ const chrome = await renderFragmentLight("chart", bindings);
 	class={extra}
 	set:html={chrome}
 	{...rest}
-/>
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+/>{!isStatic && <script>import "@xtyle/core/elements";</script>}

@@ -111,4 +111,36 @@ const ALGORITHMS = ["xtyle-default", "xtyle-quiet", "xtyle-loud", "xtyle-hc", "n
 			</Grid>
 		</Stack>
 	</Card>
+
+	<Card>
+		<Heading slot="header" level={3} size="sm">Following the clock</Heading>
+		<Stack gap={4}>
+			<Text tone="subtle" size="sm">
+				<code>nxi-nite</code> declares its <code>hour</code> knob <code>live</code>, so
+				<code>{`knobs={{ hour: "live" }}`}</code> keeps a scope on the visitor's time of day: it re-derives
+				every five minutes and whenever the tab comes back. A number pins it instead. On a static page,
+				<code>followClock</code> from <code>@xtyle/core/clock</code> does the same with no element runtime.
+			</Text>
+			<Grid minColWidth="12rem" gap={4}>
+				<ThemeScope algorithm="nxi-nite" knobs={{ hour: "live" }}>
+					<Card>
+						<Stack gap={2}>
+							<Badge tone="accent">live</Badge>
+							<Text size="sm">Your hour, right now.</Text>
+						</Stack>
+					</Card>
+				</ThemeScope>
+				{[6, 12, 18, 23].map((hour) => (
+					<ThemeScope algorithm="nxi-nite" knobs={{ hour }}>
+						<Card>
+							<Stack gap={2}>
+								<Badge tone="neutral">{`${hour}:00`}</Badge>
+								<Text size="sm">Pinned.</Text>
+							</Stack>
+						</Card>
+					</ThemeScope>
+				))}
+			</Grid>
+		</Stack>
+	</Card>
 </Stack>

@@ -59,8 +59,10 @@ export interface IconLayer {
 	/** For a `poly` / `polyline`: a flat run of `x,y` pairs in a 0–100 space, mapped onto the grid.
 	 * Set, it draws that shape instead of a library path, riding the same fill / outline / transform. */
 	points?: number[];
-	/** For a `polyline`: leave the run open and stroke it rather than closing and filling it. */
+	/** For a `polyline` / `curveline`: leave the run open and stroke it rather than closing and filling it. */
 	openPath?: boolean;
+	/** For a `curve` / `curveline`: pass a smooth curve through every point instead of joining them with straight edges. */
+	smooth?: boolean;
 	/** A literal color, `currentColor`, `transparent`, a token (`--accent`), or a series slot (`series:2`). Omit to inherit `currentColor`. */
 	fill?: string;
 	/** Uniform scale about the center (default 1). The grammar's `s{%}` maps here as a fraction of the full grid. */
@@ -172,14 +174,41 @@ export interface ComposeIconOptions {
 
 const bare = (body: string, tags: string[] = [], since = "0.4.0"): IconPrimitive => ({ body, since, tags });
 
-/** A point run mapped from its 0–100 space onto the 24-unit grid, closed and filled or left open and stroked. */
-function polyBody(points: number[], open = false): string {
-	const coords: string[] = [];
+/** The grammar keywords that take a `pts` run: straight or smooth, closed and filled or open and stroked. */
+export const POINT_KEYWORDS: ReadonlySet<string> = new Set(["poly", "polyline", "curve", "curveline"]);
+
+const OPEN_STROKE = `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+
+function gridPoints(points: number[]): Array<[number, number]> {
+	const out: Array<[number, number]> = [];
 	for (let i = 0; i + 1 < points.length; i += 2) {
-		coords.push(`${n(((points[i] as number) / 100) * GRID)},${n(((points[i + 1] as number) / 100) * GRID)}`);
+		out.push([((points[i] as number) / 100) * GRID, ((points[i + 1] as number) / 100) * GRID]);
 	}
-	const list = coords.join(" ");
-	if (open) return `<polyline points="${list}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+	return out;
+}
+
+function catmullRomPath(at: Array<[number, number]>, open: boolean): string {
+	const count = at.length;
+	const point = (i: number): [number, number] =>
+		open ? (at[Math.max(0, Math.min(count - 1, i))] as [number, number]) : (at[(i + count) % count] as [number, number]);
+	const first = at[0] as [number, number];
+	let d = `M${n(first[0])} ${n(first[1])}`;
+	const segments = open ? count - 1 : count;
+	for (let i = 0; i < segments; i++) {
+		const [x0, y0] = point(i - 1);
+		const [x1, y1] = point(i);
+		const [x2, y2] = point(i + 1);
+		const [x3, y3] = point(i + 2);
+		d += ` C${n(x1 + (x2 - x0) / 6)} ${n(y1 + (y2 - y0) / 6)} ${n(x2 - (x3 - x1) / 6)} ${n(y2 - (y3 - y1) / 6)} ${n(x2)} ${n(y2)}`;
+	}
+	return open ? d : `${d} Z`;
+}
+
+function polyBody(points: number[], open = false, smooth = false): string {
+	const at = gridPoints(points);
+	if (smooth) return `<path d="${catmullRomPath(at, open)}" ${open ? OPEN_STROKE : `fill="currentColor"`}/>`;
+	const list = at.map(([x, y]) => `${n(x)},${n(y)}`).join(" ");
+	if (open) return `<polyline points="${list}" ${OPEN_STROKE}/>`;
 	return `<polygon points="${list}" fill="currentColor"/>`;
 }
 
@@ -364,12 +393,102 @@ export const ICON_PRIMITIVES: Record<string, IconPrimitive> = {
 		["pillar", "column", "temple", "classical", "greek", "support"],
 		"0.14.0",
 	),
+	"shape-crown": bare(
+		`<path d="M2 8.5 L7.2 13 L12 4.5 L16.8 13 L22 8.5 L20 18.5 H4 Z M4 20 H20 V22.5 H4 Z"/><circle cx="2" cy="7" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="22" cy="7" r="1.6"/>`,
+		["crown", "king", "queen", "royal", "rank", "winner", "premium", "game"],
+		"0.15.0",
+	),
+	"shape-key": bare(
+		`<path fill-rule="evenodd" d="M6.5 6.5 A5.5 5.5 0 0 1 11.79 10.5 H22.5 V16 H20.5 V13.5 H19 V17 H17 V13.5 H11.79 A5.5 5.5 0 1 1 6.5 6.5 Z M6.5 9.8 A2.2 2.2 0 1 0 6.5 14.2 A2.2 2.2 0 1 0 6.5 9.8 Z"/>`,
+		["key", "unlock", "access", "password", "secret", "door", "game"],
+		"0.15.0",
+	),
+	"shape-lock": bare(
+		`<path fill-rule="evenodd" d="M6.5 10 V7.5 A5.5 5.5 0 0 1 17.5 7.5 V10 H15 V7.5 A3 3 0 0 0 9 7.5 V10 Z M6 10 H18 A2 2 0 0 1 20 12 V20 A2 2 0 0 1 18 22 H6 A2 2 0 0 1 4 20 V12 A2 2 0 0 1 6 10 Z M12 13.4 A1.8 1.8 0 0 0 11 16.7 V19 H13 V16.7 A1.8 1.8 0 0 0 12 13.4 Z"/>`,
+		["lock", "padlock", "secure", "private", "locked", "closed"],
+		"0.15.0",
+	),
+	"shape-bell": bare(
+		`<path d="M12 2 C8.5 2 6 4.8 6 8.5 V13 L3.5 17 H20.5 L18 13 V8.5 C18 4.8 15.5 2 12 2 Z"/><circle cx="12" cy="19.6" r="2.4"/>`,
+		["bell", "notification", "alert", "alarm", "ring", "reminder"],
+		"0.15.0",
+	),
+	"shape-flask": bare(
+		`<path d="M9.5 2 H14.5 V4 H13.5 V7.65 A7.5 7.5 0 1 1 10.5 7.65 V4 H9.5 Z"/>`,
+		["flask", "potion", "bottle", "chemistry", "lab", "elixir", "game"],
+		"0.15.0",
+	),
+	"shape-skull": bare(
+		`<path fill-rule="evenodd" d="M12 2 C6.8 2 3 5.8 3 10.8 C3 13.6 4.3 15.6 6.5 16.8 V20 C6.5 21.1 7.4 22 8.5 22 H15.5 C16.6 22 17.5 21.1 17.5 20 V16.8 C19.7 15.6 21 13.6 21 10.8 C21 5.8 17.2 2 12 2 Z M6 11.5 A2.5 2.5 0 1 0 11 11.5 A2.5 2.5 0 1 0 6 11.5 Z M13 11.5 A2.5 2.5 0 1 0 18 11.5 A2.5 2.5 0 1 0 13 11.5 Z M12 14.2 L13.4 17 H10.6 Z M9.6 19.2 H10.4 V22 H9.6 Z M11.6 19.2 H12.4 V22 H11.6 Z M13.6 19.2 H14.4 V22 H13.6 Z"/>`,
+		["skull", "death", "danger", "poison", "pirate", "enemy", "game"],
+		"0.15.0",
+	),
+	"shape-sword": bare(
+		`<path d="M12 1 L14.5 4.5 V15 H9.5 V4.5 Z M6.5 15 H17.5 V17 H6.5 Z M11 17 H13 V20.6 H11 Z"/><circle cx="12" cy="21.8" r="1.6"/>`,
+		["sword", "blade", "attack", "weapon", "fight", "combat", "game"],
+		"0.15.0",
+	),
+	"shape-hourglass": bare(
+		`<path d="M5 2 H19 V4 H18 C18 8 15 10 13.5 12 C15 14 18 16 18 20 H19 V22 H5 V20 H6 C6 16 9 14 10.5 12 C9 10 6 8 6 4 H5 Z"/>`,
+		["hourglass", "time", "wait", "timer", "sand", "pending", "cooldown"],
+		"0.15.0",
+	),
+	"shape-house": bare(
+		`<path d="M12 2 L23 11 H20 V22 H14 V15 H10 V22 H4 V11 H1 Z"/>`,
+		["house", "home", "building", "dwelling", "start"],
+		"0.15.0",
+	),
+	"shape-person": bare(
+		`<circle cx="12" cy="7" r="4.5"/><path d="M3 22 C3 16.5 7 13.5 12 13.5 C17 13.5 21 16.5 21 22 Z"/>`,
+		["person", "user", "account", "profile", "avatar", "member", "people"],
+		"0.15.0",
+	),
+	"shape-pine": bare(
+		`<path d="M12 1 L18 8 H15 L20 14 H16 L21 19 H13.5 V23 H10.5 V19 H3 L8 14 H4 L9 8 H6 Z"/>`,
+		["pine", "tree", "forest", "nature", "conifer", "evergreen", "christmas"],
+		"0.15.0",
+	),
+	"shape-envelope": bare(
+		`<path d="M2.8 5 H21.2 L12 11.6 Z M2 6.6 L12 13.8 L22 6.6 V19 H2 Z"/>`,
+		["envelope", "mail", "email", "message", "letter", "inbox", "send"],
+		"0.15.0",
+	),
+	"shape-pin": bare(
+		`<path fill-rule="evenodd" d="M12 1.5 C7.6 1.5 4 5.1 4 9.5 C4 15 12 22.5 12 22.5 C12 22.5 20 15 20 9.5 C20 5.1 16.4 1.5 12 1.5 Z M12 6.3 A3.2 3.2 0 1 0 12 12.7 A3.2 3.2 0 1 0 12 6.3 Z"/>`,
+		["pin", "marker", "location", "map", "place", "waypoint"],
+		"0.15.0",
+	),
+	"shape-puzzle": bare(
+		`<path d="M4 7 H8.5 A3 3 0 1 1 13.5 7 H18 V11.5 A3 3 0 1 1 18 16.5 V21 H4 Z"/>`,
+		["puzzle", "piece", "plugin", "extension", "addon", "mod", "fit"],
+		"0.15.0",
+	),
+	"shape-cog": bare(
+		`<path fill-rule="evenodd" d="M9.91 3.86 L10.28 1.14 L13.72 1.14 L14.09 3.86 A8.4 8.4 0 0 1 16.28 4.77 L18.47 3.1 L20.9 5.53 L19.23 7.72 A8.4 8.4 0 0 1 20.14 9.91 L22.86 10.28 L22.86 13.72 L20.14 14.09 A8.4 8.4 0 0 1 19.23 16.28 L20.9 18.47 L18.47 20.9 L16.28 19.23 A8.4 8.4 0 0 1 14.09 20.14 L13.72 22.86 L10.28 22.86 L9.91 20.14 A8.4 8.4 0 0 1 7.72 19.23 L5.53 20.9 L3.1 18.47 L4.77 16.28 A8.4 8.4 0 0 1 3.86 14.09 L1.14 13.72 L1.14 10.28 L3.86 9.91 A8.4 8.4 0 0 1 4.77 7.72 L3.1 5.53 L5.53 3.1 L7.72 4.77 A8.4 8.4 0 0 1 9.91 3.86 Z M12 8.6 A3.4 3.4 0 1 0 12 15.4 A3.4 3.4 0 1 0 12 8.6 Z"/>`,
+		["cog", "gear", "settings", "machine", "mechanism", "options", "config"],
+		"0.15.0",
+	),
+	"shape-paw": bare(
+		`<circle cx="5.8" cy="10.2" r="2.3"/><circle cx="9.7" cy="6.2" r="2.3"/><circle cx="14.3" cy="6.2" r="2.3"/><circle cx="18.2" cy="10.2" r="2.3"/><path d="M12 11.5 C15.5 11.5 18.5 15.2 18.5 18.2 C18.5 20.5 16.6 21.5 14.6 21 C13.5 20.7 12.8 20.4 12 20.4 C11.2 20.4 10.5 20.7 9.4 21 C7.4 21.5 5.5 20.5 5.5 18.2 C5.5 15.2 8.5 11.5 12 11.5 Z"/>`,
+		["paw", "pet", "animal", "dog", "cat", "track", "creature"],
+		"0.15.0",
+	),
 	"divider-rule": bare(`<rect x="2" y="11" width="20" height="2" rx="1"/>`, ["divider", "line", "separator", "rule"]),
 	"frame-ring": bare(`<circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>`, ["ring", "circle", "frame", "outline", "round"]),
 	"frame-border": bare(`<rect x="2.25" y="2.25" width="19.5" height="19.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>`, ["border", "square", "frame", "outline"]),
 	"stroke-line": bare(`<line x1="2" y1="12" x2="22" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`, ["line", "stroke", "segment", "rule", "draw"], "0.6.0"),
 	"stroke-arc": bare(`<path d="M2 12 A10 10 0 0 1 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`, ["arc", "curve", "semicircle", "smile", "draw"], "0.6.0"),
 	"stroke-corner": bare(`<path d="M5 5 V19 H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, ["corner", "bracket", "ell", "angle", "draw"], "0.6.0"),
+	"stroke-spiral": bare(
+		`<path d="M12 12 A1.5 1.5 0 0 1 15 12 A3 3 0 0 1 9 12 A4.5 4.5 0 0 1 18 12 A6 6 0 0 1 6 12 A7.5 7.5 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+		["spiral", "swirl", "vortex", "hypnotic", "portal", "magic", "draw"],
+		"0.15.0",
+	),
+	"stroke-squiggle": bare(
+		`<path d="M2 12 C3.7 7 5.3 7 7 12 S10.3 17 12 12 S15.3 7 17 12 S20.3 17 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+		["squiggle", "wave", "wiggle", "zigzag", "line", "water", "draw"],
+		"0.15.0",
+	),
 	"stroke-vee": bare(`<path d="M5 8 L12 16 L19 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, ["vee", "chevron", "angle", "caret", "draw"], "0.6.0"),
 	"bar-top": bare(`<rect x="2" y="2" width="20" height="5"/>`, ["bar", "band", "stripe", "top", "chief"]),
 	"bar-row": bare(`<rect x="2" y="9.5" width="20" height="5"/>`, ["bar", "band", "stripe", "row", "horizontal", "fess"]),
@@ -452,6 +571,32 @@ export const PRIMITIVE_KEYWORDS: Record<string, string> = {
 	bubble: "shape-bubble",
 	flame: "shape-flame",
 	sun: "shape-sun",
+	crown: "shape-crown",
+	key: "shape-key",
+	lock: "shape-lock",
+	padlock: "shape-lock",
+	bell: "shape-bell",
+	flask: "shape-flask",
+	potion: "shape-flask",
+	skull: "shape-skull",
+	sword: "shape-sword",
+	blade: "shape-sword",
+	hourglass: "shape-hourglass",
+	house: "shape-house",
+	home: "shape-house",
+	person: "shape-person",
+	user: "shape-person",
+	pine: "shape-pine",
+	tree: "shape-pine",
+	envelope: "shape-envelope",
+	mail: "shape-envelope",
+	pin: "shape-pin",
+	marker: "shape-pin",
+	puzzle: "shape-puzzle",
+	cog: "shape-cog",
+	paw: "shape-paw",
+	spiral: "stroke-spiral",
+	squiggle: "stroke-squiggle",
 	divider: "divider-rule",
 	dot: "shape-circle",
 	ring: "frame-ring",
@@ -509,6 +654,8 @@ export interface IconPrimitiveDef {
 	pts?: string | number[];
 	/** Leave a `pts` run open and stroke it, the way `polyline` does, rather than closing and filling it. */
 	open?: boolean;
+	/** Pass a smooth curve through the `pts` run, the way `curve` does, rather than joining it with straight edges. */
+	smooth?: boolean;
 	body?: string;
 	tags?: string[];
 	description?: string;
@@ -562,7 +709,7 @@ function primitiveBodyFrom(name: string, def: IconPrimitiveDef): string | null {
 			warnPrimitive(`"${name}" needs at least three x,y pairs of finite numbers, or the name of a registered point list. Ignoring it.`);
 			return null;
 		}
-		return polyBody(points, def.open === true);
+		return polyBody(points, def.open === true, def.smooth === true);
 	}
 	if (typeof def.body === "string" && def.body.trim() !== "") return def.body;
 	warnPrimitive(`"${name}" carries neither a "pts" run nor an SVG "body". Ignoring it.`);
@@ -687,6 +834,24 @@ const PRIMITIVE_DESCRIPTIONS: Record<string, string> = {
 	"shape-slant": "a parallelogram leaning right, the classic rank pip",
 	"shape-tower": "a castle tower with a doorway",
 	"shape-pillar": "a classical column",
+	"shape-crown": "a three-point crown on a band",
+	"shape-key": "a key lying flat, bow to the left, teeth down",
+	"shape-lock": "a closed padlock with a keyhole",
+	"shape-bell": "a bell with its clapper",
+	"shape-flask": "a round-bottomed flask; a potion with a fill level laid over it",
+	"shape-skull": "a skull with eye sockets, nose, and teeth",
+	"shape-sword": "an upright sword; `r45` lays it diagonal, two crossed make a battle mark",
+	"shape-hourglass": "an hourglass",
+	"shape-house": "a house with a door",
+	"shape-person": "a head-and-shoulders person silhouette",
+	"shape-pine": "a three-tier pine tree on a trunk",
+	"shape-envelope": "a closed envelope with its flap",
+	"shape-pin": "a map pin with a hole through the head",
+	"shape-puzzle": "a puzzle piece with two tabs",
+	"shape-cog": "a solid eight-tooth cog with an axle hole",
+	"shape-paw": "a paw print: four toes over a pad",
+	"stroke-spiral": "an outward spiral pen-stroke",
+	"stroke-squiggle": "a wavy pen-stroke line",
 	"divider-rule": "a horizontal rule; `r90` stands it vertical",
 	"frame-ring": "a thin circular ring (outline only)",
 	"frame-border": "a square frame (outline only)",
@@ -908,7 +1073,7 @@ function layerTransform(layer: IconLayer): string {
 function layerRegions(layer: IconLayer): IconRegion[] {
 	const source =
 		layer.points != null
-			? flattenBody(polyBody(layer.points, layer.openPath))
+			? flattenBody(polyBody(layer.points, layer.openPath, layer.smooth))
 			: layer.glyph != null
 				? flattenBody(letterBody(layer.glyph, "sans-serif"))
 				: flattenBody((iconPrimitive(layer.primitive) ?? MISSING).body);
@@ -988,10 +1153,25 @@ export function compositionBox(composition: IconComposition): IconBox | null {
 	return minX === Infinity ? null : { minX, minY, maxX, maxY };
 }
 
-/** The whole-mark transform a `---center` / `---m` / `---s` finish asks for, or `""` when it is a no-op.
- * Reads outermost-first: the composite is moved (a `---center` correction, then `mx`/`my`), then scaled
- * about the canvas center. It wraps the outline and shadow filters rather than sitting under them, so a
- * finished mark moves as one piece instead of the art sliding around inside its own rim. */
+/** The `viewBox` a composed mark renders in: the 24-unit grid, padded on every side by an `e{n}` finish. */
+export function iconViewBox(composition: IconComposition): string {
+	const pad = composition.expand ? (composition.expand / 100) * GRID : 0;
+	return pad ? `${n(-pad)} ${n(-pad)} ${n(GRID + 2 * pad)} ${n(GRID + 2 * pad)}` : `0 0 ${GRID} ${GRID}`;
+}
+
+/**
+ * The SVG transform that carries one layer's own drawing space onto the rendered mark: the whole-mark
+ * finish (`s`, `mx`/`my`, `center`) and then the layer's placement, size, rotation, and flips. A tool that
+ * draws on top of a rendered mark (point handles over a `poly` or `curve`) wraps its overlay in this,
+ * inside an SVG with {@link iconViewBox}, and its coordinates line up with the art exactly.
+ * Returns an empty string for an index the composition does not have.
+ */
+export function iconLayerTransform(composition: IconComposition, index: number): string {
+	const layer = composition.layers[index];
+	if (!layer) return "";
+	return [compositionTransform(composition), layerTransform(layer)].filter(Boolean).join(" ");
+}
+
 function compositionTransform(composition: IconComposition): string {
 	const t = composition.transform;
 	let dx = t?.dx ?? 0;
@@ -1083,7 +1263,7 @@ export function composeIcon(composition: IconComposition, opts: ComposeIconOptio
 	for (const layer of composition.layers) {
 		const primitive =
 			layer.points != null
-				? { body: polyBody(layer.points, layer.openPath) }
+				? { body: polyBody(layer.points, layer.openPath, layer.smooth) }
 				: layer.glyph != null
 					? { body: letterBody(layer.glyph, fontForSlot(layer.font, composition)) }
 					: (iconPrimitive(layer.primitive) ?? MISSING);
@@ -1145,8 +1325,7 @@ export function composeIcon(composition: IconComposition, opts: ComposeIconOptio
 	const part = opts.part ? `part="${escapeAttr(opts.part)}" ` : "";
 	// HACK: Firefox streaks a drop shadow whose art meets the viewport edge, so `---e{n}` pads the
 	// viewBox for margin while the box stays `1em`
-	const pad = composition.expand ? (composition.expand / 100) * GRID : 0;
-	const vb = pad ? `${n(-pad)} ${n(-pad)} ${n(GRID + 2 * pad)} ${n(GRID + 2 * pad)}` : `0 0 ${GRID} ${GRID}`;
+	const vb = iconViewBox(composition);
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="1em" height="1em" focusable="false"${overflow} ${cls}${part}${a11y}>${title}${head}${body}</svg>`;
 }
 
@@ -1276,13 +1455,14 @@ function parseObject(segment: string): IconLayer | null {
 	let offX = 0;
 	let offY = 0;
 	let rest = segment.slice(keyword.length);
-	if (keyword === "poly" || keyword === "polyline") {
+	if (POINT_KEYWORDS.has(keyword)) {
 		const m = /^-pts([a-z0-9.,]+)/.exec(rest);
 		if (m) {
 			const points = resolveIconPoints(m[1]);
 			if (points) {
 				layer.points = points;
-				if (keyword === "polyline") layer.openPath = true;
+				if (keyword.endsWith("line")) layer.openPath = true;
+				if (keyword.startsWith("curve")) layer.smooth = true;
 			}
 			rest = rest.slice(m[0].length);
 		}

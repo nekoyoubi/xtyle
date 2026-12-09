@@ -1,5 +1,83 @@
 # Changelog
 
+## v0.15.0
+
+A static site can now run xtyle's interactive pieces without the element runtime. A carousel, a dialog, a lightbox, and the scheme toggle each work from a few kilobytes of delegated script over server-rendered markup. `Frame` is rebuilt around one general `shape` kind that covers what the three old kinds did and a lot they couldn't. The icon grammar gained smooth curves, eighteen new things to draw, a pen in the Icon Builder, and a library of finished marks. And a theme knob can now follow the clock.
+
+### Breaking
+
+- **The `titled`, `plate`, and `brackets` frame kinds are replaced by `shape`.** A theme or component that named one of them names `shape` instead, with the matching parameters
+  - `plate` is `shape` with `cut` corners, `brackets` is `edge: corners`, and `titled` is `headingStyle: tab`
+  - glow and scanlines are no longer frame parameters; `data-fx="glow"` already follows the drawn shape
+- **The frame primitives are general now.** `chamferOutline`, `bracketArms`, `frameCorners`, `framedShape`, and `titledGeometry` gave way to `boxVertices`, `cornerOutline`, `cornerMarks`, `offsetVertices`, and `breakOutline`, and `plateKind`, `titledKind`, and `bracketsKind` to `shapeKind`
+
+### Static sites
+
+- **`@xtyle/core/static-controllers` wires server-rendered components with no element runtime and no sandbox.** `wireCarousels()`, `wireDialogs()`, `wireLightboxes()`, and the scheme toggle come to about 5 KB gzipped together, and `wireStatic()` wires all four at once
+  - a static `Carousel` draws its arrows, dots, and play toggle through its fill at build time, counting its slides from the slot; it also carries the fill's plan (the fill's own update ops for every slide and play state, and what each of its handlers returns), so the controls repaint exactly as the fill says
+  - `staticFillPlan` and `fillPlanScript` in `@xtyle/core/elements/ssr` give any other static renderer the same plan
+  - a carousel that arrives after the first pass, through client-side navigation or a script, wires itself
+  - a static `Dialog` opens from any `[data-xtyle-dialog-open="<id>"]` and closes from `[data-xtyle-dialog-close]`; the same triggers drive the upgraded element
+  - an `Image` with a lightbox opens the one viewer the whole page shares, and the new `Lightbox` Astro component serves plain `[data-xtyle-lightbox]` images
+  - `registerStaticController` adds your own controller to the set `wireStatic()` runs
+- **A component manifest says how it renders on a static page.** `static` is `markup`, `controller`, or `false` for the few that always hydrate; the reference pages and the parity tests read it from there
+- **`SchemeToggle` takes `static`.** `@xtyle/core/scheme` (`documentScheme()`, `setDocumentScheme()`, `wireSchemeToggles()`) flips a server-rendered toggle in about 1.5 KB and steps aside once the real element is defined, so a click never flips twice
+  - every manifest whose Astro wrapper takes `static` lists it, and a test keeps the two in step
+- **Inline Astro components sit flush against punctuation.** Each wrapper's script now joins its element, so there's no stray space before a comma or period
+- **`install` follows its target's root.** Pointed at an element inside a shadow root, it puts the component and effect sheets there, and `uninstall({ target })` and `installed(sheet, { target })` act on that root alone
+  - `register` on `InstallOptions` applies a build-time register and skips derivation
+
+### Frames
+
+- **`shape` draws any outline the old kinds did, and more.** Each of the `corners` is `square`, `round`, `cut`, `notch`, or `scoop`; `edge` draws the full line, the corners, or none; `lineStyle` is solid, dashed, dotted, or double; and `pattern` hatches the fill
+  - `headingStyle` sets a heading `inside`, as a `legend` breaking the line, or in a `tab`, on either edge
+  - a panel's header actions sit in the frame's line across from a `legend` heading, or beside a `tab`, instead of on a row of their own
+- **Corner styles are a registry.** `registerFrameCorner` adds one as a profile of points, last-wins on the name, and every `shape` frame can name it in `corners`; the outline, the corner marks, and the unmeasured clip path all follow the same profile
+  - a mod adds corners as data through the `xtyle.frame-corners` slot
+- **A mod's frame kind can do what `shape` does.** Its drawing can place a panel's header actions in the line, and its `titled` can name an export that decides from the parameters whether the heading sits in the chrome
+- **A `length` parameter takes pixels, rems, or tokens.** It resolves from the computed theme on the web and from the register in Godot, so a frame nobody configured wears the theme's radius, border, and spacing, even before it's measured
+- **Card and dialog frames take their surface's own fill, line, and padding,** and a framed title keeps its own case
+- **Godot carries a frame of any kind as written,** so a game's own kind still reaches `xtyle_frames`
+- **`@xtyle/core/godot` exports `godotTheme`, `godotSkin`, and `godotPaint` on their own,** so they bundle into a document-free interpreter without pulling in the sandbox or the element runtime
+
+### Icons
+
+- **`curve` and `curveline` pass a smooth curve through a `pts` run,** and `registerIconPrimitives` takes `smooth: true` for primitives of your own
+- **Eighteen new primitives join the grammar:** `crown`, `key`, `lock`, `bell`, `flask`, `skull`, `sword`, `hourglass`, `house`, `person`, `pine`, `envelope`, `pin`, `puzzle`, `cog`, `paw`, and the `spiral` and `squiggle` strokes, with aliases like `potion`, `home`, `user`, `tree`, and `mail`
+- **`ICON_EXAMPLES` is a library of sixty-odd finished marks** with titles, palettes, and tags; the Icon Builder opens with them, and the `xtyle_icons` MCP tool returns them as `library`
+  - the library is open: `registerIconExamples` adds marks or replaces one by name, a mod adds them through the `xtyle.icon-examples` slot, and `iconExamples()` returns the library as it stands
+- **The Icon Builder has a pen.** Click to place a point, drag to move it, click a midpoint to insert one, and double-click or Delete to remove one; arrow keys nudge, and switches choose filled or line, straight or smooth
+- **`iconLayerTransform` and `iconViewBox` are exported,** so an overlay lines up with a layer's own drawing space
+
+### Themes and tokens
+
+- **A knob can follow the clock.** `KnobSpec` takes `live`, `followClock()` from `@xtyle/core/clock` keeps it current, and a theme scope takes `"live"` as the value; `nxi-nite`'s `hour` declares it
+  - live sources are a registry: `hour` ships built in, `registerLiveSource` adds others, and a mod adds them through the `xtyle.live-sources` slot, each read in the sandbox from the timestamp it's handed
+  - a knob that names a source nothing registered warns once and keeps its default
+- **`--cursor-crosshair` and `--cursor-copy` join the cursor tokens**
+- **`--surface-glass` is a translucent overlay surface,** worn by the `overlay` card, and it goes opaque under an extreme taste; where an algorithm doesn't derive it, the card falls back to `--surface-overlay`
+- **`auditRegister` takes `pinned`,** so a constraint the caller holds reads as a choice rather than a failure; the CLI and MCP audits pass theirs through
+
+### Components
+
+- **`CardLink` takes `tone`,** the same accent bar `Card` has
+- **A card grid comes out even.** `Card` and `CardLink` hosts pass a stretched row through, and a `frost` or `glow` on the host follows the card's corners
+- **A dialog with no heading and no close button opens straight onto its body,** with no empty header band
+- **A slotted `Heading` or `Text` in `Empty` keeps its own size and tone**
+- **`Select` lists `ariaLabel`,** and no Astro wrapper prop warns in dev
+- **`@xtyle/astro` accepts Astro 7**
+
+### Fixes
+
+- **A `Button` `hold` completes where the frame clock runs behind `performance.now()`,** as it does in jsdom and some test runners
+
+| package | tests |
+|---|---|
+| `@xtyle/core` | 4996 |
+| `@xtyle/site` | 107 |
+| `@xtyle/svelte` | 30 |
+| visual regression | 1752 |
+
 ## v0.14.0
 
 Three new components and a lot of game-facing reach. `HintBar`, `Keyboard`, and `Frame` cover a game screen's input prompts, gamepad text entry, and sci-fi panel chrome, and `Button`, `Rating`, `List`, `Progress`, `Kbd`, `Segmented`, and `NumberInput` picked up the states a game menu asks for. Themes can now bring their own fonts, skin CSS, effects, and frames. A new `godot` emitter carries a derived theme into Godot 4. And a bundle that only needs derivation, icons, or QR can now take just that through lean entry points.

@@ -1,5 +1,5 @@
 import { escapeAttr, escapeHtml } from "../escape.js";
-import { frameArtHtml, frameTitleStyle, wornPaddingStyle, type WornFrameArtBindings } from "../frame-art.js";
+import { frameArtHtml, frameRectStyle, frameTitleStyle, wornPaddingStyle, type WornFrameArtBindings } from "../frame-art.js";
 
 import { renderIcon } from "../../../icons";
 
@@ -57,7 +57,9 @@ function isCollapsible(b: PanelBindings): boolean {
 
 // INFO: under the auto-light (Astro SSR) render there is no shadow root, so `data-slot="actions"` lets
 // the host read `hasSlotted("actions")` for header presence/naming that a plain `<slot>` would not expose
-const ACTIONS_SLOT = `<span class="xtyle-slot" data-slot="actions"><slot name="actions"></slot></span>`;
+function actionsSlot(style = ""): string {
+	return `<span class="xtyle-slot xtyle-panel__actions" data-slot="actions" data-panel-actions${style ? ` data-placed="true" style="${escapeAttr(style)}"` : ""}><slot name="actions"></slot></span>`;
+}
 
 function hasHeader(b: PanelBindings): boolean {
 	return (b.heading ?? "") !== "" || b.hasActions === true;
@@ -97,7 +99,7 @@ function inner(b: PanelBindings): string {
 			`<button class="xtyle-panel__toggle" part="toggle" type="button" aria-expanded="${expanded}" ` +
 			`aria-controls="${escapeAttr(uid)}-region">${marker(b)}` +
 			`<span class="xtyle-panel__title" part="title" id="${escapeAttr(uid)}">${escapeHtml(b.heading ?? "")}</span></button>` +
-			`${ACTIONS_SLOT}</div>` +
+			`${actionsSlot()}</div>` +
 			`<div class="xtyle-panel__collapse" part="collapse" id="${escapeAttr(uid)}-region" role="region" ` +
 			`aria-labelledby="${escapeAttr(uid)}"${b.open ? "" : " hidden"}>${body(b)}</div>`
 		);
@@ -109,7 +111,7 @@ function inner(b: PanelBindings): string {
 		: "";
 	const header = hasHeader(b)
 		? `<header class="xtyle-panel__header" part="header">${headingHtml}` +
-			`<span class="xtyle-panel__spacer" part="spacer"></span>${ACTIONS_SLOT}</header>`
+			`<span class="xtyle-panel__spacer" part="spacer"></span>${actionsSlot(frameActions(b))}</header>`
 		: "";
 	const frame = b.frame ? `<span class="xtyle-panel__frame xtyle-frame__layer" part="frame" aria-hidden="true" data-panel-frame>${frameArtHtml(b.frame)}</span>` : "";
 	return `${frame}${header}${body(b)}`;
@@ -117,6 +119,10 @@ function inner(b: PanelBindings): string {
 
 function frameTitle(b: PanelBindings): string {
 	return b.frame?.titled && b.frame.measured ? frameTitleStyle(b.frame.drawing?.title) : "";
+}
+
+function frameActions(b: PanelBindings): string {
+	return b.frame?.titled && b.frame.measured ? frameRectStyle(b.frame.drawing?.headActions) : "";
 }
 
 function frameSurface(b: PanelBindings): string {
@@ -145,6 +151,8 @@ hooks.fragment.update("panel", (bindings, ops) => {
 		ops.setAttr(".xtyle-panel", "style", frameSurface(bindings));
 		ops.replaceChildren(".xtyle-panel__frame", frameArtHtml(bindings.frame));
 		ops.setAttr(".xtyle-panel__title", "style", frameTitle(bindings));
+		ops.setAttr(".xtyle-panel__actions", "style", frameActions(bindings));
+		ops.setAttr(".xtyle-panel__actions", "data-placed", frameActions(bindings) ? "true" : "");
 	}
 	if (isCollapsible(bindings)) {
 		const open = bindings.open === true;

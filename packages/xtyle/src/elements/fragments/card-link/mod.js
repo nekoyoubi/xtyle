@@ -20,7 +20,9 @@
       "xtyle-card-link",
       b.overlay && "xtyle-card--overlay",
       b.interactive && "xtyle-card--interactive",
-      b.compact && "xtyle-card--compact"
+      b.compact && "xtyle-card--compact",
+      b.tone && `xtyle-card--${b.tone}`,
+      b.tone && "xtyle-card--toned"
     ].filter(Boolean).join(" ");
   }
   function cardLinkHtml(b) {

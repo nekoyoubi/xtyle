@@ -29,16 +29,19 @@ export function skinStyleSheet(): CSSStyleSheet | null {
 	return sheet;
 }
 
-export function placeSkinSheet(): void {
+const shadowRoots = new Set<ShadowRoot>();
+
+export function placeSkinSheet(root: Document | ShadowRoot = document): void {
 	if (typeof document === "undefined") return;
+	if (root !== document) shadowRoots.add(root as ShadowRoot);
 	const text = skinText();
 	const shared = skinStyleSheet();
-	if (shared && Array.isArray(document.adoptedStyleSheets)) {
-		const rest = document.adoptedStyleSheets.filter((each) => each !== shared);
-		document.adoptedStyleSheets = text ? [...rest, shared] : rest;
+	if (shared && Array.isArray(root.adoptedStyleSheets)) {
+		const rest = root.adoptedStyleSheets.filter((each) => each !== shared);
+		root.adoptedStyleSheets = text ? [...rest, shared] : rest;
 		return;
 	}
-	let mark = document.getElementById(FALLBACK_ID);
+	let mark = root.getElementById(FALLBACK_ID);
 	if (!text) {
 		mark?.remove();
 		return;
@@ -48,12 +51,22 @@ export function placeSkinSheet(): void {
 		mark.id = FALLBACK_ID;
 	}
 	mark.textContent = text;
-	document.head.append(mark);
+	(root === document ? document.head : root).append(mark);
+}
+
+export function releaseSkinSheet(root: ShadowRoot): void {
+	if (!shadowRoots.delete(root)) return;
+	const shared = skinStyleSheet();
+	if (shared && Array.isArray(root.adoptedStyleSheets)) {
+		root.adoptedStyleSheets = root.adoptedStyleSheets.filter((each) => each !== shared);
+	}
+	root.getElementById(FALLBACK_ID)?.remove();
 }
 
 function refresh(): void {
 	skinStyleSheet()?.replaceSync(skinText());
 	placeSkinSheet();
+	for (const root of shadowRoots) placeSkinSheet(root);
 }
 
 /**

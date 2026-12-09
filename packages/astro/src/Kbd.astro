@@ -31,6 +31,4 @@ const slotHtml = Astro.slots.has("default") ? await Astro.slots.render("default"
 const composed = chrome.replace("<slot></slot>", () => slotHtml);
 ---
 
-<xtyle-kbd size={size} tone={tone} device={device === "keyboard" ? undefined : device} glyph={glyph} class={extra} set:html={composed} {...rest} />
-
-{!isStatic && <script>import "@xtyle/core/elements";</script>}
+<xtyle-kbd size={size} tone={tone} device={device === "keyboard" ? undefined : device} glyph={glyph} class={extra} set:html={composed} {...rest} />{!isStatic && <script>import "@xtyle/core/elements";</script>}

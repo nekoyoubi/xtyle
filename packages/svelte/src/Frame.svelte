@@ -3,15 +3,15 @@
 	import type { Snippet } from "svelte";
 
 	interface Props {
-		/** The frame kind that draws it: `titled`, `plate`, `brackets`, `slice`, or one registered with `registerFrameKind`. */
+		/** The frame kind that draws it: `shape`, `slice`, or one registered with `registerFrameKind`. */
 		kind?: string;
-		/** The heading: a `titled` frame draws it in its tab; any other kind leads the content with it. */
+		/** The heading: set in the line or a tab when the kind places it there, else leading the content. */
 		heading?: string;
 		/** A theme frame to wear, by name: its kind and parameters, which `kind` and `params` lay over. */
 		name?: string;
 		/** The accessible name of a frame with no heading. */
 		label?: string;
-		/** The kind's parameters by name, in camelCase (`{ tabHeight: 30, glowSize: 5 }`). */
+		/** The kind's parameters by name, in camelCase (`{ headingStyle: "legend", corners: "cut" }`). */
 		params?: Record<string, unknown>;
 		/** Buttons for the frame's footer. */
 		actions?: Snippet;

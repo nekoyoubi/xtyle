@@ -1,5 +1,7 @@
 import { FrameMeasure, type FrameMeasureTargets } from "./frame-measure.js";
-import { drawFrame, getFrameKind, onFrameKindsChanged } from "../frames/kinds.js";
+import { drawFrame, frameBox, getFrameKind, onFrameKindsChanged } from "../frames/kinds.js";
+import { computedLengths, cssPaint, type FrameLengthResolver } from "../frames/params.js";
+import { THEME_APPLY_EVENT } from "../dom.js";
 import { FRAME_STATES, frameForTarget, frameInState, getFrame, onFramesChanged, type FrameState, type WornFrame } from "../frames/theme.js";
 import type { FrameBox, FrameDrawing } from "../frames/types.js";
 import { FRAME_PADDINGS, resolveVocab } from "../vocab.js";
@@ -32,21 +34,26 @@ export function readFramePadding(host: HTMLElement, component: string): FramePad
 
 const EMPTY: FrameDrawing = { layers: [], padding: [0, 0, 0, 0], title: null, footer: null, bleed: 0 };
 
-function art(frame: WornFrame, box: FrameBox | null, nominal: FrameBox, defaults: Record<string, unknown>): WornFrameArt {
+function art(frame: WornFrame, box: FrameBox | null, nominal: FrameBox, defaults: Record<string, unknown>, length: FrameLengthResolver): WornFrameArt & { titled: boolean } {
 	const kind = getFrameKind(frame.kind)!;
 	const params = { ...defaults, ...frame.params };
 	if (box && box.width > 0 && box.height > 0) {
-		const drawn = drawFrame(kind.name, box, params)!;
-		return { measured: true, width: box.width, height: box.height, drawing: drawn.drawing, fallback: null };
+		const drawn = drawFrame(kind.name, box, params, cssPaint, length)!;
+		return { measured: true, width: box.width, height: box.height, drawing: drawn.drawing, fallback: null, titled: drawn.titled };
 	}
-	const drawn = drawFrame(kind.name, nominal, params)!;
+	const drawn = drawFrame(kind.name, nominal, params, cssPaint, length)!;
 	return {
 		measured: false,
 		width: 0,
 		height: 0,
 		drawing: { ...EMPTY, padding: drawn.drawing.padding, bleed: drawn.drawing.bleed },
-		fallback: kind.fallback?.(drawn.params) ?? null,
+		fallback: kind.fallback?.(drawn.params, drawn.css) ?? null,
+		titled: drawn.titled,
 	};
+}
+
+function plainArt({ titled: _titled, ...rest }: WornFrameArt & { titled: boolean }): WornFrameArt {
+	return rest;
 }
 
 /** Options for {@link FrameWear}. */
@@ -79,6 +86,11 @@ export class FrameWear {
 
 	connect(): void {
 		if (this.stops.length) return;
+		const themed = (): void => this.options.onChange();
+		if (typeof document !== "undefined") {
+			document.addEventListener(THEME_APPLY_EVENT, themed);
+			this.stops.push(() => document.removeEventListener(THEME_APPLY_EVENT, themed));
+		}
 		this.stops.push(onFramesChanged(() => this.options.onChange()), onFrameKindsChanged(() => this.options.onChange()));
 	}
 
@@ -105,19 +117,19 @@ export class FrameWear {
 	bindings(targets: FrameMeasureTargets, hasTitle: boolean): WornFrameBindings | null {
 		const frame = this.worn();
 		if (!frame) return null;
-		const kind = getFrameKind(frame.kind)!;
-		const titled = kind.titled === true && hasTitle;
 		const box = this.measure.box ?? this.measure.read(targets);
-		const nominal: FrameBox = { width: 0, height: 0, titleWidth: titled ? 1 : 0, titleHeight: titled ? 1 : 0, actionsWidth: 0, actionsHeight: 0 };
+		const nominal = frameBox(0, 0, { titleWidth: hasTitle ? 1 : 0, titleHeight: hasTitle ? 1 : 0 });
 		const defaults = this.options.defaults ?? {};
+		const length = computedLengths(this.host);
 		const states: Partial<Record<FrameState, WornFrameArt>> = {};
 		if (this.options.states) {
 			for (const state of FRAME_STATES) {
 				const own = this.stateFrame(frame, state);
-				if (own) states[state] = art(own, box, nominal, defaults);
+				if (own) states[state] = plainArt(art(own, box, nominal, defaults, length));
 			}
 		}
-		return { name: frame.name, kind: frame.kind, titled, ...art(frame, box, nominal, defaults), states };
+		const drawn = art(frame, box, nominal, defaults, length);
+		return { name: frame.name, kind: frame.kind, ...plainArt(drawn), titled: drawn.titled && hasTitle, states };
 	}
 
 	/** Watches the surface (and the title that shapes it) so a resize redraws. */

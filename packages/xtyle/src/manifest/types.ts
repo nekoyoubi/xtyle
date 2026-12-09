@@ -143,6 +143,15 @@ export interface ComponentManifest {
 	seeAlso?: string[];
 	bindings: Binding[];
 	/**
+	 * How the Astro binding renders it with no element runtime, for a component it binds:
+	 *
+	 * - `markup` (the default): the resolved light-DOM markup is the whole component; `static` ships no script.
+	 * - `controller`: the markup plus a few-kilobyte controller from `@xtyle/core/static-controllers` that drives
+	 *   what the markup can't do alone (opening, cycling, flipping), with no sandbox behind it.
+	 * - `false`: it drives live state a server render can't finish, so it always hydrates and takes no `static`.
+	 */
+	static?: false | "markup" | "controller";
+	/**
 	 * Where the element renders its structure, which decides whether {@link ComponentManifest.exposedParts}
 	 * means anything:
 	 *
